@@ -1,0 +1,42 @@
+{
+  "id": "budget-planning-05",
+  "seq": "05",
+  "title": "Build budgets page shell and navigation",
+  "status": "completed",
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": "2026-06-12T22:18:57.701Z",
+  "completion_summary": "Added /budgets shell, context tabs, selectors, summary cards and sidebar item. DB push/lint/build passed; graph updated.",
+  "depends_on": [
+    "04"
+  ],
+  "parallel": false,
+  "suggested_agent": "OpenFrontendSpecialist",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/ui/web/ui-styling-standards.md",
+    ".opencode/context/core/workflows/design-iteration-overview.md",
+    ".opencode/context/core/workflows/design-iteration-stage-layout.md",
+    ".opencode/context/core/workflows/design-iteration-stage-implementation.md"
+  ],
+  "reference_files": [
+    "DESIGN.md",
+    "components/categories/CategoryListClient.tsx",
+    "components/accounts/AccountListClient.tsx",
+    "components/app-sidebar.tsx",
+    "app/layout.tsx"
+  ],
+  "acceptance_criteria": [
+    "Sidebar includes an Orçamento/Budget navigation item pointing to /budgets",
+    "/budgets page renders Empresa and Conta pessoal tabs plus year/month selectors",
+    "Page uses shadcn/ui cards, tabs, selects, buttons, and semantic design tokens",
+    "Follows 4-stage design workflow",
+    "Responsive at all breakpoints",
+    "Validation commands documented: npm run lint && npm run build"
+  ],
+  "deliverables": [
+    "app/budgets/page.tsx",
+    "components/budgets/BudgetsPageClient.tsx",
+    "components/app-sidebar.tsx"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "padronizar-valores-centavos-11",
+  "seq": "11",
+  "title": "Final validation: lint, typecheck, test, build, graphify",
+  "status": "pending",
+  "depends_on": ["10"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/test-coverage.md"
+  ],
+  "reference_files": [
+    "package.json",
+    "graphify-out/GRAPH_REPORT.md"
+  ],
+  "acceptance_criteria": [
+    "npx eslint . --max-warnings 0 passes (or matches baseline)",
+    "npx tsc --noEmit passes with zero type errors",
+    "npx vitest run passes all tests",
+    "npm run build (or next build) succeeds",
+    "grep -r 'parseFloat' lib/ components/ --include='*.ts' --include='*.tsx' shows no monetary parseFloat usage",
+    "Bug scenario verified end-to-end: 800,00 in budget → displays R$ 800,00",
+    "graphify update . executed and graphify-out/ updated",
+    "All exit_criteria from task.json verified and checked off"
+  ],
+  "deliverables": [
+    "graphify-out/GRAPH_REPORT.md (updated)"
+  ]
+}

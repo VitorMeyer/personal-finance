@@ -1,0 +1,63 @@
+{
+  "id": "multiuser-security-33",
+  "seq": "33",
+  "title": "Update Test Infrastructure for PostgreSQL",
+  "status": "completed",
+  "depends_on": [
+    "31",
+    "32"
+  ],
+  "parallel": false,
+  "suggested_agent": "TestEngineer",
+  "objective": "Move database-backed tests from temporary SQLite files to isolated PostgreSQL test infrastructure.",
+  "files_to_inspect": [
+    "lib/auth/test-utils.ts",
+    "lib/**/*.test.ts",
+    "package.json",
+    "docker-compose.yml"
+  ],
+  "files_to_change": [
+    "lib/auth/test-utils.ts",
+    "lib/**/*.test.ts",
+    "package.json",
+    "docker-compose.test.yml"
+  ],
+  "context_files": [
+    ".opencode/context/core/standards/test-coverage.md",
+    ".opencode/context/core/standards/security-patterns.md"
+  ],
+  "reference_files": [
+    "lib/db/schema.ts",
+    "lib/db/client.ts"
+  ],
+  "external_context_needed": [
+    "PostgreSQL integration testing patterns for Node test runner",
+    "Docker Compose test database setup"
+  ],
+  "implementation_notes": "Replace SQLite temp file utilities with PostgreSQL test DB setup. Prefer docker-compose.test.yml or a dedicated finance_test database with schema reset between tests. Ensure tests are isolated, deterministic, and do not require production credentials.",
+  "acceptance_criteria": [
+    "Test DB setup/teardown works with PostgreSQL",
+    "Auth/session/audit tests run against PostgreSQL",
+    "Multiuser isolation tests are added or updated",
+    "Test credentials are documented and safe placeholders only"
+  ],
+  "validation": [
+    "npm test passes against PostgreSQL test database",
+    "Tests can be rerun without manual cleanup"
+  ],
+  "risks": [
+    "PostgreSQL container startup may slow tests",
+    "Shared test DB can leak state between tests if cleanup is incomplete"
+  ],
+  "rollback_notes": "Restore SQLite test-utils and test setup.",
+  "deliverables": [
+    "lib/auth/test-utils.ts",
+    "lib/**/*.test.ts",
+    "package.json",
+    "docker-compose.test.yml"
+  ],
+  "agent_id": null,
+  "started_at": "2026-06-19T22:30:00-03:00",
+  "completed_at": "2026-06-19T22:30:00-03:00",
+  "completion_summary": "Reconciled as completed. lib/auth/test-utils.ts uses PostgreSQL test URLs, safety checks before reset, schema setup, truncation cleanup, and closeDatabaseConnection. docker-compose.test.yml provides postgres-test. Final npm test passed 58/58 against PostgreSQL."
+}

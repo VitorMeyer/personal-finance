@@ -1,0 +1,28 @@
+{
+  "id": "ui-scalability-07",
+  "seq": "07",
+  "title": "Add load-more to tag list",
+  "status": "completed",
+  "depends_on": [],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    "DESIGN.md"
+  ],
+  "reference_files": [
+    "components/tags/TagListClient.tsx"
+  ],
+  "acceptance_criteria": [
+    "TagListClient shows INITIAL_VISIBLE_COUNT (default 12) tag cards at a time",
+    "When tags exceed INITIAL_VISIBLE_COUNT, a 'Carregar mais' (Load more) button appears",
+    "Clicking 'Carregar mais' shows the next batch of cards",
+    "When all items are visible, the button disappears",
+    "Button uses shadcn Button variant='outline' styling",
+    "TagListClient renders correctly with 0, 6, 12, 13, and 50 tags",
+    "No TypeScript errors introduced"
+  ],
+  "deliverables": [
+    "components/tags/TagListClient.tsx"
+  ]
+}

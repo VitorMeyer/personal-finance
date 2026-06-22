@@ -1,0 +1,43 @@
+{
+  "id": "sqlite-to-postgres-01",
+  "seq": "01",
+  "title": "Verify existing PostgreSQL config, schema, and client are correct",
+  "status": "completed",
+  "depends_on": [],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/project-intelligence/technical-domain.md",
+    ".opencode/context/project-intelligence/decisions-log.md"
+  ],
+  "reference_files": [
+    "package.json",
+    "drizzle.config.ts",
+    "lib/db/schema.ts",
+    "lib/db/client.ts",
+    "lib/db/converters.ts",
+    "lib/auth/session.ts",
+    "lib/auth/users.ts",
+    "lib/audit.ts"
+  ],
+  "external_context": [
+    ".tmp/external-context/drizzle-orm/setup-installation.md",
+    ".tmp/external-context/drizzle-orm/schema-definitions.md",
+    ".tmp/external-context/postgresql-docker-local-dev/node-typescript-connection.md"
+  ],
+  "acceptance_criteria": [
+    "package.json has postgres dependency (not better-sqlite3)",
+    "drizzle.config.ts dialect is postgresql with DATABASE_URL",
+    "lib/db/schema.ts uses pgTable (not sqliteTable)",
+    "lib/db/client.ts uses postgres.js driver with async connection",
+    "lib/db/converters.ts has no sync DB calls (pure functions only)",
+    "lib/auth/session.ts is fully async with await on DB calls",
+    "lib/auth/users.ts is fully async with await on DB calls",
+    "lib/audit.ts is fully async with await on DB calls",
+    "No better-sqlite3 or sqlcipher imports remain in verified files"
+  ],
+  "deliverables": [
+    "Verification complete: PostgreSQL config/schema/client are already in place; auth/session/users/audit are async; lint passes after dependency installation. Note: package.json still contains legacy db:setup:sqlcipher script for later cleanup."
+  ]
+}

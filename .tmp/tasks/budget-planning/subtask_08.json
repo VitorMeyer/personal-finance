@@ -1,0 +1,44 @@
+{
+  "id": "budget-planning-08",
+  "seq": "08",
+  "title": "Integrate budget records into dashboard and final validation",
+  "status": "completed",
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": "2026-06-12T22:38:27.323Z",
+  "completion_summary": "Integrated persisted budgets into dashboard with context/month fetch, CTA empty state and real category comparison. Lint/build passed; graph updated.",
+  "depends_on": [
+    "06",
+    "07"
+  ],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/documentation.md",
+    ".opencode/context/ui/web/ui-styling-standards.md"
+  ],
+  "reference_files": [
+    "app/page.tsx",
+    "components/dashboard/DashboardView.tsx",
+    "lib/db/data-access.ts",
+    "lib/budgets/calculations.ts",
+    "graphify-out/GRAPH_REPORT.md",
+    ".tmp/tasks/budget-planning/PRD.md"
+  ],
+  "acceptance_criteria": [
+    "Dashboard Total orçado uses persisted monthly budget data for selected context/period",
+    "Dashboard Resta pra gastar and category budget table compare persisted planned amounts against transaction spending",
+    "Dashboard shows zero/empty budget state with a link or CTA to /budgets when no budget exists",
+    "npm run lint passes",
+    "npm run build passes",
+    "graphify update . runs after code changes",
+    "Implementation remains consistent with PRD acceptance criteria"
+  ],
+  "deliverables": [
+    "app/page.tsx",
+    "components/dashboard/DashboardView.tsx",
+    "lib/db/data-access.ts",
+    "graphify-out/GRAPH_REPORT.md"
+  ]
+}

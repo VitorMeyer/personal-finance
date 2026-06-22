@@ -1,0 +1,34 @@
+{
+  "id": "postgres-migration-07",
+  "seq": "07",
+  "title": "Update converters.ts for PostgreSQL return types",
+  "status": "pending",
+  "depends_on": ["04"],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md"
+  ],
+  "reference_files": [
+    "lib/db/converters.ts",
+    "types/finance.ts"
+  ],
+  "acceptance_criteria": [
+    "DbAccount type updated for PostgreSQL boolean (not integer)",
+    "DbCategory type unchanged (text fields compatible)",
+    "DbTag type unchanged",
+    "DbTransaction type unchanged",
+    "DbMonthlyBudget type unchanged",
+    "DbSavingsGoal type unchanged",
+    "DbSavingsGoalContribution type unchanged",
+    "All converter functions handle PostgreSQL return types correctly",
+    "isActive field correctly maps from PostgreSQL boolean",
+    "No TypeScript errors in converters.ts"
+  ],
+  "deliverables": [
+    "lib/db/converters.ts (updated types)"
+  ],
+  "validation_commands": [
+    "npx tsc --noEmit lib/db/converters.ts"
+  ]
+}

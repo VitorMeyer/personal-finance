@@ -1,0 +1,60 @@
+{
+  "id": "multiuser-security-29",
+  "seq": "29",
+  "title": "Replace DB Client with PostgreSQL Connection",
+  "status": "completed",
+  "depends_on": [
+    "27",
+    "28"
+  ],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "objective": "Replace the SQLite/SQLCipher DB client with a PostgreSQL Drizzle client configured from DATABASE_URL.",
+  "files_to_inspect": [
+    "lib/db/client.ts",
+    "lib/env.ts",
+    ".env.example"
+  ],
+  "files_to_change": [
+    "lib/db/client.ts",
+    "lib/env.ts",
+    ".env.example"
+  ],
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/security-patterns.md"
+  ],
+  "reference_files": [
+    "lib/db/schema.ts",
+    "drizzle.config.ts"
+  ],
+  "external_context_needed": [
+    "Drizzle PostgreSQL client setup docs",
+    "PostgreSQL connection pooling guidance for Node Docker apps"
+  ],
+  "implementation_notes": "Remove better-sqlite3, SQLCipher key handling, WAL pragma, foreign_keys pragma, DB_PATH, and Proxy singleton. Create a PostgreSQL client using DATABASE_URL and pass it to Drizzle with schema. Validate required env vars at startup without logging secrets.",
+  "acceptance_criteria": [
+    "lib/db/client.ts uses PostgreSQL Drizzle driver",
+    "DATABASE_URL is required and documented",
+    "SQLite/SQLCipher code path removed from runtime client",
+    "Connection pooling is configured appropriately for Docker app service"
+  ],
+  "validation": [
+    "TypeScript typecheck passes for DB client",
+    "App can connect to PostgreSQL container with DATABASE_URL"
+  ],
+  "risks": [
+    "PostgreSQL client is async and will break synchronous callers until later subtasks",
+    "Connection pool leaks if scripts/tests do not close clients"
+  ],
+  "rollback_notes": "Restore previous SQLite/SQLCipher client.",
+  "deliverables": [
+    "lib/db/client.ts",
+    "lib/env.ts",
+    ".env.example"
+  ],
+  "agent_id": null,
+  "started_at": "2026-06-19T22:30:00-03:00",
+  "completed_at": "2026-06-19T22:30:00-03:00",
+  "completion_summary": "Reconciled as completed. lib/db/client.ts uses drizzle-orm/postgres-js with postgres.js, requires DATABASE_URL without logging secrets, removes SQLite/SQLCipher runtime handling, exposes closeDatabaseConnection, and final tests/migrations confirmed PostgreSQL connectivity."
+}

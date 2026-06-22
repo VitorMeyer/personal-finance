@@ -1,0 +1,28 @@
+{
+  "id": "ui-scalability-08",
+  "seq": "08",
+  "title": "Add mobile overflow protection to SavingsGoalsSection table",
+  "status": "completed",
+  "depends_on": ["01"],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    "DESIGN.md"
+  ],
+  "reference_files": [
+    "components/budgets/SavingsGoalsSection.tsx"
+  ],
+  "acceptance_criteria": [
+    "SavingsGoalsSection table is wrapped in an overflow-x-auto container",
+    "On viewports < 768px, non-essential columns (Sugerido/mês, Falta, Prazo) are hidden using responsive Tailwind classes (hidden md:table-cell)",
+    "Core columns (Meta, Planejado/mês, Progresso, Status, Ações) remain visible on all viewports",
+    "ContributionInput uses imported shared MoneyInput component (from subtask 01)",
+    "ProgressBar uses imported shared ProgressBar component (from subtask 01)",
+    "Table renders correctly on 375px, 768px, and 1280px viewports",
+    "No TypeScript errors introduced"
+  ],
+  "deliverables": [
+    "components/budgets/SavingsGoalsSection.tsx"
+  ]
+}

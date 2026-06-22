@@ -1,0 +1,56 @@
+{
+  "id": "multiuser-security-28",
+  "seq": "28",
+  "title": "Migrate Drizzle Schema from SQLite to PostgreSQL",
+  "status": "completed",
+  "depends_on": [
+    "27"
+  ],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "objective": "Rewrite the Drizzle schema to use PostgreSQL tables and column types while preserving domain semantics.",
+  "files_to_inspect": [
+    "lib/db/schema.ts",
+    "drizzle/"
+  ],
+  "files_to_change": [
+    "lib/db/schema.ts",
+    "drizzle/"
+  ],
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/project-intelligence/technical-domain.md"
+  ],
+  "reference_files": [
+    "lib/db/converters.ts",
+    "types/finance.ts"
+  ],
+  "external_context_needed": [
+    "Drizzle pg-core column type docs and migration generation docs"
+  ],
+  "implementation_notes": "Replace sqliteTable/sqlite-core imports with pgTable/pg-core. Prefer minimal type changes: keep IDs and ISO dates as text/varchar, keep monetary values as integer cents, convert SQLite boolean integer columns to PostgreSQL boolean, and preserve existing indexes/unique indexes. Generate new PostgreSQL migrations after schema conversion; archive or replace SQLite migrations deliberately.",
+  "acceptance_criteria": [
+    "All tables represented with pgTable",
+    "All existing indexes/unique indexes preserved where relevant",
+    "Boolean columns use PostgreSQL boolean type",
+    "Monetary cent columns remain integer or justified bigint",
+    "PostgreSQL Drizzle migration generated"
+  ],
+  "validation": [
+    "drizzle-kit generate succeeds",
+    "TypeScript typecheck reaches schema without errors"
+  ],
+  "risks": [
+    "Type inference changes may cascade into converters and data-access",
+    "Existing SQLite migrations are not reusable for PostgreSQL"
+  ],
+  "rollback_notes": "Restore SQLite schema and migrations.",
+  "deliverables": [
+    "lib/db/schema.ts",
+    "drizzle/"
+  ],
+  "agent_id": null,
+  "started_at": "2026-06-19T22:30:00-03:00",
+  "completed_at": "2026-06-19T22:30:00-03:00",
+  "completion_summary": "Reconciled as completed. lib/db/schema.ts uses pgTable and pg-core types, preserves user-scoped indexes and integer cent columns, uses PostgreSQL boolean columns, and PostgreSQL migrations applied successfully during final validation."
+}

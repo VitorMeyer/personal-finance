@@ -1,0 +1,31 @@
+{
+  "id": "phase-2-domain-filters-03",
+  "seq": "03",
+  "title": "Create pure transaction filter utilities",
+  "status": "completed",
+  "depends_on": ["01"],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/test-coverage.md",
+    ".opencode/context/project-intelligence/technical-domain.md",
+    "graphify-out/GRAPH_REPORT.md"
+  ],
+  "reference_files": [
+    "types/finance.ts",
+    "data/mock-finance.ts",
+    "package.json",
+    "tsconfig.json"
+  ],
+  "acceptance_criteria": [
+    "Filter utilities support period, context and transaction type filters.",
+    "Functions are pure and do not mutate input arrays.",
+    "Filter types are exported from the finance domain model or utility module."
+  ],
+  "deliverables": ["lib/finance/filters.ts", "types/finance.ts"],
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": null,
+  "completion_summary": "Created pure transaction filter utilities and fixed TypeScript narrowing issue. Validated with npm run lint && npm run build."
+}

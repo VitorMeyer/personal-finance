@@ -1,0 +1,36 @@
+{
+  "id": "sqlite-to-postgres-04",
+  "seq": "04",
+  "title": "Convert data-access complex query functions to async",
+  "status": "pending",
+  "depends_on": ["03"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/project-intelligence/technical-domain.md"
+  ],
+  "reference_files": [
+    "lib/db/data-access.ts",
+    "lib/db/client.ts",
+    "lib/db/schema.ts",
+    "lib/db/converters.ts"
+  ],
+  "external_context": [
+    ".tmp/external-context/drizzle-orm/query-patterns.md"
+  ],
+  "acceptance_criteria": [
+    "getMonthlyBudgetPlan returns Promise<BudgetPlanResult>",
+    "upsertTotalBudget returns Promise<MonthlyBudget>",
+    "upsertCategoryBudget returns Promise<MonthlyBudget>",
+    "copyPreviousMonthBudget returns Promise<CopyMonthResult>",
+    "getAllSavingsGoals returns Promise<SavingsGoal[]>",
+    "upsertSavingsGoalContribution returns Promise<SavingsGoalContribution>",
+    "All internal helper functions (getMonthBudgets, findBudgetHeader, etc.) are async",
+    "getSavingsGoalContributions is async",
+    "TypeScript strict mode passes"
+  ],
+  "deliverables": [
+    "lib/db/data-access.ts (complex query sections converted to async)"
+  ]
+}

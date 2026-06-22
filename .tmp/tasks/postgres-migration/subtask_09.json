@@ -1,0 +1,30 @@
+{
+  "id": "postgres-migration-09",
+  "seq": "09",
+  "title": "Convert seed.ts to async PostgreSQL seed script",
+  "status": "pending",
+  "depends_on": ["06"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md"
+  ],
+  "reference_files": [
+    "lib/db/seed.ts",
+    "lib/db/schema.ts"
+  ],
+  "acceptance_criteria": [
+    "seed() function is async",
+    "All db.delete().run() calls replaced with await db.delete()",
+    "All db.insert().values().run() calls replaced with await db.insert().values()",
+    "Function properly awaits all database operations",
+    "Seed script can be run with node --experimental-strip-types lib/db/seed.ts",
+    "No TypeScript errors in seed.ts"
+  ],
+  "deliverables": [
+    "lib/db/seed.ts (async seed script)"
+  ],
+  "validation_commands": [
+    "npx tsc --noEmit lib/db/seed.ts"
+  ]
+}

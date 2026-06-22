@@ -1,0 +1,42 @@
+{
+  "id": "sqlite-to-postgres-08",
+  "seq": "08",
+  "title": "Update test infrastructure for PostgreSQL",
+  "status": "pending",
+  "depends_on": ["04", "07"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/test-coverage.md"
+  ],
+  "reference_files": [
+    "lib/auth/session.test.ts",
+    "lib/auth/password.test.ts",
+    "lib/auth/api-routes.test.ts",
+    "lib/auth/audit.test.ts",
+    "lib/finance/currency.test.ts",
+    "lib/finance/aggregations.test.ts",
+    "lib/finance/filters.test.ts",
+    "lib/rate-limit.test.ts",
+    "lib/validations/monetary.test.ts",
+    "lib/import/sources.test.ts",
+    "package.json"
+  ],
+  "external_context": [
+    ".tmp/external-context/drizzle-orm/testing-notes.md",
+    ".tmp/external-context/postgresql-docker-local-dev/test-database-setup.md"
+  ],
+  "acceptance_criteria": [
+    "Test setup uses PostgreSQL connection (not SQLite in-memory)",
+    "DB-touching tests use async data-access functions",
+    "Test cleanup removes test data after each test",
+    "WAL/SHM cleanup removed (not needed for PostgreSQL)",
+    "All existing tests pass against PostgreSQL",
+    "Test script in package.json works with PostgreSQL"
+  ],
+  "deliverables": [
+    "Updated test files for PostgreSQL",
+    "Test setup/teardown utilities for PostgreSQL"
+  ]
+}

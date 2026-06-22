@@ -1,0 +1,70 @@
+{
+  "id": "multiuser-security-16",
+  "seq": "16",
+  "title": "Build Login and Register Pages",
+  "status": "completed",
+  "completed_at": "2026-06-17T22:59:17.000Z",
+  "completion_summary": "Created /login and /register pages with responsive auth forms, client-side Zod validation, loading/error states, safe next redirects, links between pages, and submission to existing auth APIs. Added an auth-aware app shell so public auth pages render without sidebar while protected app pages keep the existing sidebar layout. Validated TypeScript, lint, tests, build, and refreshed graphify.",
+  "depends_on": [
+    "05"
+  ],
+  "parallel": true,
+  "suggested_agent": "OpenFrontendSpecialist",
+  "objective": "Create /login and /register pages with forms that submit to auth API endpoints, following the project design system.",
+  "files_to_inspect": [
+    "app/layout.tsx",
+    "DESIGN.md",
+    "app/page.tsx"
+  ],
+  "files_to_change": [
+    "app/login/page.tsx",
+    "app/register/page.tsx",
+    "components/auth/LoginForm.tsx",
+    "components/auth/RegisterForm.tsx"
+  ],
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/ui/web/ui-styling-standards.md",
+    ".opencode/context/core/workflows/design-iteration-overview.md"
+  ],
+  "reference_files": [
+    "app/layout.tsx",
+    "DESIGN.md",
+    "app/page.tsx"
+  ],
+  "external_context_needed": [],
+  "implementation_notes": "Create login page at /login with email and password fields. Create register page at /register with email, password, and optional name fields. Forms submit to /api/auth/login and /api/auth/register respectively. Handle loading states, error display, and success redirect. On successful login/register, redirect to dashboard (/). Follow DESIGN.md for styling. Use React state for form management. Include link between login and register pages. Forms must not include user_id field.",
+  "acceptance_criteria": [
+    "/login page renders with email and password fields",
+    "/register page renders with email, password, and name fields",
+    "Login form submits to /api/auth/login",
+    "Register form submits to /api/auth/register",
+    "Successful auth redirects to /",
+    "Error messages displayed for invalid credentials",
+    "Loading states shown during submission",
+    "Link between login and register pages",
+    "Follows DESIGN.md styling",
+    "Responsive at all breakpoints",
+    "Forms do not include user_id"
+  ],
+  "validation": [
+    "Visual test: pages render correctly",
+    "Functional test: login with valid credentials redirects to /",
+    "Functional test: register with valid data redirects to /",
+    "Functional test: invalid credentials show error",
+    "Responsive test: works on mobile and desktop"
+  ],
+  "risks": [
+    "Design may need iteration to match DESIGN.md",
+    "Must handle CSRF tokens if implemented"
+  ],
+  "rollback_notes": "Remove login and register page files.",
+  "deliverables": [
+    "app/login/page.tsx",
+    "app/register/page.tsx",
+    "components/auth/LoginForm.tsx",
+    "components/auth/RegisterForm.tsx"
+  ],
+  "agent_id": null,
+  "started_at": null
+}

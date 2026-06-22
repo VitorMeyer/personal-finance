@@ -1,0 +1,33 @@
+{
+  "id": "postgres-migration-11",
+  "seq": "11",
+  "title": "Update migrate-legacy-admin.ts for PostgreSQL",
+  "status": "pending",
+  "depends_on": ["05"],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md"
+  ],
+  "reference_files": [
+    "lib/db/migrate-legacy-admin.ts",
+    "lib/db/schema.ts"
+  ],
+  "acceptance_criteria": [
+    "Remove better-sqlite3 import and usage",
+    "Use PostgreSQL client from lib/db/client.ts",
+    "All synchronous db.prepare().run() calls converted to async",
+    "All synchronous db.prepare().get() calls converted to async",
+    "db.exec() calls converted to await db.execute()",
+    "Transaction handling uses async db.transaction()",
+    "All pragma calls removed (PostgreSQL doesn't use pragmas)",
+    "Script remains functional for legacy data migration",
+    "No TypeScript errors"
+  ],
+  "deliverables": [
+    "lib/db/migrate-legacy-admin.ts (PostgreSQL compatible)"
+  ],
+  "validation_commands": [
+    "npx tsc --noEmit lib/db/migrate-legacy-admin.ts"
+  ]
+}

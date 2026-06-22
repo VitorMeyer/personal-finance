@@ -1,0 +1,161 @@
+{
+  "id": "multiuser-security",
+  "name": "Multiuser Security and PostgreSQL Migration",
+  "status": "completed",
+  "objective": "Transform personalFinance into a multiuser app with authentication, authorization, data isolation, security hardening, and a PostgreSQL-backed Docker deployment path.",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/test-coverage.md",
+    ".opencode/context/core/standards/security-patterns.md",
+    ".opencode/context/project-intelligence/technical-domain.md",
+    ".opencode/context/project-intelligence/decisions-log.md"
+  ],
+  "reference_files": [
+    "lib/db/schema.ts",
+    "lib/db/data-access.ts",
+    "lib/db/client.ts",
+    "lib/db/migrate.ts",
+    "docker-compose.yml",
+    "Dockerfile",
+    "next.config.ts",
+    "DESIGN.md",
+    ".gitignore",
+    "package.json"
+  ],
+  "exit_criteria": [
+    "Unauthenticated requests cannot access protected pages or APIs",
+    "User A cannot read, update, delete, import, export, aggregate, or infer User B's data",
+    "All user-owned queries filter by server-derived userId",
+    "Legacy data is preserved and assigned to an initial user",
+    "Passwords are hashed; plaintext password is never stored/logged",
+    "Session cookie is httpOnly and secure in production",
+    "Application runs against PostgreSQL via Docker Compose",
+    "Database migrations and backups use PostgreSQL-native tooling",
+    "Tests cover auth utilities, protected APIs, migration, and cross-user isolation",
+    "No source file or repo artifact exposes DB backups, CSVs with real data, secrets, tokens, or hashes"
+  ],
+  "subtask_count": 35,
+  "completed_count": 35,
+  "created_at": "2026-06-16T10:00:00-03:00",
+  "phases": [
+    {
+      "id": "phase-0",
+      "name": "Discovery and External Docs",
+      "subtasks": [
+        "01"
+      ]
+    },
+    {
+      "id": "phase-1",
+      "name": "Auth Foundation",
+      "subtasks": [
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07"
+      ]
+    },
+    {
+      "id": "phase-2",
+      "name": "Route Protection",
+      "subtasks": [
+        "08"
+      ]
+    },
+    {
+      "id": "phase-3",
+      "name": "Schema Ownership and Migration",
+      "subtasks": [
+        "09",
+        "10",
+        "11",
+        "12"
+      ]
+    },
+    {
+      "id": "phase-4",
+      "name": "Data Access User Scoping",
+      "subtasks": [
+        "13",
+        "14"
+      ]
+    },
+    {
+      "id": "phase-5",
+      "name": "API Route Integration",
+      "subtasks": [
+        "15"
+      ]
+    },
+    {
+      "id": "phase-6",
+      "name": "Frontend UX",
+      "subtasks": [
+        "16",
+        "17"
+      ]
+    },
+    {
+      "id": "phase-7",
+      "name": "Security Hardening",
+      "subtasks": [
+        "18",
+        "19",
+        "20",
+        "21",
+        "22"
+      ]
+    },
+    {
+      "id": "phase-8",
+      "name": "SQLite Encryption Decision and Implementation",
+      "subtasks": [
+        "23",
+        "24"
+      ]
+    },
+    {
+      "id": "phase-9",
+      "name": "PostgreSQL Docker Migration",
+      "subtasks": [
+        "25",
+        "26",
+        "27",
+        "28",
+        "29",
+        "30",
+        "31",
+        "32"
+      ]
+    },
+    {
+      "id": "phase-10",
+      "name": "PostgreSQL Backup and Security Tests",
+      "subtasks": [
+        "33",
+        "34"
+      ]
+    },
+    {
+      "id": "phase-11",
+      "name": "Final Docker Validation",
+      "subtasks": [
+        "35"
+      ]
+    }
+  ],
+  "decisions": {
+    "auth_model": "email + password",
+    "session_strategy": "session record in SQLite + httpOnly cookie; reconcile JWT vs opaque session ID in subtask_04",
+    "multiuser_data_model": "every user-owned entity scoped by user_id",
+    "categories_tags": "support global/default + user-owned custom if domain allows; otherwise user-owned only",
+    "existing_data_migration": "create initial admin user and assign all legacy rows",
+    "rate_limit": "in-memory for MVP; Redis/Upstash as future hardening",
+    "database_platform": "migrate from SQLite/better-sqlite3/SQLCipher to PostgreSQL via Docker Compose",
+    "db_encryption": "SQLCipher implemented for local SQLite path; superseded for production by PostgreSQL deployment and backup strategy"
+  },
+  "next_recommended": [],
+  "completed_at": "2026-06-19T22:15:00-03:00"
+}

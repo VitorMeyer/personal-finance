@@ -1,0 +1,27 @@
+{
+  "id": "ui-scalability-03",
+  "seq": "03",
+  "title": "Fix category remaining bar chart adaptive height and label overlap",
+  "status": "completed",
+  "depends_on": [],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    "DESIGN.md"
+  ],
+  "reference_files": [
+    "components/dashboard/DashboardCharts.tsx",
+    "lib/finance/dashboard-charts.ts"
+  ],
+  "acceptance_criteria": [
+    "CategoryRemainingChartCard container height scales dynamically based on data.length (e.g. min-h-72 for few items, increases for many)",
+    "YAxis width adjusts based on longest category name (truncate with ellipsis if name > 20 chars)",
+    "LabelList positions are validated to prevent overlap (use 'insideRight' or hide when bar is too short)",
+    "Chart remains readable with 3, 10, and 25 categories",
+    "No TypeScript errors introduced"
+  ],
+  "deliverables": [
+    "components/dashboard/DashboardCharts.tsx"
+  ]
+}

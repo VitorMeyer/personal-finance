@@ -1,0 +1,62 @@
+{
+  "id": "multiuser-security-23",
+  "seq": "23",
+  "title": "Research and Decide on Database Encryption Approach",
+  "status": "completed",
+  "completed_at": "2026-06-18T15:50:21.000Z",
+  "superseded_by": [
+    "25"
+  ],
+  "supersession_note": "SQLCipher remains completed historical work for the SQLite-local path, but the production database direction has pivoted to PostgreSQL via Docker.",
+  "completion_summary": "Researched SQLCipher/full-database encryption versus field-level AES-GCM encryption for SQLite/Drizzle. Decision recorded in decisions-log.md: choose SQLCipher as the primary approach because it protects the whole database at rest while preserving Drizzle schema, SQL queryability, indexes, and the existing data-access layer. Documented key management, migration, performance, backup implications, and an actionable plan for subtasks 24-25.",
+  "depends_on": [
+    "10"
+  ],
+  "parallel": false,
+  "suggested_agent": "ExternalScout",
+  "objective": "Research database encryption options (SQLCipher, field-level encryption) and document decision with implementation plan.",
+  "files_to_inspect": [
+    "lib/db/client.ts",
+    "lib/db/schema.ts",
+    "lib/db/data-access.ts"
+  ],
+  "files_to_change": [],
+  "context_files": [
+    ".opencode/context/core/standards/security-patterns.md",
+    ".opencode/context/project-intelligence/technical-domain.md",
+    ".opencode/context/project-intelligence/decisions-log.md"
+  ],
+  "reference_files": [
+    "lib/db/client.ts",
+    "lib/db/schema.ts"
+  ],
+  "external_context_needed": [
+    "SQLCipher documentation and better-sqlite3 compatibility",
+    "Field-level encryption approaches for SQLite",
+    "Key management best practices for application-level encryption"
+  ],
+  "implementation_notes": "Research two approaches: 1) SQLCipher: full database encryption at rest, transparent to application, requires native module compilation. 2) Field-level encryption: encrypt sensitive fields (e.g., account numbers, notes) in application code, more granular control. Document pros/cons of each. Consider: performance impact, key management, backup implications, migration complexity. Make recommendation. Add decision to decisions-log.md.",
+  "acceptance_criteria": [
+    "SQLCipher approach researched with pros/cons",
+    "Field-level encryption approach researched with pros/cons",
+    "Performance impact assessed for both",
+    "Key management strategy documented",
+    "Decision recorded in decisions-log.md",
+    "Implementation plan for chosen approach"
+  ],
+  "validation": [
+    "Review research document for completeness",
+    "Verify decision is recorded in decisions-log.md",
+    "Verify implementation plan is actionable"
+  ],
+  "risks": [
+    "SQLCipher may have compatibility issues with better-sqlite3",
+    "Field-level encryption adds complexity to all data access"
+  ],
+  "rollback_notes": "Research task; no rollback needed.",
+  "deliverables": [
+    "Completion evidence for Research and Decide on Database Encryption Approach"
+  ],
+  "agent_id": null,
+  "started_at": null
+}

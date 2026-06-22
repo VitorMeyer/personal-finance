@@ -1,0 +1,239 @@
+import postgres from "postgres";
+
+const TEST_DATABASE_URL_KEYS = [
+  "AUTH_TEST_DATABASE_URL",
+  "TEST_DATABASE_URL",
+  "DATABASE_TEST_URL",
+  "POSTGRES_TEST_DATABASE_URL",
+  "DATABASE_URL",
+] as const;
+
+const RESET_TABLES = [
+  "savings_goal_contributions",
+  "savings_goals",
+  "monthly_budgets",
+  "transaction_tags",
+  "transactions",
+  "import_batches",
+  "tags",
+  "categories",
+  "accounts",
+  "audit_logs",
+  "sessions",
+  "users",
+] as const;
+
+const CREATE_TABLE_STATEMENTS = [
+  `CREATE TABLE IF NOT EXISTS users (
+    id text PRIMARY KEY,
+    email text NOT NULL,
+    password_hash text NOT NULL,
+    name text,
+    created_at text NOT NULL,
+    updated_at text NOT NULL
+  )`,
+  "CREATE UNIQUE INDEX IF NOT EXISTS users_email_idx ON users (email)",
+  `CREATE TABLE IF NOT EXISTS sessions (
+    id text PRIMARY KEY,
+    user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    token_jti text NOT NULL,
+    expires_at text NOT NULL,
+    created_at text NOT NULL,
+    revoked_at text
+  )`,
+  "CREATE UNIQUE INDEX IF NOT EXISTS sessions_token_jti_idx ON sessions (token_jti)",
+  "CREATE INDEX IF NOT EXISTS sessions_user_id_idx ON sessions (user_id)",
+  "CREATE INDEX IF NOT EXISTS sessions_expires_at_idx ON sessions (expires_at)",
+  `CREATE TABLE IF NOT EXISTS audit_logs (
+    id text PRIMARY KEY,
+    user_id text,
+    action text NOT NULL,
+    resource_type text,
+    resource_id text,
+    details text,
+    ip_address text,
+    user_agent text,
+    created_at text NOT NULL
+  )`,
+  "CREATE INDEX IF NOT EXISTS audit_logs_user_id_created_at_idx ON audit_logs (user_id, created_at)",
+  `CREATE TABLE IF NOT EXISTS accounts (
+    id text PRIMARY KEY,
+    user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    name text NOT NULL,
+    type text NOT NULL,
+    context text NOT NULL,
+    balance integer NOT NULL DEFAULT 0,
+    currency text NOT NULL DEFAULT 'BRL',
+    institution text,
+    is_active boolean NOT NULL DEFAULT true
+  )`,
+  "CREATE INDEX IF NOT EXISTS accounts_user_id_context_idx ON accounts (user_id, context)",
+  `CREATE TABLE IF NOT EXISTS categories (
+    id text PRIMARY KEY,
+    user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    name text NOT NULL,
+    kind text NOT NULL,
+    context text,
+    parent_id text,
+    color text,
+    icon text
+  )`,
+  "CREATE INDEX IF NOT EXISTS categories_user_id_kind_idx ON categories (user_id, kind)",
+  `CREATE TABLE IF NOT EXISTS tags (
+    id text PRIMARY KEY,
+    user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    name text NOT NULL,
+    color text
+  )`,
+  "CREATE INDEX IF NOT EXISTS tags_user_id_name_idx ON tags (user_id, name)",
+  `CREATE TABLE IF NOT EXISTS import_batches (
+    id text PRIMARY KEY,
+    user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    file_name text NOT NULL,
+    source text NOT NULL,
+    row_count integer NOT NULL,
+    imported_at text NOT NULL
+  )`,
+  "CREATE INDEX IF NOT EXISTS import_batches_user_id_imported_at_idx ON import_batches (user_id, imported_at)",
+  `CREATE TABLE IF NOT EXISTS transactions (
+    id text PRIMARY KEY,
+    user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    title text NOT NULL,
+    description text,
+    category text NOT NULL,
+    category_id text,
+    amount integer NOT NULL,
+    type text NOT NULL,
+    date text NOT NULL,
+    context text,
+    account_id text,
+    import_batch_id text,
+    import_source text,
+    recurrence_json text,
+    installment_json text,
+    reimbursement_json text
+  )`,
+  "CREATE INDEX IF NOT EXISTS transactions_user_id_date_idx ON transactions (user_id, date)",
+  "CREATE INDEX IF NOT EXISTS transactions_user_id_context_date_idx ON transactions (user_id, context, date)",
+  `CREATE TABLE IF NOT EXISTS transaction_tags (
+    transaction_id text NOT NULL,
+    tag_id text NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS monthly_budgets (
+    id text PRIMARY KEY,
+    user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    context text NOT NULL,
+    year integer NOT NULL,
+    month integer NOT NULL,
+    total_budget_amount integer NOT NULL DEFAULT 0,
+    category_id text REFERENCES categories(id) ON DELETE SET NULL,
+    planned_amount integer NOT NULL DEFAULT 0,
+    created_at text NOT NULL,
+    updated_at text NOT NULL
+  )`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS monthly_budgets_context_year_month_category_idx
+    ON monthly_budgets (context, year, month, category_id)`,
+  `CREATE INDEX IF NOT EXISTS monthly_budgets_user_id_context_year_month_idx
+    ON monthly_budgets (user_id, context, year, month)`,
+  `CREATE TABLE IF NOT EXISTS savings_goals (
+    id text PRIMARY KEY,
+    user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    context text NOT NULL,
+    name text NOT NULL,
+    target_amount integer NOT NULL,
+    current_saved_amount integer NOT NULL DEFAULT 0,
+    due_date text,
+    linked_account_id text REFERENCES accounts(id) ON DELETE SET NULL,
+    status text NOT NULL DEFAULT 'active',
+    created_at text NOT NULL,
+    updated_at text NOT NULL
+  )`,
+  "CREATE INDEX IF NOT EXISTS savings_goals_user_id_context_idx ON savings_goals (user_id, context)",
+  `CREATE TABLE IF NOT EXISTS savings_goal_contributions (
+    id text PRIMARY KEY,
+    goal_id text NOT NULL REFERENCES savings_goals(id) ON DELETE CASCADE,
+    context text NOT NULL,
+    year integer NOT NULL,
+    month integer NOT NULL,
+    planned_amount integer NOT NULL DEFAULT 0,
+    actual_amount integer,
+    created_at text NOT NULL,
+    updated_at text NOT NULL
+  )`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS savings_goal_contributions_goal_year_month_idx
+    ON savings_goal_contributions (goal_id, year, month)`,
+] as const;
+
+type PostgresClient = ReturnType<typeof postgres>;
+
+type AuthTestEnv = {
+  cleanup: () => Promise<void>;
+  databaseUrl: string;
+  dbUrl: string;
+  ready: Promise<void>;
+  dbPath: string;
+};
+
+const getEnvDatabaseUrl = () => {
+  for (const key of TEST_DATABASE_URL_KEYS) {
+    const value = process.env[key]?.trim();
+    if (value) return value;
+  }
+
+  throw new Error("Set TEST_DATABASE_URL or DATABASE_URL before running auth database tests.");
+};
+
+const assertSafeTestDatabaseUrl = (databaseUrl: string) => {
+  const parsed = new URL(databaseUrl);
+  const databaseName = parsed.pathname.replace(/^\//, "").toLowerCase();
+  const isExplicitlyAllowed = process.env.ALLOW_DATABASE_RESET === "true";
+  const isClearlyTestDatabase = databaseName.includes("test") || parsed.hostname.includes("test");
+
+  if (!isExplicitlyAllowed && !isClearlyTestDatabase) {
+    throw new Error("Refusing to reset PostgreSQL database without a test database URL.");
+  }
+};
+
+const createClient = (databaseUrl: string) =>
+  postgres(databaseUrl, {
+    onnotice: () => undefined,
+    prepare: false,
+  });
+
+const migrateAuthTestDatabase = async (sql: PostgresClient) => {
+  for (const statement of CREATE_TABLE_STATEMENTS) {
+    await sql.unsafe(statement);
+  }
+};
+
+const resetAuthTestDatabase = async (sql: PostgresClient) => {
+  await sql.unsafe(`TRUNCATE TABLE ${RESET_TABLES.join(", ")} RESTART IDENTITY CASCADE`);
+};
+
+export function setupAuthTestEnv(name: string): AuthTestEnv {
+  process.env.AUTH_SECRET = "test-auth-secret-with-at-least-32-characters";
+  process.env.AUTH_SESSION_DAYS = "7";
+
+  const databaseUrl = getEnvDatabaseUrl();
+  assertSafeTestDatabaseUrl(databaseUrl);
+  process.env.DATABASE_URL = databaseUrl;
+  process.env.AUTH_TEST_NAME = name;
+
+  const setupSql = createClient(databaseUrl);
+  const ready = migrateAuthTestDatabase(setupSql).then(() => resetAuthTestDatabase(setupSql));
+
+  return {
+    databaseUrl,
+    dbUrl: databaseUrl,
+    dbPath: databaseUrl,
+    ready,
+    cleanup: async () => {
+      await ready;
+      await resetAuthTestDatabase(setupSql);
+      await setupSql.end();
+
+      const { closeDatabaseConnection } = await import("../db/client.ts");
+      await closeDatabaseConnection();
+    },
+  };
+}

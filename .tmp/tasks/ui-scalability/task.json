@@ -1,0 +1,33 @@
+{
+  "id": "ui-scalability",
+  "name": "UI Scalability & Dynamic Behavior",
+  "status": "active",
+  "objective": "Make tables, lists, and charts robust for larger numbers of categories/items while preserving shadcn/design system integrity",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    "DESIGN.md"
+  ],
+  "reference_files": [
+    "components/budgets/IncomeBudgetTable.tsx",
+    "components/budgets/SpendingBudgetTable.tsx",
+    "components/transactions/TransactionListClient.tsx",
+    "components/dashboard/DashboardCharts.tsx",
+    "lib/finance/dashboard-charts.ts",
+    "components/categories/CategoryListClient.tsx",
+    "components/tags/TagListClient.tsx",
+    "components/budgets/SavingsGoalsSection.tsx"
+  ],
+  "exit_criteria": [
+    "All tables have pagination or scroll protection for large datasets",
+    "Charts handle 20+ categories without visual breakage",
+    "No duplicated MoneyInput, ProgressBar, or currency conversion code across budget components",
+    "Pie chart uses non-repeating color palette with max 8 slices plus 'Outros' bucket",
+    "Bar chart adapts height to category count with label collision protection",
+    "SavingsGoalsSection table is usable on mobile viewports",
+    "Category and tag lists have load-more or pagination for 50+ items",
+    "All changes preserve shadcn/ui component patterns and DESIGN.md tokens"
+  ],
+  "subtask_count": 8,
+  "completed_count": 0,
+  "created_at": "2026-06-14T10:00:00Z"
+}

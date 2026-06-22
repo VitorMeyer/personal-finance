@@ -1,0 +1,31 @@
+{
+  "id": "sqlite-to-postgres-11",
+  "seq": "11",
+  "title": "Final validation: Docker, build, lint, tests, and graph update",
+  "status": "pending",
+  "depends_on": ["05", "06", "07", "08", "09", "10"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/test-coverage.md",
+    ".opencode/context/project-intelligence/living-notes.md"
+  ],
+  "reference_files": [
+    "package.json"
+  ],
+  "acceptance_criteria": [
+    "docker compose up -d starts PostgreSQL",
+    "npm run build completes without errors",
+    "npm run lint passes",
+    "npm run test passes against PostgreSQL",
+    "npm run db:seed works",
+    "No better-sqlite3 or sqlcipher references remain in codebase",
+    "graphify update . runs successfully",
+    "All exit criteria from task.json are met"
+  ],
+  "deliverables": [
+    "Validation report",
+    "Updated graphify-out/"
+  ]
+}

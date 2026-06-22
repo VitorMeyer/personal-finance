@@ -1,0 +1,41 @@
+{
+  "id": "budget-planning-07",
+  "seq": "07",
+  "title": "Implement savings goals section",
+  "status": "completed",
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": "2026-06-12T22:34:35.329Z",
+  "completion_summary": "Added savings goals table, sheet form, goal CRUD and monthly contribution UI. Lint/build passed; graph updated.",
+  "depends_on": [
+    "05"
+  ],
+  "parallel": true,
+  "suggested_agent": "OpenFrontendSpecialist",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/ui/web/ui-styling-standards.md",
+    ".opencode/context/core/workflows/design-iteration-overview.md",
+    ".opencode/context/core/workflows/design-iteration-stage-implementation.md"
+  ],
+  "reference_files": [
+    "DESIGN.md",
+    "app/api/savings-goals/route.ts",
+    "lib/budgets/calculations.ts",
+    ".tmp/tasks/budget-planning/PRD.md"
+  ],
+  "acceptance_criteria": [
+    "Savings goals render separately from monthly spending budgets",
+    "Goal rows show name, target, current saved, monthly contribution, remaining to goal, due date, linked account, and progress",
+    "Users can create/update savings goals and monthly contributions through the UI",
+    "Monthly contribution affects zero-based summary totals without appearing as spent transactions",
+    "Follows 4-stage design workflow",
+    "Responsive at all breakpoints",
+    "Validation commands documented: npm run lint && npm run build"
+  ],
+  "deliverables": [
+    "components/budgets/SavingsGoalsSection.tsx",
+    "components/budgets/SavingsGoalForm.tsx",
+    "components/budgets/BudgetsPageClient.tsx"
+  ]
+}

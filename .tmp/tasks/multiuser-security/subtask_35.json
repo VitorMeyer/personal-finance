@@ -1,0 +1,59 @@
+{
+  "id": "multiuser-security-35",
+  "seq": "35",
+  "title": "Run Final Docker, Build, Lint, Test, and Security Validation",
+  "status": "completed",
+  "depends_on": [
+    "33",
+    "34"
+  ],
+  "parallel": false,
+  "suggested_agent": "BuildAgent",
+  "objective": "Validate the full PostgreSQL + Docker migration and multiuser security implementation end to end.",
+  "files_to_inspect": [
+    "package.json",
+    "docker-compose.yml",
+    "Dockerfile",
+    ".env.example"
+  ],
+  "files_to_change": [],
+  "context_files": [
+    ".opencode/context/core/standards/test-coverage.md",
+    ".opencode/context/core/workflows/code-review.md"
+  ],
+  "reference_files": [
+    ".tmp/tasks/multiuser-security/task.json"
+  ],
+  "external_context_needed": [],
+  "implementation_notes": "Validation-only task. Run lint, typecheck, tests, Next build, Docker build, Docker Compose config, migration against PostgreSQL, and security-oriented checks. Do not auto-fix failures; report and request approval for any remediation.",
+  "acceptance_criteria": [
+    "TypeScript compilation succeeds",
+    "Linter passes",
+    "All tests pass against PostgreSQL",
+    "Next.js build succeeds",
+    "Docker image builds",
+    "docker compose config succeeds",
+    "PostgreSQL migrations apply successfully",
+    "No critical npm audit findings remain unaddressed or undocumented"
+  ],
+  "validation": [
+    "npm run lint",
+    "npx tsc --noEmit",
+    "npm test",
+    "npm run build",
+    "docker compose config",
+    "docker compose build"
+  ],
+  "risks": [
+    "Final validation may reveal async migration regressions",
+    "Docker build behavior can differ from local Node runtime"
+  ],
+  "rollback_notes": "Validation task only; rollback depends on failing component.",
+  "deliverables": [
+    "Completion evidence for Run Final Docker, Build, Lint, Test, and Security Validation"
+  ],
+  "agent_id": null,
+  "started_at": "2026-06-19T22:00:00-03:00",
+  "completed_at": "2026-06-19T22:15:00-03:00",
+  "completion_summary": "Final validation completed. Passed lint, typecheck, PostgreSQL tests (58/58), Next build, Docker Compose config, PostgreSQL migrations, npm audit with no critical findings, and production Docker image build. Initial Docker build failed because Dockerfile was missing; after approval, added a standalone Next.js Dockerfile, .dockerignore, production app service in docker-compose.prod.yml, and Next standalone output config, then revalidated successfully. Remaining notes: Next warns that middleware convention is deprecated; npm audit reports 6 moderate findings only."
+}

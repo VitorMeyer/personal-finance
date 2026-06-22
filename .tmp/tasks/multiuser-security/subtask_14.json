@@ -1,0 +1,64 @@
+{
+  "id": "multiuser-security-14",
+  "seq": "14",
+  "title": "Refactor Aggregation, Dashboard, and Import Flows for User Scoping",
+  "status": "completed",
+  "completed_at": "2026-06-17T22:29:26.000Z",
+  "completion_summary": "Scoped dashboard, budget, and CSV import flows to the authenticated user. Added server-component user resolution from httpOnly session cookies, passed user.id to dashboard/import/budget data-access calls, and required auth in import and budget API routes before parsing/scoping data. Validated TypeScript, lint, tests, build, and refreshed graphify.",
+  "depends_on": [
+    "13"
+  ],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "objective": "Refactor dashboard aggregations, budget calculations, and CSV import flows to filter by authenticated user.",
+  "files_to_inspect": [
+    "lib/db/data-access.ts",
+    "app/api/import/parse/route.ts",
+    "app/api/import/confirm/route.ts",
+    "app/api/budgets/route.ts",
+    "app/api/budgets/copy-previous/route.ts"
+  ],
+  "files_to_change": [
+    "lib/db/data-access.ts",
+    "app/api/import/parse/route.ts",
+    "app/api/import/confirm/route.ts"
+  ],
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/security-patterns.md"
+  ],
+  "reference_files": [
+    "lib/db/data-access.ts",
+    "app/api/import/parse/route.ts",
+    "app/api/import/confirm/route.ts",
+    "app/api/budgets/copy-previous/route.ts"
+  ],
+  "external_context_needed": [],
+  "implementation_notes": "Ensure all aggregation functions (dashboard totals, category summaries, budget calculations) filter by user_id. CSV import parse must associate import_batch with current user. CSV import confirm must create transactions with current user's user_id. Budget copy-previous must scope to current user's budgets. Any cross-user aggregation (admin dashboard) must be explicitly gated behind admin role check.",
+  "acceptance_criteria": [
+    "Dashboard aggregations filter by user_id",
+    "Budget calculations scoped to user",
+    "CSV import parse creates batch with user_id",
+    "CSV import confirm creates transactions with user_id",
+    "Budget copy-previous scoped to user",
+    "No cross-user data leakage in aggregations"
+  ],
+  "validation": [
+    "Test: dashboard shows only current user's data",
+    "Test: CSV import associates with current user",
+    "Test: budget copy-previous only copies user's budgets",
+    "Test: no aggregation returns other users' data"
+  ],
+  "risks": [
+    "Complex aggregation queries may need careful review",
+    "CSV import may have edge cases with large files"
+  ],
+  "rollback_notes": "Revert data-access.ts and import route changes.",
+  "deliverables": [
+    "lib/db/data-access.ts",
+    "app/api/import/parse/route.ts",
+    "app/api/import/confirm/route.ts"
+  ],
+  "agent_id": null,
+  "started_at": null
+}

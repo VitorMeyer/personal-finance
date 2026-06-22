@@ -1,0 +1,64 @@
+{
+  "id": "multiuser-security-32",
+  "seq": "32",
+  "title": "Update Seed, Migration Scripts, and Optional SQLite Data Migration",
+  "status": "completed",
+  "depends_on": [
+    "29",
+    "31"
+  ],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "objective": "Replace SQLite-specific seed/migration scripts with PostgreSQL workflows and optionally provide one-time data migration from SQLite.",
+  "files_to_inspect": [
+    "lib/db/seed.ts",
+    "lib/db/migrate.ts",
+    "lib/db/migrate-legacy-admin.ts",
+    "drizzle/"
+  ],
+  "files_to_change": [
+    "lib/db/seed.ts",
+    "lib/db/migrate.ts",
+    "lib/db/migrate-legacy-admin.ts",
+    "scripts/"
+  ],
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/security-patterns.md"
+  ],
+  "reference_files": [
+    "lib/db/schema.ts",
+    "lib/db/data-access.ts"
+  ],
+  "external_context_needed": [
+    "PostgreSQL data import best practices from SQLite",
+    "Drizzle migrate command for PostgreSQL"
+  ],
+  "implementation_notes": "Convert seed script to async PostgreSQL. Retire or rewrite SQLite-specific migration scripts that use PRAGMA/sqlite_master. If real data must be preserved, create a one-time script that reads the existing SQLite DB and inserts into PostgreSQL in dependency order, then validates row counts.",
+  "acceptance_criteria": [
+    "Seed script works against PostgreSQL",
+    "SQLite-only migration scripts are retired or clearly archived",
+    "PostgreSQL migrations apply cleanly",
+    "Optional SQLite-to-PostgreSQL data migration script validates counts if implemented"
+  ],
+  "validation": [
+    "npm run db:migrate works against PostgreSQL",
+    "npm run db:seed works against PostgreSQL",
+    "Data migration dry run reports expected counts if applicable"
+  ],
+  "risks": [
+    "Legacy migration assumptions may not apply after PostgreSQL schema rewrite",
+    "Data migration can duplicate rows if not idempotent"
+  ],
+  "rollback_notes": "Restore SQLite seed/migration scripts.",
+  "deliverables": [
+    "lib/db/seed.ts",
+    "lib/db/migrate.ts",
+    "lib/db/migrate-legacy-admin.ts",
+    "scripts/"
+  ],
+  "agent_id": null,
+  "started_at": "2026-06-19T22:30:00-03:00",
+  "completed_at": "2026-06-19T22:30:00-03:00",
+  "completion_summary": "Reconciled as completed. PostgreSQL seed/migration workflow is represented by db:migrate/db:seed scripts and Drizzle PostgreSQL config; final validation confirmed migrations apply cleanly against the PostgreSQL test database. SQLite-specific production runtime path has been retired."
+}

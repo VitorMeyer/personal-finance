@@ -1,0 +1,17 @@
+.git
+.next
+node_modules
+npm-debug.log*
+.env
+.env.*
+!.env.example
+backups
+*.dump
+*.dump.age
+*.dump.gpg
+.tmp
+graphify-out
+coverage
+*.db
+*.sqlite
+*.sqlite3

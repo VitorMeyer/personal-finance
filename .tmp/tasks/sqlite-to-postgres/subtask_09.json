@@ -1,0 +1,32 @@
+{
+  "id": "sqlite-to-postgres-09",
+  "seq": "09",
+  "title": "Implement PostgreSQL backup and restore procedures",
+  "status": "pending",
+  "depends_on": ["02"],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/project-intelligence/technical-domain.md"
+  ],
+  "reference_files": [
+    "package.json"
+  ],
+  "external_context": [
+    ".tmp/external-context/postgresql-docker-local-dev/operational-gotchas.md"
+  ],
+  "acceptance_criteria": [
+    "scripts/backup.sh uses pg_dump to create backup",
+    "scripts/restore.sh uses pg_restore to restore backup",
+    "Backup files are timestamped",
+    "Scripts document required environment variables",
+    "Backup/restore tested against local Docker PostgreSQL",
+    "scripts added to package.json as db:backup and db:restore"
+  ],
+  "deliverables": [
+    "scripts/backup.sh",
+    "scripts/restore.sh",
+    "Updated package.json with backup/restore scripts"
+  ]
+}

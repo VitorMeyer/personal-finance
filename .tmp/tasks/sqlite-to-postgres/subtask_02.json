@@ -1,0 +1,36 @@
+{
+  "id": "sqlite-to-postgres-02",
+  "seq": "02",
+  "title": "Create Docker Compose infrastructure for local PostgreSQL",
+  "status": "completed",
+  "depends_on": ["01"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/project-intelligence/technical-domain.md"
+  ],
+  "reference_files": [
+    "package.json"
+  ],
+  "external_context": [
+    ".tmp/external-context/postgresql-docker-local-dev/docker-compose-setup.md",
+    ".tmp/external-context/postgresql-docker-local-dev/operational-gotchas.md"
+  ],
+  "acceptance_criteria": [
+    "docker-compose.yml exists with PostgreSQL service",
+    "PostgreSQL service uses persistent volume for data",
+    "PostgreSQL is reachable only inside Docker networks; no host port is published",
+    "Environment variables for POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB defined",
+    ".env.example documents required DATABASE_URL format",
+    "docker compose up -d --wait starts PostgreSQL successfully",
+    "Connection from inside the Docker network works with psql"
+  ],
+  "deliverables": [
+    "docker-compose.yml",
+    "docker-compose.test.yml",
+    "docker-compose.prod.yml",
+    ".env.example",
+    "Validation complete: both test and production Postgres containers started healthy without published host ports; psql select 1 passed inside each container; lint passed."
+  ]
+}

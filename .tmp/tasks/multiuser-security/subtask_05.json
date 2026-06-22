@@ -1,0 +1,72 @@
+{
+  "id": "multiuser-security-05",
+  "seq": "05",
+  "title": "Create Auth API Routes (Register, Login, Logout, Me)",
+  "status": "completed",
+  "depends_on": [
+    "03",
+    "04"
+  ],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "objective": "Create API route handlers for user registration, login, logout, and current user retrieval.",
+  "files_to_inspect": [
+    "app/api/accounts/route.ts",
+    "lib/db/data-access.ts",
+    "lib/validations/*.ts"
+  ],
+  "files_to_change": [
+    "app/api/auth/register/route.ts",
+    "app/api/auth/login/route.ts",
+    "app/api/auth/logout/route.ts",
+    "app/api/auth/me/route.ts"
+  ],
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/security-patterns.md",
+    ".opencode/context/project-intelligence/technical-domain.md"
+  ],
+  "reference_files": [
+    "app/api/accounts/route.ts",
+    "lib/db/data-access.ts",
+    "lib/auth/password.ts",
+    "lib/auth/session.ts"
+  ],
+  "external_context_needed": [],
+  "implementation_notes": "POST /api/auth/register: validate email+password with Zod, hash password, create user, create session, set cookie, return user (no password_hash). POST /api/auth/login: validate credentials, verify password, create session, set cookie, return user. POST /api/auth/logout: destroy session, clear cookie. GET /api/auth/me: validate session, return current user or 401. All routes return consistent JSON shape { success, data?, error? }. Never expose password_hash in responses. Use Zod for input validation.",
+  "acceptance_criteria": [
+    "POST /register creates user with hashed password and returns session cookie",
+    "POST /login validates credentials and returns session cookie",
+    "POST /logout destroys session and clears cookie",
+    "GET /me returns current user for valid session, 401 for invalid",
+    "Duplicate email registration returns 409 error",
+    "Invalid login returns 401 error",
+    "password_hash never appears in any response",
+    "Input validated with Zod schemas"
+  ],
+  "validation": [
+    "Integration test: register new user succeeds",
+    "Integration test: register duplicate email returns 409",
+    "Integration test: login with correct credentials succeeds",
+    "Integration test: login with wrong password returns 401",
+    "Integration test: logout clears session",
+    "Integration test: /me returns user for valid session",
+    "Integration test: /me returns 401 without session"
+  ],
+  "risks": [
+    "Timing attacks on password comparison (use constant-time comparison)",
+    "Email enumeration via different error messages for existing vs non-existing emails",
+    "Race conditions on concurrent registrations with same email"
+  ],
+  "rollback_notes": "Remove the four route files. Users and sessions created during testing can be cleaned via DB.",
+  "deliverables": [
+    "app/api/auth/register/route.ts",
+    "app/api/auth/login/route.ts",
+    "app/api/auth/logout/route.ts",
+    "app/api/auth/me/route.ts"
+  ],
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": null,
+  "completion_summary": null
+}

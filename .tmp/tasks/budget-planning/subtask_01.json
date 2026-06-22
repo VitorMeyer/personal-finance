@@ -1,0 +1,32 @@
+{
+  "id": "budget-planning-01",
+  "seq": "01",
+  "title": "Add budget and savings database schema",
+  "status": "completed",
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": "2026-06-12T22:05:19.962Z",
+  "completion_summary": "Added Drizzle SQLite schema tables for monthly budgets, savings goals, and savings goal contributions; added corresponding TypeScript finance types; npm run build passed; graphify update completed.",
+  "depends_on": [],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md"
+  ],
+  "reference_files": [
+    "lib/db/schema.ts",
+    "types/finance.ts",
+    ".tmp/tasks/budget-planning/PRD.md"
+  ],
+  "acceptance_criteria": [
+    "Schema includes persisted monthly budget records for context, year, month, total budget, category, and planned amount",
+    "Schema includes savings goals with target amount, current saved amount, optional due date, optional linked account, and status",
+    "Schema includes monthly savings goal contribution/allocation records with unique goal/month constraint",
+    "Existing schema exports remain compatible with current imports",
+    "Validation command documented: npm run build"
+  ],
+  "deliverables": [
+    "lib/db/schema.ts",
+    "types/finance.ts"
+  ]
+}

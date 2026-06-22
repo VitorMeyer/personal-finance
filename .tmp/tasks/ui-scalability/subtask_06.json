@@ -1,0 +1,28 @@
+{
+  "id": "ui-scalability-06",
+  "seq": "06",
+  "title": "Add load-more to category list",
+  "status": "completed",
+  "depends_on": [],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    "DESIGN.md"
+  ],
+  "reference_files": [
+    "components/categories/CategoryListClient.tsx"
+  ],
+  "acceptance_criteria": [
+    "CategorySection shows INITIAL_VISIBLE_COUNT (default 12) category cards at a time",
+    "When categories exceed INITIAL_VISIBLE_COUNT, a 'Carregar mais' (Load more) button appears",
+    "Clicking 'Carregar mais' shows the next batch of cards",
+    "When all items are visible, the button disappears",
+    "Button uses shadcn Button variant='outline' styling",
+    "CategorySection renders correctly with 0, 6, 12, 13, and 50 categories",
+    "No TypeScript errors introduced"
+  ],
+  "deliverables": [
+    "components/categories/CategoryListClient.tsx"
+  ]
+}

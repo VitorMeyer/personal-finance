@@ -1,0 +1,36 @@
+{
+  "id": "ui-scalability-01",
+  "seq": "01",
+  "title": "Extract shared MoneyInput, ProgressBar, and currency utilities",
+  "status": "completed",
+  "depends_on": [],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    "DESIGN.md"
+  ],
+  "reference_files": [
+    "components/budgets/IncomeBudgetTable.tsx",
+    "components/budgets/SpendingBudgetTable.tsx",
+    "components/budgets/SavingsGoalsSection.tsx"
+  ],
+  "acceptance_criteria": [
+    "components/shared/MoneyInput.tsx exists and exports MoneyInput component",
+    "components/shared/ProgressBar.tsx exists and exports ProgressBar component accepting value and optional status prop",
+    "lib/finance/currency.ts exists and exports decimalToCents and centsToDecimal functions",
+    "IncomeBudgetTable.tsx imports from shared locations instead of defining local copies",
+    "SpendingBudgetTable.tsx imports from shared locations instead of defining local copies",
+    "SavingsGoalsSection.tsx imports from shared locations instead of defining local copies",
+    "No local MoneyInput, ProgressBar, decimalToCents, or centsToDecimal definitions remain in IncomeBudgetTable, SpendingBudgetTable, or SavingsGoalsSection",
+    "Existing behavior is preserved: all three components render and function identically to before"
+  ],
+  "deliverables": [
+    "components/shared/MoneyInput.tsx",
+    "components/shared/ProgressBar.tsx",
+    "lib/finance/currency.ts",
+    "components/budgets/IncomeBudgetTable.tsx",
+    "components/budgets/SpendingBudgetTable.tsx",
+    "components/budgets/SavingsGoalsSection.tsx"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "postgres-migration-12",
+  "seq": "12",
+  "title": "Update API routes and callers to handle async data-access functions",
+  "status": "pending",
+  "depends_on": ["06", "08"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md"
+  ],
+  "reference_files": [
+    "lib/db/data-access.ts",
+    "lib/audit.ts"
+  ],
+  "acceptance_criteria": [
+    "All API routes that call data-access functions use await",
+    "All API routes that call logAuditEvent use await",
+    "Server components that call data-access functions are async",
+    "No synchronous database calls remain in API routes",
+    "TypeScript compilation succeeds for all API routes",
+    "No runtime errors from missing await"
+  ],
+  "deliverables": [
+    "app/api/**/*.ts (updated API routes)",
+    "app/**/*.tsx (updated server components)"
+  ],
+  "validation_commands": [
+    "npx tsc --noEmit"
+  ]
+}

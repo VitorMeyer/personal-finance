@@ -1,0 +1,33 @@
+{
+  "id": "postgres-migration-04",
+  "seq": "04",
+  "title": "Convert schema.ts from sqliteTable to pgTable with PostgreSQL types",
+  "status": "pending",
+  "depends_on": ["01"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".tmp/external-context/drizzle-orm/sqlite-to-postgresql-migration.md"
+  ],
+  "reference_files": [
+    "lib/db/schema.ts",
+    "types/finance.ts"
+  ],
+  "acceptance_criteria": [
+    "All imports changed from drizzle-orm/sqlite-core to drizzle-orm/pg-core",
+    "All sqliteTable definitions converted to pgTable",
+    "text() columns remain as text() or varchar() as appropriate",
+    "integer({ mode: 'boolean' }) converted to boolean()",
+    "All table names preserved (users, sessions, audit_logs, accounts, categories, tags, transactions, transaction_tags, import_batches, monthly_budgets, savings_goals, savings_goal_contributions)",
+    "All index definitions preserved using pgTable callback style",
+    "Type exports (DbUser, DbSession, etc.) remain compatible",
+    "No TypeScript errors in schema.ts"
+  ],
+  "deliverables": [
+    "lib/db/schema.ts (PostgreSQL schema)"
+  ],
+  "validation_commands": [
+    "npx tsc --noEmit lib/db/schema.ts"
+  ]
+}

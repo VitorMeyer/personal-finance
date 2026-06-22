@@ -1,0 +1,44 @@
+{
+  "id": "sqlite-to-postgres-migration-08",
+  "seq": "08",
+  "title": "Remove better-sqlite3 references and legacy scripts",
+  "status": "completed",
+  "agent_id": "coder-agent",
+  "started_at": "2026-06-19T00:00:00Z",
+  "depends_on": [
+    "07"
+  ],
+  "parallel": false,
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/security-patterns.md"
+  ],
+  "reference_files": [
+    "next.config.ts",
+    "package.json",
+    "lib/db/migrate.ts",
+    "lib/db/migrate-legacy-admin.ts",
+    "scripts/setup-sqlcipher.sh"
+  ],
+  "suggested_agent": "CoderAgent",
+  "acceptance_criteria": [
+    "next.config.ts: serverExternalPackages no longer includes better-sqlite3",
+    "next.config.ts: serverExternalPackages includes postgres if needed",
+    "package.json: better-sqlite3 removed from dependencies",
+    "package.json: @types/better-sqlite3 removed from devDependencies",
+    "lib/db/migrate.ts: deleted or converted to PostgreSQL migration",
+    "lib/db/migrate-legacy-admin.ts: deleted or converted to PostgreSQL migration",
+    "scripts/setup-sqlcipher.sh: deleted or deprecated",
+    "No better-sqlite3 imports remain in codebase"
+  ],
+  "deliverables": [
+    "next.config.ts",
+    "package.json"
+  ],
+  "verification_commands": [
+    "grep -r 'better-sqlite3' --include='*.ts' --include='*.json' .",
+    "npx tsc --noEmit next.config.ts"
+  ],
+  "completed_at": "2026-06-19T22:57:24.292Z",
+  "completion_summary": "Retired legacy SQLite scripts and removed better-sqlite3 config refs"
+}

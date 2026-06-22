@@ -1,0 +1,32 @@
+{
+  "id": "sqlite-to-postgres-10",
+  "seq": "10",
+  "title": "Generate and apply PostgreSQL migrations",
+  "status": "pending",
+  "depends_on": ["02", "04"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md"
+  ],
+  "reference_files": [
+    "drizzle.config.ts",
+    "lib/db/schema.ts",
+    "package.json"
+  ],
+  "external_context": [
+    ".tmp/external-context/drizzle-orm/migrations.md",
+    ".tmp/external-context/postgresql-docker-local-dev/migrations.md"
+  ],
+  "acceptance_criteria": [
+    "drizzle-kit generate creates migration SQL files",
+    "Migration SQL is PostgreSQL-compatible (not SQLite)",
+    "drizzle-kit push applies schema to running PostgreSQL",
+    "All tables created with correct columns, types, indexes",
+    "Foreign key constraints work correctly",
+    "No SQLite-specific syntax in generated migrations"
+  ],
+  "deliverables": [
+    "drizzle/ migration files (PostgreSQL-compatible)"
+  ]
+}

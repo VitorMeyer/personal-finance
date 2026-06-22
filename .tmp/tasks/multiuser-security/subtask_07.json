@@ -1,0 +1,63 @@
+{
+  "id": "multiuser-security-07",
+  "seq": "07",
+  "title": "Write Auth Unit and Integration Tests",
+  "status": "completed",
+  "depends_on": [
+    "05"
+  ],
+  "parallel": false,
+  "suggested_agent": "TestEngineer",
+  "objective": "Write comprehensive unit and integration tests for password hashing, session management, and auth API routes.",
+  "files_to_inspect": [
+    "tests/",
+    "jest.config.js",
+    "vitest.config.ts"
+  ],
+  "files_to_change": [
+    "tests/auth/password.test.ts",
+    "tests/auth/session.test.ts",
+    "tests/api/auth.test.ts"
+  ],
+  "context_files": [
+    ".opencode/context/core/standards/test-coverage.md",
+    ".opencode/context/core/standards/code-quality.md"
+  ],
+  "reference_files": [
+    "lib/auth/password.ts",
+    "lib/auth/session.ts",
+    "app/api/auth/register/route.ts",
+    "app/api/auth/login/route.ts",
+    "app/api/auth/logout/route.ts",
+    "app/api/auth/me/route.ts"
+  ],
+  "external_context_needed": [],
+  "implementation_notes": "Follow AAA pattern (Arrange-Act-Assert). Test behavior, not implementation. Cover happy path, edge cases, and error cases. Password tests: hash produces valid hash, verify correct/incorrect passwords, empty password rejected. Session tests: create/validate/destroy lifecycle, expired session rejected, cookie properties. Auth route tests: register success/duplicate, login success/wrong password, logout clears session, /me with/without session.",
+  "acceptance_criteria": [
+    "Password hashing tests cover hash, verify correct, verify incorrect, empty input",
+    "Session tests cover create, validate, destroy, expiry, cookie properties",
+    "Auth route tests cover register, login, logout, /me with all edge cases",
+    "All tests follow AAA pattern",
+    "Test coverage for auth module is >= 90%",
+    "All tests pass"
+  ],
+  "validation": [
+    "Run test suite and confirm all auth tests pass",
+    "Check coverage report for auth modules",
+    "Verify no test depends on external services or network"
+  ],
+  "risks": [
+    "Tests may need database setup/teardown fixtures",
+    "Time-dependent session expiry tests may be flaky"
+  ],
+  "rollback_notes": "Remove test files created.",
+  "deliverables": [
+    "tests/auth/password.test.ts",
+    "tests/auth/session.test.ts",
+    "tests/api/auth.test.ts"
+  ],
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": null,
+  "completion_summary": null
+}

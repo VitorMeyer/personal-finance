@@ -1,0 +1,36 @@
+{
+  "id": "padronizar-valores-centavos-04",
+  "seq": "04",
+  "title": "Update types and Zod validations for integer cents",
+  "status": "pending",
+  "depends_on": ["03"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/project-intelligence/technical-domain.md"
+  ],
+  "reference_files": [
+    "types/finance.ts",
+    "lib/validations/transaction.ts",
+    "lib/validations/account.ts",
+    "lib/validations/budget.ts",
+    "lib/validations/import.ts"
+  ],
+  "acceptance_criteria": [
+    "types/finance.ts: Account.balance typed as integer (number with comment: cents)",
+    "types/finance.ts: Transaction.amount typed as integer (number with comment: cents)",
+    "Zod schemas for transactions reject non-integer amounts (e.g., 800.50 fails if not whole cents)",
+    "Zod schemas for accounts reject non-integer balances",
+    "Budget validation already uses integer cents — verify no changes needed",
+    "Import validation schema updated to expect cents after conversion",
+    "npx tsc --noEmit passes with no type errors",
+    "All validation schemas have at least one test for integer enforcement"
+  ],
+  "deliverables": [
+    "types/finance.ts",
+    "lib/validations/transaction.ts",
+    "lib/validations/account.ts",
+    "lib/validations/import.ts"
+  ]
+}

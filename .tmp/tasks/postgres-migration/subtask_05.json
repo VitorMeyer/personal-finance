@@ -1,0 +1,33 @@
+{
+  "id": "postgres-migration-05",
+  "seq": "05",
+  "title": "Replace SQLite client with async PostgreSQL client using singleton pattern",
+  "status": "pending",
+  "depends_on": ["01", "02", "04"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".tmp/external-context/drizzle-orm/sqlite-to-postgresql-migration.md"
+  ],
+  "reference_files": [
+    "lib/db/client.ts",
+    "lib/db/schema.ts"
+  ],
+  "acceptance_criteria": [
+    "Import drizzle from drizzle-orm/postgres-js instead of drizzle-orm/better-sqlite3",
+    "Import postgres from postgres package",
+    "Client connects using DATABASE_URL from environment",
+    "Connection pooling configured (max: 10, idle_timeout: 20, connect_timeout: 10)",
+    "Singleton pattern preserved for serverless compatibility",
+    "All SQLCipher/encryption logic removed",
+    "db export remains a Proxy for lazy initialization",
+    "No TypeScript errors in client.ts"
+  ],
+  "deliverables": [
+    "lib/db/client.ts (PostgreSQL client)"
+  ],
+  "validation_commands": [
+    "npx tsc --noEmit lib/db/client.ts"
+  ]
+}

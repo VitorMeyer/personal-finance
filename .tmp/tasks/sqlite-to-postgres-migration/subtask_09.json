@@ -1,0 +1,30 @@
+{
+  "id": "sqlite-to-postgres-migration-09",
+  "seq": "09",
+  "title": "Final validation and build verification",
+  "status": "pending",
+  "depends_on": ["08"],
+  "parallel": false,
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/test-coverage.md"
+  ],
+  "reference_files": [],
+  "suggested_agent": "CoderAgent",
+  "acceptance_criteria": [
+    "npx tsc --noEmit passes with zero errors",
+    "npm test passes all tests (requires running PostgreSQL)",
+    "npm run lint passes",
+    "npm run build succeeds",
+    "No better-sqlite3 references remain",
+    "All data-access functions are async",
+    "All API routes properly await async operations"
+  ],
+  "deliverables": [],
+  "verification_commands": [
+    "npx tsc --noEmit",
+    "npm run lint",
+    "npm run build",
+    "npm test"
+  ]
+}

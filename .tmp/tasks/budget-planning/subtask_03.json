@@ -1,0 +1,37 @@
+{
+  "id": "budget-planning-03",
+  "seq": "03",
+  "title": "Implement budget data-access functions",
+  "status": "completed",
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": "2026-06-12T22:11:08.443Z",
+  "completion_summary": "Added budget data-access functions, converters and aggregate budget types. Lint/build passed; graph updated.",
+  "depends_on": [
+    "01",
+    "02"
+  ],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md"
+  ],
+  "reference_files": [
+    "lib/db/data-access.ts",
+    "lib/db/schema.ts",
+    "types/finance.ts",
+    ".tmp/tasks/budget-planning/PRD.md"
+  ],
+  "acceptance_criteria": [
+    "Data-access can fetch a full monthly budget plan by context/year/month including categories, spent amounts, and savings allocations",
+    "Data-access can upsert total budget amount and category planned amounts",
+    "Data-access can copy previous month category budgets and savings allocations into selected month",
+    "Data-access can create/update/list savings goals and upsert monthly contributions",
+    "All database amounts remain in cents",
+    "Validation commands documented: npm run lint && npm run build"
+  ],
+  "deliverables": [
+    "lib/db/data-access.ts",
+    "lib/budgets/types.ts"
+  ]
+}

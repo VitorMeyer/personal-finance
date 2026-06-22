@@ -1,0 +1,60 @@
+{
+  "id": "multiuser-security-25",
+  "seq": "25",
+  "title": "Finalize PostgreSQL Docker Migration Architecture",
+  "status": "completed",
+  "depends_on": [
+    "24"
+  ],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "objective": "Record the architectural pivot from SQLite/SQLCipher to PostgreSQL with Docker and lock migration decisions before code changes.",
+  "files_to_inspect": [
+    ".opencode/context/project-intelligence/decisions-log.md",
+    ".opencode/context/project-intelligence/technical-domain.md",
+    ".tmp/tasks/multiuser-security/task.json"
+  ],
+  "files_to_change": [
+    ".opencode/context/project-intelligence/decisions-log.md",
+    ".opencode/context/project-intelligence/technical-domain.md"
+  ],
+  "context_files": [
+    ".opencode/context/core/standards/documentation.md",
+    ".opencode/context/core/standards/security-patterns.md"
+  ],
+  "reference_files": [
+    "lib/db/client.ts",
+    "lib/db/schema.ts",
+    "lib/db/data-access.ts",
+    "drizzle.config.ts",
+    "package.json"
+  ],
+  "external_context_needed": [
+    "Drizzle PostgreSQL driver selection and migration guide",
+    "Docker Compose PostgreSQL deployment best practices"
+  ],
+  "implementation_notes": "Decide and document: PostgreSQL driver (prefer postgres.js with drizzle-orm/postgres-js unless docs suggest otherwise), Docker Compose service shape, environment variables, test database approach, and data migration strategy. Mark SQLCipher decision as superseded for the production path without deleting historical context.",
+  "acceptance_criteria": [
+    "PostgreSQL via Docker decision recorded",
+    "SQLCipher decision marked as superseded for production path",
+    "Driver, migration, backup, and testing approaches documented",
+    "Risks and rollback path documented"
+  ],
+  "validation": [
+    "Review decisions-log.md for clear supersession language",
+    "Verify technical-domain.md reflects planned PostgreSQL architecture"
+  ],
+  "risks": [
+    "Changing database platform invalidates SQLite-specific subtasks 25-27",
+    "Driver choice affects async refactor and Docker runtime behavior"
+  ],
+  "rollback_notes": "Revert decision/context updates and continue SQLite backup path.",
+  "deliverables": [
+    ".opencode/context/project-intelligence/decisions-log.md",
+    ".opencode/context/project-intelligence/technical-domain.md"
+  ],
+  "agent_id": null,
+  "started_at": "2026-06-19T22:30:00-03:00",
+  "completed_at": "2026-06-19T22:30:00-03:00",
+  "completion_summary": "Reconciled as completed based on current implementation and final validation evidence. decisions-log.md and technical-domain.md document PostgreSQL via Docker as the production path, mark SQLCipher as superseded for production, and record driver, migration, backup, testing, risks, and rollback direction."
+}

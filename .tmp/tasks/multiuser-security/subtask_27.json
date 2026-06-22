@@ -1,0 +1,67 @@
+{
+  "id": "multiuser-security-27",
+  "seq": "27",
+  "title": "Migrate Dependencies and Drizzle Config to PostgreSQL",
+  "status": "completed",
+  "depends_on": [
+    "25",
+    "26"
+  ],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "objective": "Swap SQLite-specific dependencies and Drizzle Kit configuration for PostgreSQL while keeping application behavior unchanged until schema/client migration lands.",
+  "files_to_inspect": [
+    "package.json",
+    "package-lock.json",
+    "drizzle.config.ts",
+    "next.config.ts",
+    ".env.example"
+  ],
+  "files_to_change": [
+    "package.json",
+    "package-lock.json",
+    "drizzle.config.ts",
+    "next.config.ts",
+    ".env.example"
+  ],
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/security-patterns.md"
+  ],
+  "reference_files": [
+    "lib/db/client.ts",
+    "drizzle.config.ts"
+  ],
+  "external_context_needed": [
+    "Drizzle PostgreSQL config docs",
+    "postgres.js or node-postgres Drizzle adapter docs"
+  ],
+  "implementation_notes": "Remove better-sqlite3 and @types/better-sqlite3, remove db:setup:sqlcipher script, add PostgreSQL driver dependency, update drizzle.config.ts to dialect postgresql using DATABASE_URL, and remove better-sqlite3 from next.config.ts serverExternalPackages.",
+  "acceptance_criteria": [
+    "SQLite-only dependencies removed",
+    "PostgreSQL driver dependency installed",
+    "Drizzle config uses postgresql dialect and DATABASE_URL",
+    "SQLCipher setup script no longer part of npm workflow",
+    "Next config no longer references better-sqlite3"
+  ],
+  "validation": [
+    "npm install succeeds",
+    "npm run lint passes after config changes"
+  ],
+  "risks": [
+    "Removing better-sqlite3 before client migration may temporarily break tests/build",
+    "Driver choice may require different connection pooling behavior in Docker"
+  ],
+  "rollback_notes": "Restore SQLite dependencies, Drizzle config, and SQLCipher setup script from prior commit.",
+  "deliverables": [
+    "package.json",
+    "package-lock.json",
+    "drizzle.config.ts",
+    "next.config.ts",
+    ".env.example"
+  ],
+  "agent_id": null,
+  "started_at": "2026-06-19T22:30:00-03:00",
+  "completed_at": "2026-06-19T22:30:00-03:00",
+  "completion_summary": "Reconciled as completed. package.json uses postgres driver dependency and no SQLite-only runtime dependencies, drizzle.config.ts uses postgresql dialect with DATABASE_URL, next.config.ts no longer references better-sqlite3, and final lint/typecheck/build passed."
+}

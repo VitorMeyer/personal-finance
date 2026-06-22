@@ -1,0 +1,54 @@
+{
+  "id": "multiuser-security-06",
+  "seq": "06",
+  "title": "Add Auth Environment Validation",
+  "status": "completed",
+  "depends_on": [
+    "01"
+  ],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "objective": "Add environment variable validation for auth-related secrets and configuration at application startup.",
+  "files_to_inspect": [
+    "next.config.ts",
+    ".env.example",
+    ".env.local"
+  ],
+  "files_to_change": [
+    "lib/env.ts"
+  ],
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/security-patterns.md"
+  ],
+  "reference_files": [
+    "next.config.ts",
+    ".env.example"
+  ],
+  "external_context_needed": [],
+  "implementation_notes": "Create or extend lib/env.ts to validate required environment variables at startup. Required vars: AUTH_SECRET (for signing sessions/JWTs), DATABASE_URL or DB path. Use a validation library (zod) or manual checks. Fail fast with clear error messages if required vars are missing. Export typed config object. Never log secret values.",
+  "acceptance_criteria": [
+    "Required auth env vars validated at startup",
+    "Clear error message if AUTH_SECRET is missing",
+    "Typed config object exported for use by auth modules",
+    "Secret values never logged or exposed in error messages",
+    ".env.example updated with required vars"
+  ],
+  "validation": [
+    "Test: app starts successfully with all env vars set",
+    "Test: app fails fast with clear error when AUTH_SECRET is missing",
+    "Test: config object provides correct types"
+  ],
+  "risks": [
+    "Too many required vars may complicate deployment",
+    "Validation must not block development/testing workflows"
+  ],
+  "rollback_notes": "Remove lib/env.ts. Revert .env.example changes.",
+  "deliverables": [
+    "lib/env.ts"
+  ],
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": null,
+  "completion_summary": null
+}

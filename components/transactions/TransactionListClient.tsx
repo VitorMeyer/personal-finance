@@ -1,0 +1,252 @@
+"use client";
+
+import Link from "next/link";
+import { Pencil, Repeat, Trash2, WalletCards } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { useFinancialContext } from "@/components/financial-context-provider";
+import { apiFetch } from "@/lib/api-client";
+import { Button } from "@/components/ui/button";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/components/ui/drawer";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { filterTransactions, type TransactionFilters } from "@/lib/finance/filters";
+import type { CreateTransactionInput } from "@/lib/validations/transaction";
+import type { Account, Category, Tag, Transaction } from "@/types/finance";
+import { formatCurrency } from "@/components/dashboard/formatters";
+import { TransactionForm } from "./TransactionForm";
+
+type TransactionListClientProps = {
+  initialTransactions: Transaction[];
+  accounts: Account[];
+  categories: Category[];
+  tags: Tag[];
+};
+
+const formatShortDate = (value: string) => {
+  const date = new Date(`${value}T00:00:00.000Z`);
+
+  if (Number.isNaN(date.getTime())) {
+    return value;
+  }
+
+  return new Intl.DateTimeFormat("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "2-digit",
+    timeZone: "UTC",
+  }).format(date);
+};
+
+const getInstallmentText = (transaction: Transaction) => {
+  if (!transaction.installment) {
+    return "—";
+  }
+
+  return `${transaction.installment.current}/${transaction.installment.total}`;
+};
+
+const getDescription = (transaction: Transaction) =>
+  transaction.description?.trim() || "Sem descrição cadastrada.";
+const PAGE_SIZE = 20;
+
+export function TransactionListClient({
+  initialTransactions,
+  accounts,
+  categories,
+  tags,
+}: TransactionListClientProps) {
+  const router = useRouter();
+  const { context } = useFinancialContext();
+  const [filters] = useState<TransactionFilters>({ context });
+  const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [page, setPage] = useState(1);
+
+  const filtered = filterTransactions(initialTransactions, { ...filters, context }).sort(
+    (left, right) => new Date(right.date).getTime() - new Date(left.date).getTime(),
+  );
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const visibleTransactions = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+  const getCategoryName = (transaction: Transaction) => {
+    if (!transaction.categoryId) {
+      return transaction.category;
+    }
+
+    return categories.find((category) => category.id === transaction.categoryId)?.name ?? transaction.category;
+  };
+
+  const handleUpdate = async (data: CreateTransactionInput) => {
+    if (!editingTransaction) {
+      return;
+    }
+
+    const response = await apiFetch(`/api/transactions/${editingTransaction.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error ?? "Erro ao atualizar transação");
+    }
+
+    setEditingTransaction(null);
+    router.refresh();
+  };
+
+  const handleDelete = async () => {
+    if (!editingTransaction) {
+      return;
+    }
+
+    setIsDeleting(true);
+    const response = await apiFetch(`/api/transactions/${editingTransaction.id}`, { method: "DELETE" });
+    setIsDeleting(false);
+
+    if (response.ok) {
+      setEditingTransaction(null);
+      router.refresh();
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Transações</h1>
+          <p className="text-sm text-muted-foreground">Acompanhe entradas, saídas, recorrências e parcelas.</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Contexto ativo: <span className="font-medium text-foreground">{context === "business" ? "Empresa" : "Pessoal"}</span>
+          </p>
+        </div>
+        <Button asChild>
+          <Link href="/transactions/new">+ Nova transação</Link>
+        </Button>
+      </div>
+
+      <div className="overflow-x-auto rounded-lg border bg-card">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="w-24">Data</TableHead>
+              <TableHead>Fatura</TableHead>
+              <TableHead className="text-right">Valor</TableHead>
+              <TableHead className="w-28">Parcelas</TableHead>
+              <TableHead>Descrição</TableHead>
+              <TableHead className="w-16 text-right">Editar</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {filtered.length ? (
+              visibleTransactions.map((transaction) => {
+                const isIncome = transaction.type === "income";
+                const description = getDescription(transaction);
+
+                return (
+                  <TableRow key={transaction.id}>
+                    <TableCell className="font-medium tabular-nums text-muted-foreground">
+                      {formatShortDate(transaction.date)}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-start gap-2">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2 font-medium">
+                            <span className="truncate">{transaction.title}</span>
+                            {transaction.recurrence && <Repeat className="size-3.5 text-primary" aria-label="Recorrente" />}
+                            {transaction.installment && <WalletCards className="size-3.5 text-muted-foreground" aria-label="Parcelado" />}
+                          </div>
+                          <p className="text-xs text-muted-foreground">{getCategoryName(transaction)}</p>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell className={`text-right font-semibold tabular-nums ${isIncome ? "text-primary" : "text-destructive"}`}>
+                      {isIncome ? "+" : "-"} {formatCurrency(transaction.amount)}
+                    </TableCell>
+                    <TableCell className="text-xs text-muted-foreground">{getInstallmentText(transaction)}</TableCell>
+                    <TableCell className="max-w-[220px]">
+                      <HoverCard openDelay={150} closeDelay={100}>
+                        <HoverCardTrigger asChild>
+                          <button type="button" className="block max-w-full truncate text-left text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+                            {description}
+                          </button>
+                        </HoverCardTrigger>
+                        <HoverCardContent align="start" className="max-w-sm text-sm">
+                          {description}
+                        </HoverCardContent>
+                      </HoverCard>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button variant="ghost" size="icon" type="button" onClick={() => setEditingTransaction(transaction)}>
+                        <Pencil className="size-4" aria-hidden="true" />
+                        <span className="sr-only">Editar transação</span>
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                );
+              })
+            ) : (
+              <TableRow>
+                <TableCell colSpan={6} className="h-28 text-center text-muted-foreground">
+                  Nenhuma transação encontrada.
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </div>
+      {filtered.length > PAGE_SIZE ? <TablePagination page={page} pageCount={pageCount} onPageChange={setPage} /> : null}
+
+      <Drawer direction="right" open={Boolean(editingTransaction)} onOpenChange={(open) => !open && setEditingTransaction(null)}>
+        <DrawerContent className="overflow-y-auto sm:max-w-xl">
+          <DrawerHeader>
+            <DrawerTitle>Editar transação</DrawerTitle>
+            <DrawerDescription>Atualize os dados ou exclua este item.</DrawerDescription>
+          </DrawerHeader>
+          {editingTransaction && (
+            <div className="px-4 pb-4">
+              <TransactionForm
+                transaction={editingTransaction}
+                accounts={accounts}
+                categories={categories}
+                tags={tags}
+                onSubmit={handleUpdate}
+                onCancel={() => setEditingTransaction(null)}
+              />
+            </div>
+          )}
+          <DrawerFooter className="border-t">
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={handleDelete}
+              disabled={!editingTransaction || isDeleting}
+            >
+              <Trash2 className="size-4" aria-hidden="true" />
+              {isDeleting ? "Excluindo..." : "Excluir transação"}
+            </Button>
+          </DrawerFooter>
+        </DrawerContent>
+      </Drawer>
+    </div>
+  );
+}
+
+function TablePagination({ page, pageCount, onPageChange }: { page: number; pageCount: number; onPageChange: (page: number) => void }) {
+  return (
+    <div className="flex items-center justify-end gap-3 text-sm text-muted-foreground">
+      <span>Página {page} de {pageCount}</span>
+      <Button disabled={page <= 1} variant="outline" onClick={() => onPageChange(page - 1)}>Anterior</Button>
+      <Button disabled={page >= pageCount} variant="outline" onClick={() => onPageChange(page + 1)}>Próxima</Button>
+    </div>
+  );
+}

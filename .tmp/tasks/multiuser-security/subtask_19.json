@@ -1,0 +1,60 @@
+{
+  "id": "multiuser-security-19",
+  "seq": "19",
+  "title": "Implement CSRF Protection for Mutations",
+  "status": "completed",
+  "completed_at": "2026-06-18T09:38:34.000Z",
+  "completion_summary": "Confirmed and completed CSRF protection for mutation routes. The app now uses a readable CSRF cookie plus X-CSRF-Token header, middleware enforces CSRF for authenticated mutation APIs, logout is no longer public, and client mutation requests use the shared apiFetch wrapper. Added focused auth-route tests covering logout invalidation and CSRF enforcement, then validated typecheck, lint, tests, build, and refreshed graphify.",
+  "depends_on": [
+    "08"
+  ],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "objective": "Add CSRF protection to all mutation API routes using double-submit cookie or synchronizer token pattern.",
+  "files_to_inspect": [
+    "middleware.ts",
+    "lib/auth/session.ts"
+  ],
+  "files_to_change": [
+    "lib/auth/csrf.ts",
+    "middleware.ts"
+  ],
+  "context_files": [
+    ".opencode/context/core/standards/security-patterns.md",
+    ".opencode/context/core/standards/code-quality.md"
+  ],
+  "reference_files": [
+    "middleware.ts",
+    "lib/auth/session.ts"
+  ],
+  "external_context_needed": [
+    "OWASP CSRF prevention cheat sheet"
+  ],
+  "implementation_notes": "Implement CSRF protection using double-submit cookie pattern: 1) Generate CSRF token and set as cookie on session creation. 2) Include token in a meta tag or have frontend send it in header (X-CSRF-Token). 3) Middleware validates token on POST/PUT/PATCH/DELETE requests. Alternative: use Next.js built-in Server Actions which have CSRF protection. If using API routes, implement the token approach. Token must be tied to session.",
+  "acceptance_criteria": [
+    "CSRF token generated and set as cookie",
+    "Mutations (POST/PUT/PATCH/DELETE) require valid CSRF token",
+    "Missing or invalid CSRF token returns 403",
+    "GET requests not affected",
+    "Token tied to session (invalidated on logout)",
+    "Frontend includes token in mutation requests"
+  ],
+  "validation": [
+    "Test: POST without CSRF token returns 403",
+    "Test: POST with valid CSRF token succeeds",
+    "Test: GET requests work without token",
+    "Test: token invalidated after logout"
+  ],
+  "risks": [
+    "Double-submit cookie has known limitations with subdomains",
+    "Must update all frontend forms/requests to include token",
+    "May need to exempt certain endpoints (webhooks)"
+  ],
+  "rollback_notes": "Remove lib/auth/csrf.ts. Revert middleware.ts CSRF validation.",
+  "deliverables": [
+    "lib/auth/csrf.ts",
+    "middleware.ts"
+  ],
+  "agent_id": null,
+  "started_at": null
+}

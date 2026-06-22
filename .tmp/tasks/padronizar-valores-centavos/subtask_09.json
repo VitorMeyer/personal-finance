@@ -1,0 +1,35 @@
+{
+  "id": "padronizar-valores-centavos-09",
+  "seq": "09",
+  "title": "Fix budget calculations and dashboard aggregations for single scale",
+  "status": "pending",
+  "depends_on": ["07", "08"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/project-intelligence/technical-domain.md",
+    ".opencode/context/project-intelligence/business-domain.md"
+  ],
+  "reference_files": [
+    "lib/budgets/calculations.ts",
+    "lib/finance/aggregations.ts",
+    "components/budgets/SpendingBudgetTable.tsx",
+    "components/budgets/BudgetSummaryCards.tsx",
+    "components/budgets/BudgetsPageClient.tsx"
+  ],
+  "acceptance_criteria": [
+    "lib/budgets/calculations.ts performs all arithmetic in integer cents (no mixing scales)",
+    "lib/finance/aggregations.ts sums/comparisons use integer cents throughout",
+    "Budget remaining calculation: planned_cents - spent_cents = remaining_cents (all integers)",
+    "Dashboard aggregation: all account balances and transaction sums in cents",
+    "No multiplication/division by 100 inside calculation functions (conversion happens at boundaries only)",
+    "Bug root cause fixed: calculations no longer treat 800 cents as 800 reais",
+    "Manual test: budget with R$ 800,00 planned and R$ 200,00 spent shows R$ 600,00 remaining",
+    "npx vitest run lib/finance/aggregations.test.ts passes"
+  ],
+  "deliverables": [
+    "lib/budgets/calculations.ts",
+    "lib/finance/aggregations.ts"
+  ]
+}

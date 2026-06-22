@@ -1,0 +1,39 @@
+{
+  "id": "sqlite-to-postgres-05",
+  "seq": "05",
+  "title": "Update all API routes to await async data-access calls",
+  "status": "pending",
+  "depends_on": ["04"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/project-intelligence/auth-patterns.md"
+  ],
+  "reference_files": [
+    "app/api/transactions/route.ts",
+    "app/api/transactions/[id]/route.ts",
+    "app/api/accounts/route.ts",
+    "app/api/accounts/[id]/route.ts",
+    "app/api/categories/route.ts",
+    "app/api/categories/[id]/route.ts",
+    "app/api/tags/route.ts",
+    "app/api/tags/[id]/route.ts",
+    "app/api/budgets/route.ts",
+    "app/api/budgets/copy-previous/route.ts",
+    "app/api/savings-goals/route.ts",
+    "app/api/savings-goals/[id]/route.ts",
+    "app/api/savings-goals/contributions/route.ts",
+    "app/api/import/confirm/route.ts",
+    "app/api/import/parse/route.ts"
+  ],
+  "acceptance_criteria": [
+    "All data-access function calls in API routes use await",
+    "No synchronous DB calls remain in any route handler",
+    "TypeScript typecheck passes",
+    "All route handlers return correct response types"
+  ],
+  "deliverables": [
+    "All 15 API route files updated with await"
+  ]
+}

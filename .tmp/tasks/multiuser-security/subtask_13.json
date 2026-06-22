@@ -1,0 +1,63 @@
+{
+  "id": "multiuser-security-13",
+  "seq": "13",
+  "title": "Refactor Data-Access Layer for User Scoping",
+  "status": "completed",
+  "completed_at": "2026-06-17T22:19:38.000Z",
+  "completion_summary": "Refactored the data-access layer so reads, inserts, updates, deletes, import batches, budgets, savings goals, and goal contributions are scoped by userId. Added ownership checks for mutations and indirect savings-goal contribution scoping through savings_goals.userId. Kept temporary legacy-admin compatibility for existing callers until API route integration. Marked DB-backed pages as dynamic and externalized better-sqlite3 to resolve build-time page collection timeout.",
+  "depends_on": [
+    "10",
+    "11",
+    "12"
+  ],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "objective": "Refactor all data-access functions to accept userId parameter and filter all queries/mutations by user ownership.",
+  "files_to_inspect": [
+    "lib/db/data-access.ts",
+    "lib/db/schema.ts"
+  ],
+  "files_to_change": [
+    "lib/db/data-access.ts"
+  ],
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/security-patterns.md",
+    ".opencode/context/project-intelligence/technical-domain.md"
+  ],
+  "reference_files": [
+    "lib/db/data-access.ts",
+    "lib/db/schema.ts",
+    "app/api/accounts/route.ts",
+    "app/api/transactions/route.ts",
+    "app/api/categories/route.ts"
+  ],
+  "external_context_needed": [],
+  "implementation_notes": "Every CRUD function must accept userId as first or required parameter. All SELECT queries must add WHERE user_id = userId. All INSERT must include user_id. All UPDATE/DELETE must constrain by both id AND user_id (preventing cross-user mutation). Do not trust client-provided user_id - always derive from authenticated session. Functions to refactor: getAccounts, getAccountById, createAccount, updateAccount, deleteAccount, getTransactions, getTransactionById, createTransaction, updateTransaction, deleteTransaction, getCategories, getCategoryById, createCategory, updateCategory, deleteCategory, getTags, getTagById, createTag, updateTag, deleteTag, getMonthlyBudgets, createMonthlyBudget, updateMonthlyBudget, deleteMonthlyBudget, getSavingsGoals, getSavingsGoalById, createSavingsGoal, updateSavingsGoal, deleteSavingsGoal, getImportBatches, createImportBatch, etc.",
+  "acceptance_criteria": [
+    "All data-access functions accept userId parameter",
+    "All SELECT queries filter by user_id",
+    "All INSERT statements include user_id",
+    "All UPDATE/DELETE constrain by both id and user_id",
+    "No function trusts client-provided user_id",
+    "TypeScript compiles without errors",
+    "Existing tests updated to pass userId"
+  ],
+  "validation": [
+    "Grep for functions without userId parameter",
+    "Verify all queries include user_id filter",
+    "Run TypeScript compiler",
+    "Run test suite"
+  ],
+  "risks": [
+    "Large refactor touching many functions",
+    "Must not miss any function (security gap)",
+    "API signatures change - callers must be updated"
+  ],
+  "rollback_notes": "Revert data-access.ts to previous version without userId parameters.",
+  "deliverables": [
+    "lib/db/data-access.ts"
+  ],
+  "agent_id": null,
+  "started_at": null
+}

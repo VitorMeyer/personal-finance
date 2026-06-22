@@ -1,0 +1,34 @@
+{
+  "id": "phase-3-transaction-insights-02",
+  "seq": "02",
+  "title": "Add tests for transaction insight aggregations",
+  "status": "completed",
+  "depends_on": ["01"],
+  "parallel": false,
+  "suggested_agent": "TestEngineer",
+  "context_files": [
+    ".opencode/context/core/standards/test-coverage.md",
+    ".opencode/context/project-intelligence/business-domain.md",
+    ".opencode/context/project-intelligence/technical-domain.md"
+  ],
+  "reference_files": [
+    "lib/finance/aggregations.test.ts",
+    "lib/finance/aggregations.ts",
+    "data/mock-finance.ts",
+    "types/finance.ts",
+    "package.json"
+  ],
+  "acceptance_criteria": [
+    "Tests cover category breakdown calculations",
+    "Tests cover tag breakdown calculations",
+    "Tests cover recurring, installment, and reimbursement insight summaries",
+    "Aggregation tests pass with the project test command"
+  ],
+  "deliverables": [
+    "lib/finance/aggregations.test.ts"
+  ],
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": null,
+  "completion_summary": "Added aggregation tests for category/tag breakdowns and insight summaries. Validated with npm test && npm run lint && npm run build."
+}

@@ -1,0 +1,58 @@
+{
+  "id": "multiuser-security-01",
+  "seq": "01",
+  "title": "Audit Dependencies and Fetch External Documentation",
+  "status": "completed",
+  "depends_on": [],
+  "parallel": true,
+  "suggested_agent": "ExternalScout",
+  "objective": "Audit current package.json for auth-related dependencies and fetch external documentation for Next.js middleware, password hashing, JWT/session management, and Drizzle SQLite migrations.",
+  "files_to_inspect": [
+    "package.json",
+    "package-lock.json",
+    "lib/db/schema.ts",
+    "lib/db/client.ts",
+    "lib/db/migrate.ts"
+  ],
+  "files_to_change": [],
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/project-intelligence/technical-domain.md"
+  ],
+  "reference_files": [
+    "package.json",
+    "lib/db/schema.ts",
+    "lib/db/client.ts"
+  ],
+  "external_context_needed": [
+    "Next.js middleware and cookies documentation (next/server, cookies API)",
+    "bcrypt or argon2 password hashing library docs",
+    "jsonwebtoken or jose JWT library docs (if JWT approach chosen)",
+    "Drizzle ORM SQLite migration documentation",
+    "better-sqlite3 API documentation"
+  ],
+  "implementation_notes": "This is a research/discovery task. No code changes. Document findings for subsequent tasks. Determine which auth dependencies are already installed vs need installation. Recommend auth stack: bcrypt vs argon2 for hashing, JWT vs opaque session ID for sessions.",
+  "acceptance_criteria": [
+    "Dependency audit document lists all auth-related packages currently installed",
+    "External docs for Next.js middleware, password hashing, JWT/session, and Drizzle migrations are fetched",
+    "Recommended auth stack is documented with rationale",
+    "Decision on JWT-backed session vs opaque session ID cookie is documented"
+  ],
+  "validation": [
+    "Review dependency audit document for completeness",
+    "Verify external docs are accessible and relevant",
+    "Confirm auth stack recommendation addresses project decisions in decisions-log.md"
+  ],
+  "risks": [
+    "External doc URLs may change or become unavailable",
+    "Package versions may have breaking changes not covered in docs"
+  ],
+  "rollback_notes": "Research task; no rollback needed. Findings are documentation only.",
+  "deliverables": [
+    "Completion evidence for Audit Dependencies and Fetch External Documentation"
+  ],
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": null,
+  "completion_summary": null
+}

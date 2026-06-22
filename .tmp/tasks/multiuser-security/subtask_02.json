@@ -1,0 +1,61 @@
+{
+  "id": "multiuser-security-02",
+  "seq": "02",
+  "title": "Create Users and Sessions Schema with Migration",
+  "status": "completed",
+  "depends_on": [
+    "01"
+  ],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "objective": "Add users and sessions tables to Drizzle schema and create the initial migration for the auth foundation.",
+  "files_to_inspect": [
+    "lib/db/schema.ts",
+    "lib/db/migrate.ts",
+    "drizzle.config.ts"
+  ],
+  "files_to_change": [
+    "lib/db/schema.ts",
+    "drizzle/0001_create_users_sessions.sql"
+  ],
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/security-patterns.md",
+    ".opencode/context/project-intelligence/technical-domain.md"
+  ],
+  "reference_files": [
+    "lib/db/schema.ts",
+    "lib/db/migrate.ts"
+  ],
+  "external_context_needed": [
+    "Drizzle ORM SQLite table definition syntax",
+    "Drizzle ORM migration generation commands"
+  ],
+  "implementation_notes": "Users table: id (text PK), email (text unique not null), password_hash (text not null), name (text), created_at (text default now), updated_at (text default now). Sessions table: id (text PK), user_id (text FK users.id not null), token_or_jti (text not null), expires_at (text not null), created_at (text default now), revoked_at (text nullable). Use Drizzle's integer mode for timestamps or ISO text strings consistent with existing schema. Generate migration with drizzle-kit.",
+  "acceptance_criteria": [
+    "Users table defined with id, email (unique), password_hash, name, created_at, updated_at",
+    "Sessions table defined with id, user_id (FK to users), token_or_jti, expires_at, created_at, revoked_at",
+    "Migration file generated and runs cleanly on fresh database",
+    "Foreign key constraint from sessions.user_id to users.id exists",
+    "TypeScript types exported for User and Session inserts/selects"
+  ],
+  "validation": [
+    "Run drizzle-kit generate to confirm schema compiles",
+    "Run drizzle-kit migrate on test database",
+    "Verify tables exist with correct columns via SQLite CLI or Drizzle query",
+    "Run existing tests to confirm no regressions"
+  ],
+  "risks": [
+    "Migration must be additive only to avoid breaking existing data",
+    "Schema changes must be compatible with existing Drizzle configuration"
+  ],
+  "rollback_notes": "Drop sessions and users tables; remove migration file; revert schema.ts changes.",
+  "deliverables": [
+    "lib/db/schema.ts",
+    "drizzle/0001_create_users_sessions.sql"
+  ],
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": null,
+  "completion_summary": null
+}

@@ -1,0 +1,65 @@
+{
+  "id": "multiuser-security-26",
+  "seq": "26",
+  "title": "Create PostgreSQL Docker Infrastructure",
+  "status": "completed",
+  "depends_on": [
+    "25"
+  ],
+  "parallel": false,
+  "suggested_agent": "OpenDevopsSpecialist",
+  "objective": "Add Docker-based local deployment infrastructure with PostgreSQL and app services.",
+  "files_to_inspect": [
+    "package.json",
+    "next.config.ts",
+    ".env.example",
+    ".gitignore"
+  ],
+  "files_to_change": [
+    "Dockerfile",
+    "docker-compose.yml",
+    ".dockerignore",
+    ".env.example",
+    "package.json"
+  ],
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/security-patterns.md"
+  ],
+  "reference_files": [
+    "package.json",
+    "next.config.ts"
+  ],
+  "external_context_needed": [
+    "Next.js Docker production build guidance",
+    "PostgreSQL Docker Compose healthcheck and volume guidance"
+  ],
+  "implementation_notes": "Create app + postgres Docker Compose setup with persistent postgres volume, healthcheck using pg_isready, DATABASE_URL env wiring, and npm scripts for Docker lifecycle. Avoid committing secrets; .env.example should contain safe placeholders.",
+  "acceptance_criteria": [
+    "Dockerfile builds the Next.js app",
+    "docker-compose.yml defines app and postgres services",
+    "PostgreSQL service has persistent volume and healthcheck",
+    ".dockerignore excludes node_modules, .next, .tmp, local DBs, and secrets",
+    ".env.example documents DATABASE_URL and POSTGRES_* variables"
+  ],
+  "validation": [
+    "docker compose config succeeds",
+    "postgres service starts and becomes healthy"
+  ],
+  "risks": [
+    "Native dependencies such as argon2 may need build packages in Docker image",
+    "Docker Compose app startup must wait for database readiness"
+  ],
+  "rollback_notes": "Remove Dockerfile, docker-compose.yml, .dockerignore, and Docker scripts.",
+  "deliverables": [
+    "Dockerfile",
+    "docker-compose.yml",
+    ".dockerignore",
+    ".env.example",
+    "package.json"
+  ],
+  "agent_id": null,
+  "started_at": "2026-06-19T22:30:00-03:00",
+  "completed_at": "2026-06-19T22:30:00-03:00",
+  "completion_summary": "Reconciled as completed. Dockerfile, .dockerignore, docker-compose.prod.yml app/postgres services, docker-compose.test.yml PostgreSQL test service, .env.example placeholders, and package scripts are in place. Final validation confirmed Compose config and production image build."
+}

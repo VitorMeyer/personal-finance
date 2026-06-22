@@ -1,0 +1,32 @@
+{
+  "id": "padronizar-valores-centavos-05",
+  "seq": "05",
+  "title": "Update data access, converters, and seeds for integer cents",
+  "status": "pending",
+  "depends_on": ["04"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/project-intelligence/technical-domain.md"
+  ],
+  "reference_files": [
+    "lib/db/data-access.ts",
+    "lib/db/converters.ts",
+    "lib/db/seed.ts",
+    "lib/finance/currency.ts"
+  ],
+  "acceptance_criteria": [
+    "data-access.ts: no multiplication/division by 100 when reading/writing monetary fields (schema already in cents)",
+    "converters.ts: row-to-domain mapping treats monetary fields as integer cents without conversion",
+    "seed.ts: all monetary seed values are integer cents (e.g., 80000 for R$ 800,00, not 800.00)",
+    "No parseFloat() or Number() calls on monetary fields in data-access or converters",
+    "Seed data verified: running seed produces correct cent values in DB",
+    "npx vitest run passes for any data-access tests"
+  ],
+  "deliverables": [
+    "lib/db/data-access.ts",
+    "lib/db/converters.ts",
+    "lib/db/seed.ts"
+  ]
+}

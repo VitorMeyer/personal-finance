@@ -1,0 +1,32 @@
+{
+  "id": "padronizar-valores-centavos-02",
+  "seq": "02",
+  "title": "Centralize currency helpers and formatters",
+  "status": "pending",
+  "depends_on": ["01"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md"
+  ],
+  "reference_files": [
+    "lib/finance/currency.ts",
+    "components/dashboard/formatters.ts",
+    "components/shared/MoneyInput.tsx",
+    "components/budgets/SavingsGoalForm.tsx"
+  ],
+  "acceptance_criteria": [
+    "Single source lib/finance/currency.ts exports: parseBRLToCents, formatCentsToBRL, centsToDecimal, decimalToCents",
+    "formatCentsToBRL(80000) returns 'R$ 800,00' (not 'R$ 80.000,00')",
+    "parseBRLToCents('800,00') returns 80000",
+    "No duplicate currency helpers in SavingsGoalForm.tsx or other files",
+    "components/dashboard/formatters.ts re-exports or delegates to lib/finance/currency.ts",
+    "All helper functions have unit tests with edge cases (zero, negative, large values, rounding)",
+    "npx vitest run lib/finance/currency.test.ts passes"
+  ],
+  "deliverables": [
+    "lib/finance/currency.ts",
+    "lib/finance/currency.test.ts",
+    "components/dashboard/formatters.ts"
+  ]
+}

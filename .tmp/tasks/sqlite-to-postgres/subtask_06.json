@@ -1,0 +1,35 @@
+{
+  "id": "sqlite-to-postgres-06",
+  "seq": "06",
+  "title": "Update server components to await async data-access calls",
+  "status": "pending",
+  "depends_on": ["04"],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md"
+  ],
+  "reference_files": [
+    "app/page.tsx",
+    "app/transactions/page.tsx",
+    "app/transactions/new/page.tsx",
+    "app/transactions/[id]/edit/page.tsx",
+    "app/import/page.tsx",
+    "app/settings/accounts/page.tsx",
+    "app/settings/accounts/[id]/edit/page.tsx",
+    "app/settings/categories/page.tsx",
+    "app/settings/categories/[id]/edit/page.tsx",
+    "app/settings/tags/page.tsx",
+    "app/settings/tags/[id]/edit/page.tsx",
+    "app/settings/budgets/page.tsx"
+  ],
+  "acceptance_criteria": [
+    "All data-access function calls in server components use await",
+    "Server components are async functions",
+    "No synchronous DB calls remain",
+    "TypeScript typecheck passes"
+  ],
+  "deliverables": [
+    "All 12 server page files updated with await"
+  ]
+}

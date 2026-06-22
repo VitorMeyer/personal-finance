@@ -1,0 +1,40 @@
+{
+  "id": "padronizar-valores-centavos-07",
+  "seq": "07",
+  "title": "Fix UI display components for cents formatting",
+  "status": "pending",
+  "depends_on": ["05", "06"],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/workflows/component-planning.md",
+    ".opencode/context/project-intelligence/business-domain.md"
+  ],
+  "reference_files": [
+    "components/dashboard/formatters.ts",
+    "components/budgets/SpendingBudgetTable.tsx",
+    "components/budgets/IncomeBudgetTable.tsx",
+    "components/budgets/SavingsGoalsSection.tsx",
+    "components/budgets/BudgetSummaryCards.tsx",
+    "components/budgets/BudgetsPageClient.tsx",
+    "lib/finance/currency.ts"
+  ],
+  "acceptance_criteria": [
+    "SpendingBudgetTable displays R$ 800,00 when value is 80000 cents (not R$ 80.000,00)",
+    "IncomeBudgetTable displays planned/realized values correctly in BRL from cents",
+    "SavingsGoalsSection displays goal amounts correctly in BRL from cents",
+    "BudgetSummaryCards displays all monetary summaries correctly in BRL from cents",
+    "All budget display components use formatCentsToBRL() from centralized helpers",
+    "No component divides by 100 before formatting (that's the formatter's job)",
+    "Bug scenario verified: entering 800,00 in budget screen displays R$ 800,00 correctly",
+    "Manual walkthrough of budget page shows no 80.000,00 anomaly"
+  ],
+  "deliverables": [
+    "components/budgets/SpendingBudgetTable.tsx",
+    "components/budgets/IncomeBudgetTable.tsx",
+    "components/budgets/SavingsGoalsSection.tsx",
+    "components/budgets/BudgetSummaryCards.tsx",
+    "components/budgets/BudgetsPageClient.tsx"
+  ]
+}

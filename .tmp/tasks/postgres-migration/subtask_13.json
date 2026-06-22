@@ -1,0 +1,35 @@
+{
+  "id": "postgres-migration-13",
+  "seq": "13",
+  "title": "Run validation suite and update graphify knowledge graph",
+  "status": "pending",
+  "depends_on": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    "AGENTS.md"
+  ],
+  "reference_files": [
+    "package.json"
+  ],
+  "acceptance_criteria": [
+    "npm run lint passes without errors",
+    "npx tsc --noEmit passes without errors",
+    "npm test passes (or failures are reported with proposed fixes)",
+    "npm run build succeeds",
+    "graphify update . runs successfully",
+    "All exit criteria from task.json are verified"
+  ],
+  "deliverables": [
+    "Validation report (stdout)",
+    "Updated graphify-out/ directory"
+  ],
+  "validation_commands": [
+    "npm run lint",
+    "npx tsc --noEmit",
+    "npm test",
+    "npm run build",
+    "graphify update ."
+  ]
+}

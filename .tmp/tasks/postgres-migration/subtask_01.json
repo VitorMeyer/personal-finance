@@ -1,0 +1,33 @@
+{
+  "id": "postgres-migration-01",
+  "seq": "01",
+  "title": "Install PostgreSQL dependencies and remove SQLite dependencies",
+  "status": "completed",
+  "depends_on": [],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md"
+  ],
+  "reference_files": [
+    "package.json",
+    "package-lock.json",
+    ".tmp/external-context/drizzle-orm/sqlite-to-postgresql-migration.md"
+  ],
+  "acceptance_criteria": [
+    "postgres package is installed as dependency",
+    "better-sqlite3 and @types/better-sqlite3 are removed from dependencies",
+    "drizzle-orm version supports PostgreSQL dialect",
+    "package-lock.json is updated",
+    "npm install completes without errors"
+  ],
+  "deliverables": [
+    "package.json (updated dependencies)",
+    "package-lock.json (updated lockfile)"
+  ],
+  "validation_commands": [
+    "npm ls postgres",
+    "npm ls better-sqlite3 || echo 'better-sqlite3 removed'",
+    "npm install"
+  ]
+}

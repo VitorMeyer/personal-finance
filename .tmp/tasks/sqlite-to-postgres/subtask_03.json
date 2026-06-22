@@ -1,0 +1,36 @@
+{
+  "id": "sqlite-to-postgres-03",
+  "seq": "03",
+  "title": "Convert data-access CRUD functions from sync to async",
+  "status": "pending",
+  "depends_on": ["01"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/project-intelligence/technical-domain.md",
+    ".opencode/context/project-intelligence/auth-patterns.md"
+  ],
+  "reference_files": [
+    "lib/db/data-access.ts",
+    "lib/db/client.ts",
+    "lib/db/schema.ts",
+    "lib/db/converters.ts",
+    "lib/audit.ts"
+  ],
+  "external_context": [
+    ".tmp/external-context/drizzle-orm/query-patterns.md"
+  ],
+  "acceptance_criteria": [
+    "All CRUD functions (getAll*, getById, create*, update*, delete*) return Promise",
+    ".all() calls replaced with await db.select()...",
+    ".get() calls replaced with await db.select()... with limit(1) or destructuring",
+    ".run() calls replaced with await db.insert/update/delete()...",
+    "Function signatures updated to async",
+    "TypeScript strict mode passes with no errors",
+    "All overloaded function signatures preserved (backward-compatible)"
+  ],
+  "deliverables": [
+    "lib/db/data-access.ts (CRUD sections converted to async)"
+  ]
+}

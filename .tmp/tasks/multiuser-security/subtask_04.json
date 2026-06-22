@@ -1,0 +1,62 @@
+{
+  "id": "multiuser-security-04",
+  "seq": "04",
+  "title": "Implement Session Management Utility",
+  "status": "completed",
+  "depends_on": [
+    "02"
+  ],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "objective": "Create session management utilities for creating, validating, and destroying sessions with httpOnly cookie helpers.",
+  "files_to_inspect": [
+    "lib/db/data-access.ts",
+    "lib/db/schema.ts"
+  ],
+  "files_to_change": [
+    "lib/auth/session.ts"
+  ],
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/security-patterns.md",
+    ".opencode/context/project-intelligence/decisions-log.md"
+  ],
+  "reference_files": [
+    "lib/db/schema.ts",
+    "lib/db/data-access.ts",
+    "lib/db/client.ts"
+  ],
+  "external_context_needed": [
+    "Next.js cookies() API documentation",
+    "jsonwebtoken or jose library docs (if JWT approach chosen)"
+  ],
+  "implementation_notes": "Create lib/auth/session.ts. Reconcile with decisions-log.md: either signed JWT cookie backed by DB session record, or opaque session ID cookie. Functions needed: createSession(userId) returns session + cookie value, validateSession(cookieValue) returns user or null, destroySession(cookieValue). Cookie must be httpOnly, secure in production, SameSite Lax, path /. Use crypto.randomUUID() for session IDs if opaque approach. Sessions must have expiry. Do not expose session internals to client JS.",
+  "acceptance_criteria": [
+    "createSession() creates DB record and returns session + cookie value",
+    "validateSession() returns user object for valid session, null for expired/invalid",
+    "destroySession() deletes DB record and clears cookie",
+    "Cookie is httpOnly, secure (in production), SameSite Lax",
+    "Expired sessions are rejected and cleaned up",
+    "Session ID uses crypto-safe random generation"
+  ],
+  "validation": [
+    "Unit test: createSession creates DB record",
+    "Unit test: validateSession returns user for valid session",
+    "Unit test: validateSession returns null for expired session",
+    "Unit test: destroySession removes DB record",
+    "Unit test: cookie properties are httpOnly, secure, SameSite"
+  ],
+  "risks": [
+    "Cookie misconfiguration can expose sessions to XSS or CSRF",
+    "Session cleanup strategy needed to avoid unbounded DB growth",
+    "Must reconcile JWT vs opaque session decision with decisions-log.md"
+  ],
+  "rollback_notes": "Remove lib/auth/session.ts. Drop any session records created during testing.",
+  "deliverables": [
+    "lib/auth/session.ts"
+  ],
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": null,
+  "completion_summary": null
+}

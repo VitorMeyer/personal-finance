@@ -1,0 +1,58 @@
+{
+  "id": "multiuser-security-10",
+  "seq": "10",
+  "title": "Create Legacy Data Migration to Initial Admin User",
+  "status": "completed",
+  "depends_on": [
+    "09"
+  ],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "objective": "Create a migration script that assigns all existing legacy data to an initial admin/local user and sets user_id to NOT NULL.",
+  "files_to_inspect": [
+    "lib/db/schema.ts",
+    "lib/db/migrate.ts",
+    "drizzle/"
+  ],
+  "files_to_change": [
+    "drizzle/0003_migrate_legacy_data.sql"
+  ],
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/security-patterns.md"
+  ],
+  "reference_files": [
+    "lib/db/schema.ts",
+    "lib/db/migrate.ts"
+  ],
+  "external_context_needed": [],
+  "implementation_notes": "Migration must: 1) Insert initial admin user (email: admin@local or similar, with a placeholder hashed password that must be changed). 2) UPDATE all user-owned tables SET user_id = admin_user_id WHERE user_id IS NULL. 3) ALTER tables to set user_id NOT NULL. Must be idempotent (check if admin user exists first). Must preserve all existing data. Document that admin password must be changed on first login.",
+  "acceptance_criteria": [
+    "Initial admin user created in users table",
+    "All legacy rows in user-owned tables assigned to admin user",
+    "user_id columns set to NOT NULL after migration",
+    "No data loss during migration",
+    "Migration is idempotent (can be run multiple times safely)",
+    "Admin password placeholder documented for change-on-first-login"
+  ],
+  "validation": [
+    "Run migration on copy of production-like database",
+    "Verify all rows have non-NULL user_id",
+    "Verify admin user exists",
+    "Verify NOT NULL constraints active",
+    "Run migration again to verify idempotency"
+  ],
+  "risks": [
+    "Large table updates may be slow",
+    "Must not lose any existing data",
+    "Admin password must be changed immediately in production"
+  ],
+  "rollback_notes": "Revert NOT NULL constraints. Set user_id back to NULL. Delete admin user.",
+  "deliverables": [
+    "drizzle/0003_migrate_legacy_data.sql"
+  ],
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": null,
+  "completion_summary": null
+}

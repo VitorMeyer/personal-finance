@@ -1,0 +1,66 @@
+{
+  "id": "multiuser-security-08",
+  "seq": "08",
+  "title": "Create Auth Middleware and Route Protection",
+  "status": "completed",
+  "depends_on": [
+    "05"
+  ],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "objective": "Create Next.js middleware and route protection helpers to enforce authentication on all routes by default with explicit public allowlist.",
+  "files_to_inspect": [
+    "middleware.ts",
+    "next.config.ts",
+    "app/api/accounts/route.ts"
+  ],
+  "files_to_change": [
+    "middleware.ts",
+    "lib/auth/middleware.ts"
+  ],
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/security-patterns.md",
+    ".opencode/context/project-intelligence/technical-domain.md"
+  ],
+  "reference_files": [
+    "next.config.ts",
+    "app/api/accounts/route.ts",
+    "lib/auth/session.ts"
+  ],
+  "external_context_needed": [
+    "Next.js middleware documentation (matcher, NextResponse, cookies API)"
+  ],
+  "implementation_notes": "Create middleware.ts at project root for Next.js App Router middleware. Protect all routes by default. Public allowlist: /login, /register, /api/auth/login, /api/auth/register, /_next, /favicon.ico, static assets. For API routes: return 401 JSON { success: false, error: 'Unauthorized' }. For page routes: redirect to /login. Create lib/auth/middleware.ts with requireAuth() helper for use in route handlers. Standardize 401/403 JSON response format.",
+  "acceptance_criteria": [
+    "Middleware intercepts all requests except public allowlist",
+    "Unauthenticated API requests return 401 JSON",
+    "Unauthenticated page requests redirect to /login",
+    "Public routes (login, register) are accessible without auth",
+    "Static assets and Next.js internals are not blocked",
+    "requireAuth() helper returns user or throws 401",
+    "401/403 responses use consistent JSON format"
+  ],
+  "validation": [
+    "Test: unauthenticated API request returns 401",
+    "Test: unauthenticated page request redirects to /login",
+    "Test: public routes accessible without auth",
+    "Test: static assets load correctly",
+    "Test: requireAuth() returns user for valid session",
+    "Test: requireAuth() throws for invalid session"
+  ],
+  "risks": [
+    "Middleware may block static assets if matcher is too broad",
+    "Redirect loops if login page is not properly excluded",
+    "Performance impact if middleware runs heavy logic on every request"
+  ],
+  "rollback_notes": "Remove middleware.ts and lib/auth/middleware.ts.",
+  "deliverables": [
+    "middleware.ts",
+    "lib/auth/middleware.ts"
+  ],
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": null,
+  "completion_summary": null
+}

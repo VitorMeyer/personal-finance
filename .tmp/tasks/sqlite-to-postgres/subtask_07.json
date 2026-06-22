@@ -1,0 +1,30 @@
+{
+  "id": "sqlite-to-postgres-07",
+  "seq": "07",
+  "title": "Convert seed script to async PostgreSQL",
+  "status": "pending",
+  "depends_on": ["04"],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md"
+  ],
+  "reference_files": [
+    "lib/db/seed.ts",
+    "lib/db/client.ts",
+    "lib/db/schema.ts"
+  ],
+  "external_context": [
+    ".tmp/external-context/drizzle-orm/query-patterns.md"
+  ],
+  "acceptance_criteria": [
+    "seed() function is async",
+    "All .run() calls replaced with await",
+    "Script can be run with: node --experimental-strip-types lib/db/seed.ts",
+    "Seed completes without errors when PostgreSQL is running",
+    "No sync DB calls remain in seed.ts"
+  ],
+  "deliverables": [
+    "lib/db/seed.ts (converted to async)"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "padronizar-valores-centavos-06",
+  "seq": "06",
+  "title": "Update UI forms to use MoneyInput and integer cents",
+  "status": "pending",
+  "depends_on": ["02", "04"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/workflows/component-planning.md",
+    ".opencode/context/project-intelligence/business-domain.md"
+  ],
+  "reference_files": [
+    "components/shared/MoneyInput.tsx",
+    "components/transactions/TransactionForm.tsx",
+    "components/accounts/AccountForm.tsx",
+    "components/budgets/SavingsGoalForm.tsx",
+    "lib/finance/currency.ts"
+  ],
+  "acceptance_criteria": [
+    "TransactionForm.tsx uses MoneyInput for amount field, no parseFloat on monetary value",
+    "AccountForm.tsx uses MoneyInput for initial balance, no parseFloat on monetary value",
+    "SavingsGoalForm.tsx uses shared currency helpers, no inline duplicate conversion logic",
+    "All forms submit integer cents to server actions/API (e.g., 80000 not 800.00)",
+    "No direct parseFloat() on any monetary form field across all three forms",
+    "Manual test: fill transaction form with R$ 800,00 → stored as 80000 in DB",
+    "Manual test: fill account form with R$ 1.500,00 → stored as 150000 in DB"
+  ],
+  "deliverables": [
+    "components/transactions/TransactionForm.tsx",
+    "components/accounts/AccountForm.tsx",
+    "components/budgets/SavingsGoalForm.tsx"
+  ]
+}

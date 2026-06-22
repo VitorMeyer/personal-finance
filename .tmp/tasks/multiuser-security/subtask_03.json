@@ -1,0 +1,55 @@
+{
+  "id": "multiuser-security-03",
+  "seq": "03",
+  "title": "Implement Password Hashing Utility",
+  "status": "completed",
+  "depends_on": [
+    "01"
+  ],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "objective": "Create a password hashing utility module using bcrypt or argon2 with hash and verify functions.",
+  "files_to_inspect": [
+    "package.json"
+  ],
+  "files_to_change": [
+    "lib/auth/password.ts"
+  ],
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/security-patterns.md"
+  ],
+  "reference_files": [
+    "package.json"
+  ],
+  "external_context_needed": [
+    "bcrypt or argon2 npm package API documentation"
+  ],
+  "implementation_notes": "Create lib/auth/password.ts with two pure functions: hashPassword(password: string): Promise<string> and verifyPassword(password: string, hash: string): Promise<boolean>. Use bcrypt with 12 salt rounds or argon2id with recommended settings. Install the chosen package. Functions must be async. Never log or return the hash in error messages. Validate password is not empty before hashing.",
+  "acceptance_criteria": [
+    "hashPassword() returns a bcrypt/argon2 hash string",
+    "verifyPassword() returns true for correct password, false for incorrect",
+    "Salt rounds are configurable or use secure defaults (bcrypt: 12, argon2: OWASP recommended)",
+    "Empty password input is rejected with clear error",
+    "Hash is never logged or exposed in error messages"
+  ],
+  "validation": [
+    "Unit test: hashPassword produces valid hash",
+    "Unit test: verifyPassword returns true for matching password",
+    "Unit test: verifyPassword returns false for wrong password",
+    "Unit test: empty password throws error",
+    "npm test passes for password module"
+  ],
+  "risks": [
+    "Choosing wrong algorithm or weak parameters compromises all user passwords",
+    "argon2 has native dependencies that may cause install issues on some platforms"
+  ],
+  "rollback_notes": "Remove lib/auth/password.ts. Uninstall bcrypt/argon2 package.",
+  "deliverables": [
+    "lib/auth/password.ts"
+  ],
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": null,
+  "completion_summary": null
+}

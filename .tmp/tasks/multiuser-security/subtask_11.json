@@ -1,0 +1,59 @@
+{
+  "id": "multiuser-security-11",
+  "seq": "11",
+  "title": "Add Database Indexes for User-Scoped Queries",
+  "status": "completed",
+  "completed_at": "2026-06-17T17:47:06.000Z",
+  "completion_summary": "User-scoped composite indexes were already declared in schema.ts and drizzle/0004_add_user_indexes.sql. Applied the migration SQL to the local SQLite database and verified all 8 expected indexes exist.",
+  "depends_on": [
+    "09"
+  ],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "objective": "Add performance indexes for common user-scoped queries across all user-owned tables.",
+  "files_to_inspect": [
+    "lib/db/schema.ts",
+    "drizzle/"
+  ],
+  "files_to_change": [
+    "lib/db/schema.ts",
+    "drizzle/0004_add_user_indexes.sql"
+  ],
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/project-intelligence/technical-domain.md"
+  ],
+  "reference_files": [
+    "lib/db/schema.ts",
+    "lib/db/data-access.ts"
+  ],
+  "external_context_needed": [],
+  "implementation_notes": "Add composite indexes for common filtered queries: accounts(user_id, context), transactions(user_id, date), transactions(user_id, context, date), categories(user_id, kind), tags(user_id, name), monthly_budgets(user_id, context, year, month), savings_goals(user_id, context), import_batches(user_id, imported_at). Use Drizzle index syntax. Generate migration.",
+  "acceptance_criteria": [
+    "Index on accounts(user_id, context)",
+    "Index on transactions(user_id, date)",
+    "Index on transactions(user_id, context, date)",
+    "Index on categories(user_id, kind)",
+    "Index on tags(user_id, name)",
+    "Index on monthly_budgets(user_id, context, year, month)",
+    "Index on savings_goals(user_id, context)",
+    "Index on import_batches(user_id, imported_at)",
+    "Migration runs cleanly"
+  ],
+  "validation": [
+    "Run migration successfully",
+    "Verify indexes exist via SQLite .indices command",
+    "Query performance improvement verified on test data"
+  ],
+  "risks": [
+    "Indexes increase write overhead slightly",
+    "Must not duplicate existing indexes"
+  ],
+  "rollback_notes": "Drop indexes via down migration.",
+  "deliverables": [
+    "lib/db/schema.ts",
+    "drizzle/0004_add_user_indexes.sql"
+  ],
+  "agent_id": null,
+  "started_at": null
+}

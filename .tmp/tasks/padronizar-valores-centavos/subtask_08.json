@@ -1,0 +1,33 @@
+{
+  "id": "padronizar-valores-centavos-08",
+  "seq": "08",
+  "title": "Update CSV import pipeline for cents conversion",
+  "status": "pending",
+  "depends_on": ["05", "06"],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/project-intelligence/technical-domain.md"
+  ],
+  "reference_files": [
+    "lib/import/csv-parser.ts",
+    "lib/import/normalizer.ts",
+    "lib/validations/import.ts",
+    "lib/finance/currency.ts"
+  ],
+  "acceptance_criteria": [
+    "csv-parser.ts or normalizer.ts converts decimal string amounts to integer cents using parseBRLToCents()",
+    "Import pipeline does not use parseFloat() directly on monetary CSV fields",
+    "Normalizer produces Transaction objects with integer cents amounts",
+    "Import validation rejects rows with non-parseable monetary values",
+    "Test: CSV row with '800,00' produces transaction with amount=80000",
+    "Test: CSV row with '1.500,50' produces transaction with amount=150050",
+    "npx vitest run passes for import-related tests"
+  ],
+  "deliverables": [
+    "lib/import/csv-parser.ts",
+    "lib/import/normalizer.ts",
+    "lib/validations/import.ts"
+  ]
+}

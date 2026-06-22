@@ -1,0 +1,38 @@
+{
+  "id": "sqlite-to-postgres-migration-03",
+  "seq": "03",
+  "title": "Convert data-access.ts write functions to async",
+  "status": "pending",
+  "depends_on": ["02"],
+  "parallel": false,
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/security-patterns.md"
+  ],
+  "reference_files": [
+    "lib/db/data-access.ts",
+    "lib/db/client.ts",
+    "lib/db/schema.ts"
+  ],
+  "suggested_agent": "CoderAgent",
+  "acceptance_criteria": [
+    "All write functions return Promise<T> instead of T",
+    "createTransaction, updateTransaction, deleteTransaction are async",
+    "createAccount, updateAccount, deleteAccount are async",
+    "createCategory, updateCategory, deleteCategory are async",
+    "createTag, updateTag, deleteTag are async",
+    "createImportBatch is async",
+    "createSavingsGoal, updateSavingsGoal, deleteSavingsGoal are async",
+    "upsertSavingsGoalContribution is async",
+    "All .run() calls use await",
+    "All internal calls to read functions use await",
+    "logDataMutation calls use await (audit.ts is already async)",
+    "File compiles without TypeScript errors"
+  ],
+  "deliverables": [
+    "lib/db/data-access.ts"
+  ],
+  "verification_commands": [
+    "npx tsc --noEmit lib/db/data-access.ts"
+  ]
+}

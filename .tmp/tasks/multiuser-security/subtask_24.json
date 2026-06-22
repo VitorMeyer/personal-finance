@@ -1,0 +1,67 @@
+{
+  "id": "multiuser-security-24",
+  "seq": "24",
+  "title": "Implement Database Encryption",
+  "status": "completed",
+  "completed_at": "2026-06-18T19:15:28.000Z",
+  "superseded_by": [
+    "25"
+  ],
+  "supersession_note": "SQLCipher implementation remains valid for the SQLite-local path, but PostgreSQL migration tasks replace it for the forward production path.",
+  "completion_summary": "Implemented SQLCipher full-database encryption support. lib/db/client.ts now applies DATABASE_ENCRYPTION_KEY via PRAGMA key before any SQLite/Drizzle operation, validates SQLCipher availability with PRAGMA cipher_version, validates encrypted DB readability, and preserves plaintext dev/test behavior when encryption is disabled. Added env documentation, npm run db:setup:sqlcipher, generated SQLCipher build ignored by git/lint, and verified SQLCipher-enabled better-sqlite3 at the package-lock version (12.10.0, cipher_version=4.16.0 community). Validated encrypted DB read/write, non-plaintext header, wrong-key failure, lint, tests, and typecheck.",
+  "depends_on": [
+    "23"
+  ],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "objective": "Implement the chosen database encryption approach (SQLCipher or field-level encryption) based on the decision in subtask 23.",
+  "files_to_inspect": [
+    "lib/db/client.ts",
+    "lib/db/schema.ts",
+    "lib/db/data-access.ts"
+  ],
+  "files_to_change": [
+    "lib/db/client.ts"
+  ],
+  "context_files": [
+    ".opencode/context/core/standards/security-patterns.md",
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/project-intelligence/decisions-log.md"
+  ],
+  "reference_files": [
+    "lib/db/client.ts",
+    "lib/db/schema.ts",
+    "lib/db/data-access.ts"
+  ],
+  "external_context_needed": [
+    "SQLCipher integration with better-sqlite3 (if chosen)",
+    "Crypto module for field-level encryption (if chosen)"
+  ],
+  "implementation_notes": "If SQLCipher: configure better-sqlite3 to use SQLCipher pragma, manage encryption key via environment variable, handle key rotation. If field-level: create encrypt/decrypt utility functions, apply to sensitive fields in schema (account numbers, notes), transparent to callers via Drizzle custom types or hooks. Key must come from environment variable, never hardcoded. Document key management and rotation procedure.",
+  "acceptance_criteria": [
+    "Database encrypted at chosen level (full DB or field-level)",
+    "Encryption key loaded from environment variable",
+    "Key never hardcoded in source",
+    "Read/write operations work correctly with encryption",
+    "Performance impact within acceptable range",
+    "Key management procedure documented"
+  ],
+  "validation": [
+    "Test: database cannot be read without correct key",
+    "Test: encrypted fields decrypt correctly on read",
+    "Test: application functions normally with encryption",
+    "Test: key rotation works (if supported)",
+    "Performance benchmark comparison"
+  ],
+  "risks": [
+    "SQLCipher native module compilation may fail on some platforms",
+    "Field-level encryption adds overhead to every read/write",
+    "Key loss means data loss"
+  ],
+  "rollback_notes": "Revert lib/db/client.ts. If SQLCipher, restore plain SQLite connection. If field-level, revert schema changes.",
+  "deliverables": [
+    "lib/db/client.ts"
+  ],
+  "agent_id": null,
+  "started_at": null
+}

@@ -1,0 +1,56 @@
+{
+  "id": "sqlite-to-postgres-migration-05",
+  "seq": "05",
+  "title": "Update API routes for async data-access calls",
+  "status": "pending",
+  "depends_on": ["04"],
+  "parallel": false,
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/security-patterns.md"
+  ],
+  "reference_files": [
+    "app/api/accounts/route.ts",
+    "app/api/accounts/[id]/route.ts",
+    "app/api/categories/route.ts",
+    "app/api/categories/[id]/route.ts",
+    "app/api/tags/route.ts",
+    "app/api/tags/[id]/route.ts",
+    "app/api/transactions/route.ts",
+    "app/api/transactions/[id]/route.ts",
+    "app/api/budgets/route.ts",
+    "app/api/budgets/copy-previous/route.ts",
+    "app/api/savings-goals/route.ts",
+    "app/api/savings-goals/[id]/route.ts",
+    "app/api/savings-goals/contributions/route.ts",
+    "app/api/import/confirm/route.ts",
+    "app/api/import/parse/route.ts"
+  ],
+  "suggested_agent": "CoderAgent",
+  "acceptance_criteria": [
+    "All data-access function calls use await",
+    "All API route handlers properly await async operations",
+    "No synchronous calls to async functions remain",
+    "All API routes compile without TypeScript errors"
+  ],
+  "deliverables": [
+    "app/api/accounts/route.ts",
+    "app/api/accounts/[id]/route.ts",
+    "app/api/categories/route.ts",
+    "app/api/categories/[id]/route.ts",
+    "app/api/tags/route.ts",
+    "app/api/tags/[id]/route.ts",
+    "app/api/transactions/route.ts",
+    "app/api/transactions/[id]/route.ts",
+    "app/api/budgets/route.ts",
+    "app/api/budgets/copy-previous/route.ts",
+    "app/api/savings-goals/route.ts",
+    "app/api/savings-goals/[id]/route.ts",
+    "app/api/savings-goals/contributions/route.ts",
+    "app/api/import/confirm/route.ts",
+    "app/api/import/parse/route.ts"
+  ],
+  "verification_commands": [
+    "npx tsc --noEmit app/api/**/*.ts"
+  ]
+}

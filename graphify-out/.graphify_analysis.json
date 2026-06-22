@@ -1,0 +1,51 @@
+{
+  "communities": {
+    "0": [
+      "app_layout_metadata",
+      "app_layout_rootlayout",
+      "app_layout_tsx"
+    ],
+    "1": [
+      "app_page_home",
+      "app_page_tsx"
+    ],
+    "2": [
+      "agents_md",
+      "personalfinance_agents_graphify"
+    ],
+    "3": [
+      "next_env_d_ts"
+    ],
+    "4": [
+      "eslint_config_mjs"
+    ],
+    "5": [
+      "next_config_ts"
+    ]
+  },
+  "cohesion": {
+    "0": 0.67,
+    "1": 1.0,
+    "2": 1.0,
+    "3": 1.0,
+    "4": 1.0,
+    "5": 1.0
+  },
+  "gods": [
+    {
+      "id": "app_layout_metadata",
+      "label": "metadata",
+      "degree": 1
+    },
+    {
+      "id": "personalfinance_agents_graphify",
+      "label": "graphify",
+      "degree": 1
+    }
+  ],
+  "surprises": [],
+  "tokens": {
+    "input": 0,
+    "output": 0
+  }
+}

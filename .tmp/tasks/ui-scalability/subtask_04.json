@@ -1,0 +1,31 @@
+{
+  "id": "ui-scalability-04",
+  "seq": "04",
+  "title": "Add pagination and horizontal scroll to budget tables",
+  "status": "completed",
+  "depends_on": ["01"],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    "DESIGN.md"
+  ],
+  "reference_files": [
+    "components/budgets/IncomeBudgetTable.tsx",
+    "components/budgets/SpendingBudgetTable.tsx"
+  ],
+  "acceptance_criteria": [
+    "IncomeBudgetTable wraps Table in an overflow-x-auto container for horizontal scroll on mobile",
+    "SpendingBudgetTable wraps Table in an overflow-x-auto container for horizontal scroll on mobile",
+    "Both tables show a configurable PAGE_SIZE (default 10) rows at a time",
+    "When rows exceed PAGE_SIZE, pagination controls appear below the table (showing page N of M)",
+    "Pagination uses shadcn Button components with consistent styling",
+    "Table renders correctly with 0, 5, 10, 15, and 30 rows",
+    "Both tables use imported MoneyInput and ProgressBar from shared components (from subtask 01)",
+    "No TypeScript errors introduced"
+  ],
+  "deliverables": [
+    "components/budgets/IncomeBudgetTable.tsx",
+    "components/budgets/SpendingBudgetTable.tsx"
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "id": "multiuser-security-09",
+  "seq": "09",
+  "title": "Add user_id Column to All User-Owned Tables",
+  "status": "completed",
+  "depends_on": [
+    "02"
+  ],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "objective": "Add user_id foreign key column to all user-owned tables in the Drizzle schema and generate migration.",
+  "files_to_inspect": [
+    "lib/db/schema.ts",
+    "drizzle/"
+  ],
+  "files_to_change": [
+    "lib/db/schema.ts",
+    "drizzle/0002_add_user_id_to_tables.sql"
+  ],
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/security-patterns.md",
+    ".opencode/context/project-intelligence/technical-domain.md"
+  ],
+  "reference_files": [
+    "lib/db/schema.ts",
+    "lib/db/migrate.ts"
+  ],
+  "external_context_needed": [
+    "Drizzle ORM migration documentation for adding columns"
+  ],
+  "implementation_notes": "Add user_id (text, FK to users.id) to: accounts, categories, tags, transactions, monthly_budgets, savings_goals, import_batches. Initially allow NULL for migration compatibility; will set NOT NULL after legacy data migration (subtask_10). Add FK constraint. For transaction_tags: scope through transaction.user_id join (no direct user_id needed). For savings_goal_contributions: scope through savings_goal.user_id join or add user_id if simpler. Generate migration with drizzle-kit.",
+  "acceptance_criteria": [
+    "user_id column added to accounts, categories, tags, transactions, monthly_budgets, savings_goals, import_batches",
+    "Foreign key constraint to users.id on each table",
+    "Migration runs cleanly on existing database",
+    "transaction_tags scoped via join (no direct user_id)",
+    "savings_goal_contributions scoped via join or user_id",
+    "Existing data preserved (user_id NULL until migration)"
+  ],
+  "validation": [
+    "Run drizzle-kit generate and migrate",
+    "Verify all tables have user_id column",
+    "Verify FK constraints exist",
+    "Verify existing data still accessible"
+  ],
+  "risks": [
+    "Adding columns to large tables may be slow",
+    "NULL user_id temporarily breaks data isolation until subtask_10"
+  ],
+  "rollback_notes": "Revert schema.ts. Drop user_id columns via down migration.",
+  "deliverables": [
+    "lib/db/schema.ts",
+    "drizzle/0002_add_user_id_to_tables.sql"
+  ],
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": null,
+  "completion_summary": null
+}

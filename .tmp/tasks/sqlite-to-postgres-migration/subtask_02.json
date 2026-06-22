@@ -1,0 +1,42 @@
+{
+  "id": "sqlite-to-postgres-migration-02",
+  "seq": "02",
+  "title": "Convert data-access.ts read functions to async",
+  "status": "completed",
+  "agent_id": "coder-agent",
+  "started_at": "2026-06-19T00:00:00Z",
+  "depends_on": [
+    "01"
+  ],
+  "parallel": false,
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/security-patterns.md"
+  ],
+  "reference_files": [
+    "lib/db/data-access.ts",
+    "lib/db/client.ts",
+    "lib/db/schema.ts",
+    "lib/db/converters.ts"
+  ],
+  "suggested_agent": "CoderAgent",
+  "acceptance_criteria": [
+    "All read-only functions return Promise<T> instead of T",
+    "getAllAccounts, getAllCategories, getAllTags, getAllTransactions are async",
+    "getTransactionById, getAccountById, getCategoryById, getTagById are async",
+    "getAllImportBatches, getImportedTransactionsBySource are async",
+    "getAllSavingsGoals, getSavingsGoalById are async",
+    "All .all() calls use await",
+    "All .get() calls use await",
+    "Internal helper functions (getMonthlyBudgetById, getMonthBudgets, findBudgetHeader, findCategoryBudget, getSavingsGoalContributions, getSavingsGoalContributionById, findSavingsGoalContribution) are async",
+    "File compiles without TypeScript errors"
+  ],
+  "deliverables": [
+    "lib/db/data-access.ts"
+  ],
+  "verification_commands": [
+    "npx tsc --noEmit lib/db/data-access.ts"
+  ],
+  "completed_at": "2026-06-19T21:19:16.760Z",
+  "completion_summary": "Converted data-access reads to async PostgreSQL Drizzle patterns"
+}

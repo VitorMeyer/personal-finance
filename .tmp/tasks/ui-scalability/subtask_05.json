@@ -1,0 +1,29 @@
+{
+  "id": "ui-scalability-05",
+  "seq": "05",
+  "title": "Add pagination to transaction list",
+  "status": "completed",
+  "depends_on": [],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    "DESIGN.md"
+  ],
+  "reference_files": [
+    "components/transactions/TransactionListClient.tsx"
+  ],
+  "acceptance_criteria": [
+    "TransactionListClient shows a configurable PAGE_SIZE (default 20) transactions at a time",
+    "When transactions exceed PAGE_SIZE, pagination controls appear below the table",
+    "Pagination resets to page 1 when filters change",
+    "Pagination state is managed with useState (page number)",
+    "Table container has overflow-x-auto for horizontal scroll on small viewports",
+    "Pagination uses shadcn Button components",
+    "Table renders correctly with 0, 10, 20, 25, and 100 transactions",
+    "No TypeScript errors introduced"
+  ],
+  "deliverables": [
+    "components/transactions/TransactionListClient.tsx"
+  ]
+}

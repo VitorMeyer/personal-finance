@@ -1,0 +1,36 @@
+{
+  "id": "budget-planning-04",
+  "seq": "04",
+  "title": "Add budget and savings API routes",
+  "status": "completed",
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": "2026-06-12T22:13:59.073Z",
+  "completion_summary": "Added budget, copy-previous, savings goals, and contribution API routes. Lint/build passed; graph updated.",
+  "depends_on": [
+    "03"
+  ],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md"
+  ],
+  "reference_files": [
+    "app/api/accounts/route.ts",
+    "app/api/categories/route.ts",
+    "lib/validations/budget.ts",
+    "lib/db/data-access.ts"
+  ],
+  "acceptance_criteria": [
+    "API exposes fetch/update operations for selected monthly budget plan",
+    "API exposes copy previous month operation",
+    "API exposes create/update/list operations for savings goals and monthly contributions",
+    "Invalid payloads return validation errors instead of mutating data",
+    "Validation commands documented: npm run lint && npm run build"
+  ],
+  "deliverables": [
+    "app/api/budgets/route.ts",
+    "app/api/budgets/copy-previous/route.ts",
+    "app/api/savings-goals/route.ts"
+  ]
+}

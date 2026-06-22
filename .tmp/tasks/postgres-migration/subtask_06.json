@@ -1,0 +1,37 @@
+{
+  "id": "postgres-migration-06",
+  "seq": "06",
+  "title": "Convert data-access.ts from synchronous to async database operations",
+  "status": "pending",
+  "depends_on": ["05"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md"
+  ],
+  "reference_files": [
+    "lib/db/data-access.ts",
+    "lib/db/schema.ts",
+    "types/finance.ts"
+  ],
+  "acceptance_criteria": [
+    "All exported functions are now async (return Promise<T>)",
+    "All .get() calls replaced with await and destructuring or [0] access",
+    "All .all() calls replaced with await",
+    "All .run() calls replaced with await",
+    "getAllAccounts, getAllCategories, getAllTags, getAllTransactions return Promise<T[]>",
+    "getTransactionById, getAccountById, getCategoryById, getTagById return Promise<T | null>",
+    "createTransaction, createAccount, createCategory, createTag return Promise<T>",
+    "updateTransaction, updateAccount, updateCategory, updateTag return Promise<T | null>",
+    "deleteTransaction, deleteAccount, deleteCategory, deleteTag return Promise<boolean>",
+    "Budget functions (getMonthlyBudgetPlan, upsertTotalBudget, etc.) are async",
+    "Savings goal functions are async",
+    "No TypeScript errors in data-access.ts"
+  ],
+  "deliverables": [
+    "lib/db/data-access.ts (async data access layer)"
+  ],
+  "validation_commands": [
+    "npx tsc --noEmit lib/db/data-access.ts"
+  ]
+}

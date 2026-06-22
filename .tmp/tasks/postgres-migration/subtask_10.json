@@ -1,0 +1,31 @@
+{
+  "id": "postgres-migration-10",
+  "seq": "10",
+  "title": "Update or replace migrate.ts for PostgreSQL migrations",
+  "status": "pending",
+  "depends_on": ["01", "03"],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".tmp/external-context/drizzle-orm/sqlite-to-postgresql-migration.md"
+  ],
+  "reference_files": [
+    "lib/db/migrate.ts",
+    "drizzle.config.ts"
+  ],
+  "acceptance_criteria": [
+    "Remove better-sqlite3 import and usage",
+    "Use drizzle-orm/postgres-js/migrator for PostgreSQL migrations",
+    "Migration function uses DATABASE_URL from environment",
+    "Backup logic updated for PostgreSQL (pg_dump or removed)",
+    "Script can be run with drizzle-kit migrate command",
+    "No TypeScript errors in migrate.ts"
+  ],
+  "deliverables": [
+    "lib/db/migrate.ts (PostgreSQL migration runner)"
+  ],
+  "validation_commands": [
+    "npx tsc --noEmit lib/db/migrate.ts"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "ui-scalability-02",
+  "seq": "02",
+  "title": "Fix pie chart color cycling, legend overflow, and slice limit",
+  "status": "completed",
+  "depends_on": [],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    "DESIGN.md"
+  ],
+  "reference_files": [
+    "components/dashboard/DashboardCharts.tsx",
+    "lib/finance/dashboard-charts.ts"
+  ],
+  "acceptance_criteria": [
+    "buildBudgetPieData in dashboard-charts.ts uses at least 10 distinct chart colors from --chart-1 through --chart-10 or a generated palette",
+    "When categories exceed 8, smallest slices are grouped into an 'Outros' (Others) bucket with summed value",
+    "BudgetPieChartCard legend uses a scrollable container (max-h with overflow-y-auto) when more than 6 items",
+    "Pie chart remains visually readable with 3, 8, and 15 categories",
+    "Color assignments are deterministic (same input produces same colors)",
+    "No TypeScript errors introduced"
+  ],
+  "deliverables": [
+    "lib/finance/dashboard-charts.ts",
+    "components/dashboard/DashboardCharts.tsx"
+  ]
+}

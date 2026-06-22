@@ -1,0 +1,32 @@
+{
+  "version": "1.0",
+  "last_updated": "2026-06-19",
+  "libraries": {
+    "nextjs": {
+      "files": [
+        {
+          "filename": "docker-standalone.md",
+          "topic": "Docker standalone output multi-stage Dockerfile",
+          "fetched": "2026-06-19",
+          "source": "Official Next.js docs + vercel/next.js canary examples"
+        },
+        {
+          "filename": "output-config.md",
+          "topic": "output standalone configuration",
+          "fetched": "2026-06-19",
+          "source": "Official Next.js docs"
+        }
+      ]
+    },
+    "docker": {
+      "files": [
+        {
+          "filename": "compose-healthcheck.md",
+          "topic": "healthcheck depends_on PostgreSQL",
+          "fetched": "2026-06-19",
+          "source": "Docker Compose Specification"
+        }
+      ]
+    }
+  }
+}

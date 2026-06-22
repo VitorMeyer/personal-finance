@@ -1,0 +1,103 @@
+{
+  "id": "multiuser-security-15",
+  "seq": "15",
+  "title": "Integrate Auth and User Scoping into All API Routes",
+  "status": "completed",
+  "completed_at": "2026-06-17T22:46:32.000Z",
+  "completion_summary": "Integrated auth and explicit user scoping into remaining entity CRUD API routes, savings-goal API routes, and remaining DB-backed server pages. All target API handlers now call requireAuth(request) and pass user.id to data-access calls; target server pages now use requireServerUser() and pass user.id. Verified no unscoped target calls remain, and validation passed.",
+  "depends_on": [
+    "08",
+    "13"
+  ],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "objective": "Update all API route handlers to call requireAuth(), pass user.id to data-access functions, and prevent body from overriding ownership.",
+  "files_to_inspect": [
+    "app/api/accounts/route.ts",
+    "app/api/accounts/[id]/route.ts",
+    "app/api/transactions/route.ts",
+    "app/api/transactions/[id]/route.ts",
+    "app/api/categories/route.ts",
+    "app/api/categories/[id]/route.ts",
+    "app/api/tags/route.ts",
+    "app/api/tags/[id]/route.ts",
+    "app/api/budgets/route.ts",
+    "app/api/budgets/copy-previous/route.ts",
+    "app/api/savings-goals/route.ts",
+    "app/api/savings-goals/[id]/route.ts",
+    "app/api/import/parse/route.ts",
+    "app/api/import/confirm/route.ts"
+  ],
+  "files_to_change": [
+    "app/api/accounts/route.ts",
+    "app/api/accounts/[id]/route.ts",
+    "app/api/transactions/route.ts",
+    "app/api/transactions/[id]/route.ts",
+    "app/api/categories/route.ts",
+    "app/api/categories/[id]/route.ts",
+    "app/api/tags/route.ts",
+    "app/api/tags/[id]/route.ts",
+    "app/api/budgets/route.ts",
+    "app/api/budgets/copy-previous/route.ts",
+    "app/api/savings-goals/route.ts",
+    "app/api/savings-goals/[id]/route.ts",
+    "app/api/import/parse/route.ts",
+    "app/api/import/confirm/route.ts"
+  ],
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/security-patterns.md",
+    ".opencode/context/project-intelligence/technical-domain.md"
+  ],
+  "reference_files": [
+    "app/api/accounts/route.ts",
+    "app/api/transactions/route.ts",
+    "app/api/categories/route.ts",
+    "app/api/tags/route.ts",
+    "app/api/budgets/route.ts",
+    "app/api/savings-goals/route.ts",
+    "app/api/import/parse/route.ts",
+    "lib/auth/middleware.ts"
+  ],
+  "external_context_needed": [],
+  "implementation_notes": "For each API route: 1) Call requireAuth() at start to get authenticated user. 2) Pass user.id to all data-access calls. 3) Strip user_id from request body (server derives it). 4) Return 404 for not-found or 403 for cross-user access (use 404 to avoid information leakage). Update all GET, POST, PUT, PATCH, DELETE handlers. Use consistent pattern across all routes.",
+  "acceptance_criteria": [
+    "All API routes call requireAuth()",
+    "All data-access calls pass user.id",
+    "Request body user_id is ignored/stripped",
+    "Cross-user access returns 404 (not 403, to avoid info leakage)",
+    "All routes return consistent JSON format",
+    "TypeScript compiles without errors"
+  ],
+  "validation": [
+    "Test: unauthenticated request to any API returns 401",
+    "Test: authenticated request returns only user's data",
+    "Test: cross-user ID access returns 404",
+    "Test: body user_id is ignored",
+    "Run full test suite"
+  ],
+  "risks": [
+    "Many files to update - risk of missing one",
+    "Changing response codes may break frontend",
+    "Must update frontend to handle new error responses"
+  ],
+  "rollback_notes": "Revert all API route files to previous versions.",
+  "deliverables": [
+    "app/api/accounts/route.ts",
+    "app/api/accounts/[id]/route.ts",
+    "app/api/transactions/route.ts",
+    "app/api/transactions/[id]/route.ts",
+    "app/api/categories/route.ts",
+    "app/api/categories/[id]/route.ts",
+    "app/api/tags/route.ts",
+    "app/api/tags/[id]/route.ts",
+    "app/api/budgets/route.ts",
+    "app/api/budgets/copy-previous/route.ts",
+    "app/api/savings-goals/route.ts",
+    "app/api/savings-goals/[id]/route.ts",
+    "app/api/import/parse/route.ts",
+    "app/api/import/confirm/route.ts"
+  ],
+  "agent_id": null,
+  "started_at": null
+}

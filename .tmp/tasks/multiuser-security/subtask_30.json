@@ -1,0 +1,59 @@
+{
+  "id": "multiuser-security-30",
+  "seq": "30",
+  "title": "Convert Auth, Sessions, and Audit Persistence to Async PostgreSQL",
+  "status": "completed",
+  "depends_on": [
+    "29"
+  ],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "objective": "Update authentication-adjacent persistence code to use async PostgreSQL Drizzle queries.",
+  "files_to_inspect": [
+    "lib/auth/session.ts",
+    "lib/auth/users.ts",
+    "lib/audit.ts",
+    "app/api/auth/"
+  ],
+  "files_to_change": [
+    "lib/auth/session.ts",
+    "lib/auth/users.ts",
+    "lib/audit.ts",
+    "app/api/auth/"
+  ],
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/project-intelligence/auth-patterns.md"
+  ],
+  "reference_files": [
+    "lib/auth/middleware.ts",
+    "lib/auth/server-user.ts"
+  ],
+  "external_context_needed": [],
+  "implementation_notes": "Convert synchronous auth DB calls to async/await. Update createSession, validateSession, destroySession, getUserById, getUserByEmail, createUser, logAuditEvent, and auth route callers. Preserve httpOnly cookie behavior, session revocation semantics, and audit log secret redaction.",
+  "acceptance_criteria": [
+    "Auth user functions are async and awaited by callers",
+    "Session create/validate/destroy work against PostgreSQL",
+    "Audit logging works without blocking route correctness",
+    "No secrets are logged or returned"
+  ],
+  "validation": [
+    "Auth tests pass against PostgreSQL test database",
+    "Login/register/logout manual smoke test passes"
+  ],
+  "risks": [
+    "Async session validation changes can break middleware/server component flows",
+    "Audit logging failures must not expose internals"
+  ],
+  "rollback_notes": "Restore synchronous SQLite auth persistence.",
+  "deliverables": [
+    "lib/auth/session.ts",
+    "lib/auth/users.ts",
+    "lib/audit.ts",
+    "app/api/auth/"
+  ],
+  "agent_id": null,
+  "started_at": "2026-06-19T22:30:00-03:00",
+  "completed_at": "2026-06-19T22:30:00-03:00",
+  "completion_summary": "Reconciled as completed. Auth/session/user/audit persistence is async PostgreSQL-backed, route callers await persistence operations, tests validate register/login/me/logout/session/audit behavior, and no secret exposure findings appeared in final validation."
+}

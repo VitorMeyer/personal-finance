@@ -1,0 +1,61 @@
+{
+  "id": "multiuser-security-21",
+  "seq": "21",
+  "title": "Create Audit Logging System",
+  "status": "completed",
+  "completed_at": "2026-06-18T12:40:02.000Z",
+  "completion_summary": "Implemented a minimal audit logging system with an audit_logs table, reusable logAuditEvent/getAuditLogs helpers, auth/session integration, and data-mutation logging in the user-scoped data layer. Added focused audit tests and fixed the test DB/client isolation needed to keep the suite deterministic under SQLite WAL. Applied the audit_logs migration to the local database, validated typecheck/lint/test/build, and refreshed graphify.",
+  "depends_on": [
+    "13"
+  ],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "objective": "Add audit logging for sensitive actions including login, logout, registration, and data mutations.",
+  "files_to_inspect": [
+    "lib/db/schema.ts",
+    "lib/db/data-access.ts"
+  ],
+  "files_to_change": [
+    "lib/db/schema.ts",
+    "lib/audit.ts",
+    "drizzle/0005_create_audit_logs.sql"
+  ],
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/security-patterns.md"
+  ],
+  "reference_files": [
+    "lib/db/schema.ts",
+    "lib/db/data-access.ts"
+  ],
+  "external_context_needed": [],
+  "implementation_notes": "Add audit_logs table: id, user_id (nullable for system events), action (text: LOGIN, LOGOUT, REGISTER, CREATE, UPDATE, DELETE), resource_type (text: user, account, transaction, etc.), resource_id (text), ip_address (text), user_agent (text), created_at. Create lib/audit.ts with logAuditEvent() function. Integrate into auth routes (login, logout, register) and data mutation functions. Logs must not contain secrets (passwords, tokens). Add index on audit_logs(user_id, created_at).",
+  "acceptance_criteria": [
+    "audit_logs table created with id, user_id, action, resource_type, resource_id, ip_address, user_agent, created_at",
+    "logAuditEvent() function logs to database",
+    "Auth routes (login, logout, register) create audit entries",
+    "Data mutations create audit entries",
+    "Logs never contain passwords, tokens, or secrets",
+    "Index on audit_logs(user_id, created_at)",
+    "Migration runs cleanly"
+  ],
+  "validation": [
+    "Test: login creates audit entry",
+    "Test: logout creates audit entry",
+    "Test: data mutation creates audit entry",
+    "Test: audit entry does not contain secrets",
+    "Verify index exists"
+  ],
+  "risks": [
+    "Audit logging adds write overhead to every mutation",
+    "Audit table may grow large without retention policy"
+  ],
+  "rollback_notes": "Drop audit_logs table. Remove lib/audit.ts. Revert auth route audit calls.",
+  "deliverables": [
+    "lib/db/schema.ts",
+    "lib/audit.ts",
+    "drizzle/0005_create_audit_logs.sql"
+  ],
+  "agent_id": null,
+  "started_at": null
+}

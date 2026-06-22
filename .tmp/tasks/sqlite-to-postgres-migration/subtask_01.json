@@ -1,0 +1,32 @@
+{
+  "id": "sqlite-to-postgres-migration-01",
+  "seq": "01",
+  "title": "Convert seed.ts to async PostgreSQL",
+  "status": "pending",
+  "depends_on": [],
+  "parallel": false,
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/security-patterns.md"
+  ],
+  "reference_files": [
+    "lib/db/seed.ts",
+    "lib/db/client.ts",
+    "lib/db/schema.ts"
+  ],
+  "suggested_agent": "CoderAgent",
+  "acceptance_criteria": [
+    "All .run() calls replaced with await",
+    "seed() function is async with Promise<void> return type",
+    "Exported seed() call at bottom uses await or top-level await",
+    "No better-sqlite3 imports remain",
+    "seed.ts compiles without TypeScript errors"
+  ],
+  "deliverables": [
+    "lib/db/seed.ts"
+  ],
+  "verification_commands": [
+    "npx tsc --noEmit lib/db/seed.ts",
+    "node --loader ts-node/esm lib/db/seed.ts (requires running PostgreSQL)"
+  ]
+}

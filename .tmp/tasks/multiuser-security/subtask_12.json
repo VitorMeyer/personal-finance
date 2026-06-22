@@ -1,0 +1,51 @@
+{
+  "id": "multiuser-security-12",
+  "seq": "12",
+  "title": "Replace Math.random() with Secure ID Generation",
+  "status": "completed",
+  "depends_on": [
+    "02"
+  ],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "objective": "Replace insecure Math.random() ID generation in data-access layer with cryptographically secure UUID generation.",
+  "files_to_inspect": [
+    "lib/db/data-access.ts"
+  ],
+  "files_to_change": [
+    "lib/db/data-access.ts"
+  ],
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/security-patterns.md"
+  ],
+  "reference_files": [
+    "lib/db/data-access.ts"
+  ],
+  "external_context_needed": [],
+  "implementation_notes": "Find all uses of Math.random() for ID generation in lib/db/data-access.ts. Replace with crypto.randomUUID() (Node.js built-in) or nanoid. Ensure ID format is compatible with existing data (text IDs). If existing IDs use a specific format/prefix, maintain compatibility. Search for any other files using Math.random() for IDs.",
+  "acceptance_criteria": [
+    "No Math.random() used for ID generation anywhere in codebase",
+    "All ID generation uses crypto.randomUUID() or equivalent",
+    "Generated IDs are unique and cryptographically random",
+    "Existing ID format/compatibility maintained if applicable",
+    "No TypeScript errors"
+  ],
+  "validation": [
+    "Grep for Math.random() in data-access layer confirms none remain",
+    "Generate 1000 IDs and verify uniqueness",
+    "Run existing tests to confirm no regressions"
+  ],
+  "risks": [
+    "Changing ID format may break references if IDs are used externally",
+    "UUID format may differ from existing ID format"
+  ],
+  "rollback_notes": "Revert data-access.ts to previous Math.random() implementation.",
+  "deliverables": [
+    "lib/db/data-access.ts"
+  ],
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": null,
+  "completion_summary": null
+}

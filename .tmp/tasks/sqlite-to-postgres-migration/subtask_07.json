@@ -1,0 +1,38 @@
+{
+  "id": "sqlite-to-postgres-migration-07",
+  "seq": "07",
+  "title": "Update test files for async PostgreSQL",
+  "status": "pending",
+  "depends_on": ["05", "06"],
+  "parallel": false,
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/test-coverage.md"
+  ],
+  "reference_files": [
+    "lib/auth/session.test.ts",
+    "lib/auth/audit.test.ts",
+    "lib/auth/api-routes.test.ts",
+    "lib/auth/test-utils.ts",
+    "lib/db/data-access.ts",
+    "lib/audit.ts"
+  ],
+  "suggested_agent": "CoderAgent",
+  "acceptance_criteria": [
+    "session.test.ts: all data-access calls use await",
+    "session.test.ts: all .run()/.get() calls use await",
+    "audit.test.ts: remove better-sqlite3 import",
+    "audit.test.ts: remove direct SQLite table creation",
+    "audit.test.ts: use PostgreSQL test setup instead",
+    "audit.test.ts: all data-access calls use await",
+    "api-routes.test.ts: no changes needed (uses setupAuthTestEnv)",
+    "All test files compile without TypeScript errors"
+  ],
+  "deliverables": [
+    "lib/auth/session.test.ts",
+    "lib/auth/audit.test.ts"
+  ],
+  "verification_commands": [
+    "npx tsc --noEmit lib/auth/session.test.ts lib/auth/audit.test.ts lib/auth/api-routes.test.ts"
+  ]
+}

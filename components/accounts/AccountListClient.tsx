@@ -1,0 +1,195 @@
+"use client";
+
+import Link from "next/link";
+import { CreditCard, Landmark, Pencil, Plus, Wallet } from "lucide-react";
+import { useFinancialContext } from "@/components/financial-context-provider";
+import type { Account, FinanceContext } from "@/types/finance";
+import { formatCurrency } from "@/components/dashboard/formatters";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+
+type AccountListClientProps = {
+  initialAccounts: Account[];
+};
+
+const accountTypeLabels: Record<Account["type"], string> = {
+  checking: "Conta corrente",
+  savings: "Poupança",
+  credit_card: "Cartão de crédito",
+  cash: "Dinheiro",
+  investment: "Investimento",
+  loan: "Empréstimo",
+  other: "Outro",
+};
+
+const contextContent: Record<FinanceContext, { title: string; description: string }> = {
+  business: {
+    title: "Empresa",
+    description: "Gerencie contas bancárias, caixas, investimentos e cartões da empresa.",
+  },
+  personal: {
+    title: "Conta pessoal",
+    description: "Gerencie suas contas, carteiras, investimentos e cartões pessoais.",
+  },
+};
+
+const normalAccountTypes = new Set<Account["type"]>(["checking", "savings", "cash", "investment", "loan", "other"]);
+
+const accountIcons = {
+  checking: Landmark,
+  savings: Landmark,
+  credit_card: CreditCard,
+  cash: Wallet,
+  investment: Landmark,
+  loan: Landmark,
+  other: Landmark,
+} satisfies Record<Account["type"], typeof Landmark>;
+
+const sumBalances = (accounts: readonly Account[]) =>
+  accounts.reduce((total, account) => total + account.balance, 0);
+
+export function AccountListClient({ initialAccounts }: AccountListClientProps) {
+  const { context } = useFinancialContext();
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">Contas</h1>
+        <p className="text-sm text-muted-foreground">Organize contas bancárias, caixas, investimentos e cartões.</p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Contexto ativo: <span className="font-medium text-foreground">{contextContent[context].title}</span>
+        </p>
+      </div>
+
+      <AccountsContextView accounts={initialAccounts} context={context} />
+    </div>
+  );
+}
+
+function AccountsContextView({ accounts, context }: { accounts: Account[]; context: FinanceContext }) {
+  const contextAccounts = accounts.filter((account) => account.context === context);
+  const cards = contextAccounts.filter((account) => account.type === "credit_card");
+  const normalAccounts = contextAccounts.filter((account) => normalAccountTypes.has(account.type));
+  const content = contextContent[context];
+
+  return (
+    <div className="space-y-6">
+      <Card>
+        <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <CardTitle>{content.title}</CardTitle>
+            <CardDescription>{content.description}</CardDescription>
+          </div>
+          <Button asChild>
+            <Link href="/settings/accounts/new">
+              <Plus className="size-4" aria-hidden="true" />
+              Nova conta
+            </Link>
+          </Button>
+        </CardHeader>
+        <CardContent className="grid gap-4 md:grid-cols-3">
+          <SummaryCard label="Total em contas" value={formatCurrency(sumBalances(normalAccounts))} />
+          <SummaryCard label="Resumo dos cartões" value={formatCurrency(sumBalances(cards))} tone="negative" />
+          <SummaryCard label="Contas ativas" value={`${contextAccounts.filter((account) => account.isActive !== false).length}`} />
+        </CardContent>
+      </Card>
+
+      <AccountSection
+        title="Contas e patrimônio"
+        description="Contas correntes, poupança, dinheiro, investimentos e empréstimos."
+        accounts={normalAccounts}
+        emptyText="Nenhuma conta cadastrada para este contexto."
+      />
+
+      <AccountSection
+        title="Resumo dos cartões"
+        description="Cartões de crédito vinculados a este contexto."
+        accounts={cards}
+        emptyText="Nenhum cartão cadastrado para este contexto."
+      />
+    </div>
+  );
+}
+
+function SummaryCard({ label, value, tone = "default" }: { label: string; value: string; tone?: "default" | "negative" }) {
+  return (
+    <div className="rounded-lg border bg-muted/30 p-4">
+      <p className="text-sm text-muted-foreground">{label}</p>
+      <p className={`mt-2 text-xl font-semibold tabular-nums ${tone === "negative" ? "text-destructive" : "text-foreground"}`}>{value}</p>
+    </div>
+  );
+}
+
+function AccountSection({
+  title,
+  description,
+  accounts,
+  emptyText,
+}: {
+  title: string;
+  description: string;
+  accounts: Account[];
+  emptyText: string;
+}) {
+  return (
+    <section className="space-y-3">
+      <div>
+        <h2 className="text-lg font-semibold">{title}</h2>
+        <p className="text-sm text-muted-foreground">{description}</p>
+      </div>
+      {accounts.length ? (
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {accounts.map((account) => <AccountCard key={account.id} account={account} />)}
+        </div>
+      ) : (
+        <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">{emptyText}</div>
+      )}
+    </section>
+  );
+}
+
+function AccountCard({ account }: { account: Account }) {
+  const Icon = accountIcons[account.type];
+  const isCreditCard = account.type === "credit_card";
+
+  return (
+    <Card>
+      <CardHeader className="pb-3">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="flex size-10 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+              <Icon className="size-5" aria-hidden="true" />
+            </div>
+            <div>
+              <CardTitle className="text-base">{account.name}</CardTitle>
+              <CardDescription>{accountTypeLabels[account.type]}</CardDescription>
+            </div>
+          </div>
+          <Badge variant={account.isActive === false ? "secondary" : "default"}>
+            {account.isActive === false ? "Inativa" : "Ativa"}
+          </Badge>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="grid gap-1 text-sm">
+          <span className="text-muted-foreground">Banco / instituição</span>
+          <strong>{account.institution || "—"}</strong>
+        </div>
+        <div>
+          <p className="text-sm text-muted-foreground">{isCreditCard ? "Fatura atual" : "Saldo atual"}</p>
+          <p className={`mt-1 text-2xl font-semibold tabular-nums ${account.balance < 0 || isCreditCard ? "text-destructive" : "text-primary"}`}>
+            {formatCurrency(account.balance)}
+          </p>
+          <p className="text-xs text-muted-foreground">Moeda: {account.currency}</p>
+        </div>
+        <Button asChild variant="outline" className="w-full">
+          <Link href={`/settings/accounts/${account.id}/edit`}>
+            <Pencil className="size-4" aria-hidden="true" />
+            Editar
+          </Link>
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}

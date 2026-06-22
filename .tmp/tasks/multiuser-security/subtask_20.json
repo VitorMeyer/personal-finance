@@ -1,0 +1,58 @@
+{
+  "id": "multiuser-security-20",
+  "seq": "20",
+  "title": "Add In-Memory Rate Limiting",
+  "status": "completed",
+  "completed_at": "2026-06-18T09:47:18.000Z",
+  "completion_summary": "Added in-memory fixed-window rate limiting for POST /api/auth/login (5/minute per client) and POST /api/auth/register (3/minute per client). Implemented reusable lib/rate-limit.ts with cleanup and Retry-After support, integrated it into middleware, and added focused tests covering limit thresholds, window reset, and retry-after behavior. Validated typecheck, lint, tests, build, and refreshed graphify.",
+  "depends_on": [
+    "08"
+  ],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "objective": "Add in-memory rate limiting to protect auth routes and other sensitive endpoints from abuse.",
+  "files_to_inspect": [
+    "middleware.ts",
+    "app/api/auth/login/route.ts"
+  ],
+  "files_to_change": [
+    "lib/rate-limit.ts",
+    "middleware.ts"
+  ],
+  "context_files": [
+    ".opencode/context/core/standards/security-patterns.md",
+    ".opencode/context/core/standards/code-quality.md"
+  ],
+  "reference_files": [
+    "middleware.ts",
+    "app/api/auth/login/route.ts"
+  ],
+  "external_context_needed": [],
+  "implementation_notes": "Implement in-memory rate limiting using a Map with sliding window or fixed window algorithm. Apply to auth routes: /api/auth/login (5 requests/minute), /api/auth/register (3 requests/minute). Track by IP address or session. Return 429 Too Many Requests with Retry-After header. Clean up expired entries periodically. Note: in-memory resets on server restart (acceptable for MVP). Document Redis/Upstash as future hardening.",
+  "acceptance_criteria": [
+    "Rate limit on /api/auth/login: 5 requests/minute per IP",
+    "Rate limit on /api/auth/register: 3 requests/minute per IP",
+    "429 response with Retry-After header when exceeded",
+    "In-memory store (Map) with cleanup of expired entries",
+    "Rate limit does not affect legitimate users",
+    "Documentation notes future Redis upgrade path"
+  ],
+  "validation": [
+    "Test: 6th login request within minute returns 429",
+    "Test: 4th register request within minute returns 429",
+    "Test: request after window expires succeeds",
+    "Test: Retry-After header present in 429 response"
+  ],
+  "risks": [
+    "In-memory store resets on server restart",
+    "IP-based limiting may affect users behind shared NAT/proxy",
+    "Must not apply rate limit to non-auth routes unnecessarily"
+  ],
+  "rollback_notes": "Remove lib/rate-limit.ts. Revert middleware.ts rate limit integration.",
+  "deliverables": [
+    "lib/rate-limit.ts",
+    "middleware.ts"
+  ],
+  "agent_id": null,
+  "started_at": null
+}

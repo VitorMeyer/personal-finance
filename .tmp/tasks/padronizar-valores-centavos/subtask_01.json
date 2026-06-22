@@ -1,0 +1,37 @@
+{
+  "id": "padronizar-valores-centavos-01",
+  "seq": "01",
+  "title": "Audit codebase and design monetary contract",
+  "status": "pending",
+  "depends_on": [],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/project-intelligence/technical-domain.md",
+    ".opencode/context/project-intelligence/business-domain.md"
+  ],
+  "reference_files": [
+    "graphify-out/GRAPH_REPORT.md",
+    "lib/db/schema.ts",
+    "lib/finance/currency.ts",
+    "components/dashboard/formatters.ts",
+    "types/finance.ts",
+    "lib/validations/transaction.ts",
+    "lib/validations/account.ts",
+    "lib/validations/budget.ts",
+    "components/shared/MoneyInput.tsx"
+  ],
+  "acceptance_criteria": [
+    "List all monetary fields in DB schema with current type (real vs integer)",
+    "List all currency helper functions and their locations (identify duplicates)",
+    "List all parseFloat() usages on monetary fields",
+    "List all formatCurrency() call sites and verify if they expect cents or reais",
+    "Document the monetary contract: all internal values are integer cents, display uses formatCentsToBRL()",
+    "Identify the exact bug path: SpendingBudgetTable → calculations → formatters that causes 800,00 → 80.000,00",
+    "Audit document created at .tmp/tasks/padronizar-valores-centavos/audit.md"
+  ],
+  "deliverables": [
+    ".tmp/tasks/padronizar-valores-centavos/audit.md"
+  ]
+}

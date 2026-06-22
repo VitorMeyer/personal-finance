@@ -1,0 +1,33 @@
+{
+  "id": "budget-planning-02",
+  "seq": "02",
+  "title": "Create budget validation schemas and calculation helpers",
+  "status": "completed",
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": "2026-06-12T22:07:43.149Z",
+  "completion_summary": "Added budget validation schemas and pure calculation helpers. Lint/build passed; graph updated.",
+  "depends_on": [
+    "01"
+  ],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md"
+  ],
+  "reference_files": [
+    "lib/validations/transaction.ts",
+    "types/finance.ts",
+    ".tmp/tasks/budget-planning/PRD.md"
+  ],
+  "acceptance_criteria": [
+    "Zod schemas validate context, year, month, money amounts in cents, category budget inputs, savings goals, and contributions",
+    "Pure helpers compute total planned spending, total planned savings, total spent, remaining, progress, and unallocated/overallocated amounts",
+    "Helpers do not format currency or access the database",
+    "Validation commands documented: npm run lint && npm run build"
+  ],
+  "deliverables": [
+    "lib/validations/budget.ts",
+    "lib/budgets/calculations.ts"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "sqlite-to-postgres-migration-04",
+  "seq": "04",
+  "title": "Convert data-access.ts budget functions to async",
+  "status": "pending",
+  "depends_on": ["03"],
+  "parallel": false,
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/security-patterns.md"
+  ],
+  "reference_files": [
+    "lib/db/data-access.ts",
+    "lib/db/client.ts",
+    "lib/db/schema.ts",
+    "lib/validations/budget.ts",
+    "lib/budgets/types.ts"
+  ],
+  "suggested_agent": "CoderAgent",
+  "acceptance_criteria": [
+    "getMonthlyBudgetPlan returns Promise<BudgetPlanResult>",
+    "upsertTotalBudget returns Promise<MonthlyBudget>",
+    "upsertCategoryBudget returns Promise<MonthlyBudget>",
+    "copyPreviousMonthBudget returns Promise<CopyMonthResult>",
+    "All internal calls to read/write functions use await",
+    "All .all()/.get()/.run() calls use await",
+    "File compiles without TypeScript errors"
+  ],
+  "deliverables": [
+    "lib/db/data-access.ts"
+  ],
+  "verification_commands": [
+    "npx tsc --noEmit lib/db/data-access.ts"
+  ]
+}

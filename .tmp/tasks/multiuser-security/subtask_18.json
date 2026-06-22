@@ -1,0 +1,57 @@
+{
+  "id": "multiuser-security-18",
+  "seq": "18",
+  "title": "Add Security Headers via Next.js Config",
+  "status": "completed",
+  "completed_at": "2026-06-17T23:25:55.000Z",
+  "completion_summary": "Added global security headers in next.config.ts via headers() including nosniff, DENY framing, XSS protection, referrer policy, permissions policy, CSP in report-only mode, and production-only HSTS. Preserved existing better-sqlite3 externalization and validated the app still builds and runs without CSP breakage. Refreshed graphify after the change.",
+  "depends_on": [
+    "08"
+  ],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "objective": "Configure security headers in next.config.ts to protect against common web vulnerabilities.",
+  "files_to_inspect": [
+    "next.config.ts"
+  ],
+  "files_to_change": [
+    "next.config.ts"
+  ],
+  "context_files": [
+    ".opencode/context/core/standards/security-patterns.md",
+    ".opencode/context/project-intelligence/technical-domain.md"
+  ],
+  "reference_files": [
+    "next.config.ts"
+  ],
+  "external_context_needed": [
+    "Next.js headers configuration documentation"
+  ],
+  "implementation_notes": "Add security headers in next.config.ts using the headers() config function. Headers to add: X-Content-Type-Options: nosniff, X-Frame-Options: DENY, X-XSS-Protection: 1; mode=block, Referrer-Policy: strict-origin-when-cross-origin, Permissions-Policy: camera=(), microphone=(), geolocation=(), Strict-Transport-Security: max-age=31536000; includeSubDomains (production only), Content-Security-Policy (start with report-only to avoid breaking existing functionality). Apply to all routes.",
+  "acceptance_criteria": [
+    "X-Content-Type-Options: nosniff present on all responses",
+    "X-Frame-Options: DENY present on all responses",
+    "X-XSS-Protection: 1; mode=block present",
+    "Referrer-Policy set",
+    "Permissions-Policy restricts unnecessary APIs",
+    "Strict-Transport-Security set in production",
+    "Content-Security-Policy in report-only mode initially",
+    "Headers don't break existing functionality"
+  ],
+  "validation": [
+    "curl -I to verify headers on responses",
+    "Test: app still loads correctly with headers",
+    "Test: static assets load with CSP",
+    "Test: API responses include headers"
+  ],
+  "risks": [
+    "CSP may break inline scripts or external resources",
+    "HSTS must only be set in production with valid SSL"
+  ],
+  "rollback_notes": "Remove headers configuration from next.config.ts.",
+  "deliverables": [
+    "next.config.ts"
+  ],
+  "agent_id": null,
+  "started_at": null
+}

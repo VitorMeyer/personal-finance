@@ -1,0 +1,35 @@
+{
+  "id": "padronizar-valores-centavos-03",
+  "seq": "03",
+  "title": "Migrate DB schema from real to integer cents",
+  "status": "pending",
+  "depends_on": ["02"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/project-intelligence/technical-domain.md"
+  ],
+  "reference_files": [
+    "lib/db/schema.ts",
+    "lib/db/data-access.ts",
+    "lib/db/converters.ts",
+    "lib/finance/currency.ts"
+  ],
+  "acceptance_criteria": [
+    "accounts.balance column changed from real to integer in Drizzle schema",
+    "transactions.amount column changed from real to integer in Drizzle schema",
+    "Migration SQL created: ALTER TABLE accounts ALTER COLUMN balance TYPE INTEGER using round(balance * 100)",
+    "Migration SQL created: ALTER TABLE transactions ALTER COLUMN amount TYPE INTEGER using round(amount * 100)",
+    "Migration script includes backup step (copy DB file before migration)",
+    "Migration script includes rollback strategy documented in comments",
+    "Migration dry-run tested on local DB without data loss",
+    "Drizzle schema compiles without errors: npx drizzle-kit check",
+    "budgets and savings tables remain integer (no change needed, verify only)"
+  ],
+  "deliverables": [
+    "lib/db/schema.ts",
+    "lib/db/migrations/0001_monetary_to_cents.sql",
+    "lib/db/migrate.ts"
+  ]
+}

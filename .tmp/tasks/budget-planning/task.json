@@ -1,0 +1,41 @@
+{
+  "id": "budget-planning",
+  "name": "Monthly Budget Planning",
+  "status": "active",
+  "objective": "Implement monthly zero-based budgeting with spending budgets, savings goals, APIs, UI, and dashboard integration.",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/documentation.md",
+    ".opencode/context/ui/web/ui-styling-standards.md",
+    ".opencode/context/core/workflows/design-iteration-overview.md"
+  ],
+  "reference_files": [
+    "graphify-out/GRAPH_REPORT.md",
+    "DESIGN.md",
+    "types/finance.ts",
+    "lib/db/schema.ts",
+    "lib/db/data-access.ts",
+    "lib/validations/transaction.ts",
+    "app/page.tsx",
+    "components/dashboard/DashboardView.tsx",
+    "components/categories/CategoryListClient.tsx",
+    "components/accounts/AccountListClient.tsx",
+    "app/layout.tsx",
+    "components/app-sidebar.tsx"
+  ],
+  "exit_criteria": [
+    "PRD requirements implemented as described in .tmp/tasks/budget-planning/PRD.md",
+    "Monthly budgets and savings goals remain separate in data model and UI",
+    "Dashboard budget values are backed by persisted budget records",
+    "npm run lint passes",
+    "npm run build passes",
+    "graphify update . has been run after code changes"
+  ],
+  "subtask_count": 8,
+  "completed_count": 8,
+  "created_at": "2026-06-12T00:00:00.000Z",
+  "completed_at": null,
+  "bounded_context": "budgeting",
+  "module": "budget-planning",
+  "vertical_slice": "monthly-budget-planning"
+}

@@ -1,0 +1,66 @@
+{
+  "id": "multiuser-security-34",
+  "seq": "34",
+  "title": "Implement PostgreSQL Backup and Restore Procedures",
+  "status": "completed",
+  "depends_on": [
+    "26",
+    "32"
+  ],
+  "parallel": false,
+  "suggested_agent": "OpenDevopsSpecialist",
+  "objective": "Create secure PostgreSQL backup and restore procedures for the Docker deployment.",
+  "files_to_inspect": [
+    "docker-compose.yml",
+    ".gitignore",
+    ".env.example",
+    "package.json"
+  ],
+  "files_to_change": [
+    "scripts/pg-backup.sh",
+    "scripts/pg-restore.sh",
+    "package.json",
+    ".gitignore",
+    ".env.example"
+  ],
+  "context_files": [
+    ".opencode/context/core/standards/security-patterns.md",
+    ".opencode/context/core/standards/documentation.md"
+  ],
+  "reference_files": [
+    "docker-compose.yml"
+  ],
+  "external_context_needed": [
+    "pg_dump and pg_restore Docker usage",
+    "backup encryption with age or gpg"
+  ],
+  "implementation_notes": "Replace the old SQLite backup concept with pg_dump/pg_restore procedures. Backups should be written outside the repository or to gitignored backups/, optionally compressed and encrypted with a separate BACKUP_ENCRYPTION_KEY or age/gpg recipient. Restore should validate inputs and avoid overwriting without confirmation.",
+  "acceptance_criteria": [
+    "Backup script produces a PostgreSQL dump from Docker environment",
+    "Restore script restores a dump into PostgreSQL safely",
+    "Backup output path is gitignored",
+    "Backup encryption or secure storage procedure is documented",
+    "npm scripts expose backup and restore commands"
+  ],
+  "validation": [
+    "Backup creates a restorable dump",
+    "Restore recovers expected row counts in a test database",
+    "Tampered or missing backup fails safely"
+  ],
+  "risks": [
+    "Restores can destroy current data if confirmation safeguards are weak",
+    "Backup encryption key/recipient management is operationally critical"
+  ],
+  "rollback_notes": "Remove PostgreSQL backup/restore scripts and npm commands.",
+  "deliverables": [
+    "scripts/pg-backup.sh",
+    "scripts/pg-restore.sh",
+    "package.json",
+    ".gitignore",
+    ".env.example"
+  ],
+  "agent_id": null,
+  "started_at": "2026-06-19T00:00:00-03:00",
+  "completed_at": "2026-06-19T00:00:00-03:00",
+  "completion_summary": "Implemented PostgreSQL Docker backup/restore scripts with custom-format pg_dump/pg_restore, optional gpg/age encryption, restore confirmation safeguards, npm script aliases, gitignored backup artifacts, and env documentation. Validated syntax, package JSON, backup creation, archive readability, restore execution, missing backup failure, and destructive restore confirmation."
+}

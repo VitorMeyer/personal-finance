@@ -1,0 +1,30 @@
+{
+  "id": "postgres-migration-08",
+  "seq": "08",
+  "title": "Convert audit.ts to async database operations",
+  "status": "pending",
+  "depends_on": ["05"],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md"
+  ],
+  "reference_files": [
+    "lib/audit.ts",
+    "lib/db/schema.ts"
+  ],
+  "acceptance_criteria": [
+    "logAuditEvent function is async",
+    "db.insert().values().run() replaced with await db.insert().values()",
+    "getAuditLogs function is async",
+    "db.select().where().orderBy().limit().all() replaced with await",
+    "Function signatures updated to return Promise<void> and Promise<DbAuditLog[]>",
+    "No TypeScript errors in audit.ts"
+  ],
+  "deliverables": [
+    "lib/audit.ts (async audit logging)"
+  ],
+  "validation_commands": [
+    "npx tsc --noEmit lib/audit.ts"
+  ]
+}

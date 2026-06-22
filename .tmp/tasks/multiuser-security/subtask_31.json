@@ -1,0 +1,67 @@
+{
+  "id": "multiuser-security-31",
+  "seq": "31",
+  "title": "Convert Data Access Layer and Callers to Async PostgreSQL",
+  "status": "completed",
+  "depends_on": [
+    "30"
+  ],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "objective": "Convert the main data-access layer and all route/page callers from synchronous SQLite access to async PostgreSQL access.",
+  "files_to_inspect": [
+    "lib/db/data-access.ts",
+    "app/api/",
+    "app/",
+    "lib/finance/",
+    "lib/import/"
+  ],
+  "files_to_change": [
+    "lib/db/data-access.ts",
+    "app/api/",
+    "app/",
+    "lib/finance/",
+    "lib/import/"
+  ],
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/project-intelligence/technical-domain.md",
+    ".opencode/context/project-intelligence/auth-patterns.md"
+  ],
+  "reference_files": [
+    "lib/db/converters.ts",
+    "lib/db/schema.ts"
+  ],
+  "external_context_needed": [
+    "Drizzle PostgreSQL query API differences for returning, limit, transactions"
+  ],
+  "implementation_notes": "Convert exported data-access functions to async and update every caller to await them. Replace SQLite .get()/.all()/.run() patterns with PostgreSQL-compatible Drizzle patterns (arrays with limit(1), returning(), transactions where needed). Preserve userId scoping and ownership guards throughout.",
+  "acceptance_criteria": [
+    "All data-access exported functions work asynchronously",
+    "All API routes await DB calls",
+    "All server pages await DB calls",
+    "User-owned queries still filter by server-derived userId",
+    "Ownership guards still prevent cross-user access"
+  ],
+  "validation": [
+    "TypeScript catches no un-awaited Promise misuse",
+    "CRUD smoke tests pass against PostgreSQL",
+    "Existing finance/import tests pass after async updates"
+  ],
+  "risks": [
+    "Large async cascade across route handlers and server components",
+    "PostgreSQL RETURNING behavior differs from SQLite insert/update expectations"
+  ],
+  "rollback_notes": "Restore synchronous SQLite data-access and callers.",
+  "deliverables": [
+    "lib/db/data-access.ts",
+    "app/api/",
+    "app/",
+    "lib/finance/",
+    "lib/import/"
+  ],
+  "agent_id": null,
+  "started_at": "2026-06-19T22:30:00-03:00",
+  "completed_at": "2026-06-19T22:30:00-03:00",
+  "completion_summary": "Reconciled as completed. lib/db/data-access.ts exports async PostgreSQL query functions, route/page callers await DB calls, userId scoping and ownership guards are preserved, and final typecheck/build/tests passed without Promise misuse."
+}

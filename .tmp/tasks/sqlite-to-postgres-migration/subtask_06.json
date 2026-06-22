@@ -1,0 +1,38 @@
+{
+  "id": "sqlite-to-postgres-migration-06",
+  "seq": "06",
+  "title": "Convert test-utils.ts to PostgreSQL test database",
+  "status": "completed",
+  "depends_on": [
+    "01"
+  ],
+  "parallel": false,
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/test-coverage.md"
+  ],
+  "reference_files": [
+    "lib/auth/test-utils.ts",
+    "lib/db/client.ts",
+    "lib/db/schema.ts",
+    "drizzle/0001_create_users_sessions.sql",
+    "drizzle/0005_create_audit_logs.sql"
+  ],
+  "suggested_agent": "CoderAgent",
+  "acceptance_criteria": [
+    "No better-sqlite3 import remains",
+    "setupAuthTestEnv creates PostgreSQL test database or uses test schema",
+    "SQL migrations execute against PostgreSQL",
+    "cleanup function drops test schema or truncates tables",
+    "Returns db connection info instead of file path",
+    "File compiles without TypeScript errors"
+  ],
+  "deliverables": [
+    "lib/auth/test-utils.ts"
+  ],
+  "verification_commands": [
+    "npx tsc --noEmit lib/auth/test-utils.ts"
+  ],
+  "completed_at": "2026-06-19T22:03:13.781Z",
+  "completion_summary": "Migrated auth test utils to PostgreSQL reset"
+}

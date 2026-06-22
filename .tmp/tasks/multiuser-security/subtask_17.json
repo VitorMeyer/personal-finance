@@ -1,0 +1,61 @@
+{
+  "id": "multiuser-security-17",
+  "seq": "17",
+  "title": "Implement Logout, User Menu, and Session Redirect Handling",
+  "status": "completed",
+  "completed_at": "2026-06-17T23:16:48.000Z",
+  "completion_summary": "Added frontend logout and authenticated user UI. Root layout now resolves the current user server-side and passes it into an auth-aware AppShell. Added reusable UserMenu and logout hook, surfaced user identity and logout actions in the header and sidebar footer, and preserved standalone auth-page layout for /login and /register. Validated TypeScript, lint, tests, build, and refreshed graphify.",
+  "depends_on": [
+    "16"
+  ],
+  "parallel": false,
+  "suggested_agent": "OpenFrontendSpecialist",
+  "objective": "Add logout button, user identity display in sidebar/app shell, and handle expired session redirects throughout the app.",
+  "files_to_inspect": [
+    "app/layout.tsx",
+    "components/"
+  ],
+  "files_to_change": [
+    "app/layout.tsx",
+    "components/UserMenu.tsx"
+  ],
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/ui/web/ui-styling-standards.md",
+    ".opencode/context/core/workflows/design-iteration-overview.md"
+  ],
+  "reference_files": [
+    "app/layout.tsx",
+    "app/login/page.tsx",
+    "DESIGN.md"
+  ],
+  "external_context_needed": [],
+  "implementation_notes": "Add UserMenu component to app layout/sidebar showing current user email/name and logout button. Logout button calls /api/auth/logout and redirects to /login. Handle expired session: if API returns 401, redirect to /login globally (consider a React context or hook). Fetch user from /api/auth/me on app load. Never expose tokens to client JS. Show loading state while checking auth.",
+  "acceptance_criteria": [
+    "User menu shows current user email or name",
+    "Logout button calls /api/auth/logout and redirects to /login",
+    "Expired session (401 from API) redirects to /login",
+    "App shows loading state while checking auth",
+    "Tokens never exposed to client JS",
+    "User menu styled per DESIGN.md",
+    "Responsive at all breakpoints"
+  ],
+  "validation": [
+    "Test: logout redirects to /login",
+    "Test: expired session redirects to /login",
+    "Test: user menu displays correct info",
+    "Test: no tokens in client-side storage or DOM",
+    "Visual test: menu styled correctly"
+  ],
+  "risks": [
+    "Global 401 handling may need interceptor pattern",
+    "Auth check on every page load may impact performance"
+  ],
+  "rollback_notes": "Remove UserMenu component. Revert layout.tsx changes.",
+  "deliverables": [
+    "app/layout.tsx",
+    "components/UserMenu.tsx"
+  ],
+  "agent_id": null,
+  "started_at": null
+}

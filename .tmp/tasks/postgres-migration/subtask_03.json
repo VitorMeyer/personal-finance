@@ -1,0 +1,30 @@
+{
+  "id": "postgres-migration-03",
+  "seq": "03",
+  "title": "Update drizzle.config.ts for PostgreSQL dialect",
+  "status": "pending",
+  "depends_on": ["02"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".tmp/external-context/drizzle-orm/sqlite-to-postgresql-migration.md"
+  ],
+  "reference_files": [
+    "drizzle.config.ts"
+  ],
+  "acceptance_criteria": [
+    "dialect is set to 'postgresql'",
+    "dbCredentials uses DATABASE_URL from environment",
+    "schema path points to lib/db/schema.ts",
+    "out path is set to ./drizzle",
+    "Config type is properly imported from drizzle-kit",
+    "No TypeScript errors"
+  ],
+  "deliverables": [
+    "drizzle.config.ts (PostgreSQL configuration)"
+  ],
+  "validation_commands": [
+    "npx tsc --noEmit drizzle.config.ts"
+  ]
+}

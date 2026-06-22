@@ -1,0 +1,31 @@
+{
+  "id": "postgres-migration-02",
+  "seq": "02",
+  "title": "Update environment validation to support DATABASE_URL",
+  "status": "pending",
+  "depends_on": [],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md"
+  ],
+  "reference_files": [
+    "lib/env.ts",
+    ".env.example"
+  ],
+  "acceptance_criteria": [
+    "envSchema includes DATABASE_URL as required string field",
+    "DB_PATH field is removed or made optional (no longer primary)",
+    "DATABASE_ENCRYPTION_ENABLED and DATABASE_ENCRYPTION_KEY fields are removed (PostgreSQL handles encryption at transport level)",
+    ".env.example is updated with DATABASE_URL example",
+    "getEnv() function validates DATABASE_URL correctly",
+    "No TypeScript errors in env.ts"
+  ],
+  "deliverables": [
+    "lib/env.ts (updated schema)",
+    ".env.example (updated example)"
+  ],
+  "validation_commands": [
+    "npx tsc --noEmit"
+  ]
+}

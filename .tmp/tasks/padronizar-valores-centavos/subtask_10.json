@@ -1,0 +1,32 @@
+{
+  "id": "padronizar-valores-centavos-10",
+  "seq": "10",
+  "title": "Update tests, fixtures, and mocks to integer cents",
+  "status": "pending",
+  "depends_on": ["09"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/test-coverage.md"
+  ],
+  "reference_files": [
+    "data/mock-finance.ts",
+    "lib/finance/aggregations.test.ts",
+    "lib/finance/filters.test.ts",
+    "lib/finance/currency.test.ts"
+  ],
+  "acceptance_criteria": [
+    "data/mock-finance.ts: all monetary mock values are integer cents",
+    "lib/finance/aggregations.test.ts: assertions use cents values (e.g., expect 80000 not 800.00)",
+    "lib/finance/filters.test.ts: test amounts are integer cents",
+    "All test fixtures produce consistent integer cents data",
+    "npx vitest run passes all tests with zero monetary-related failures",
+    "No test file contains decimal monetary literals (e.g., 800.00) without explicit cents comment"
+  ],
+  "deliverables": [
+    "data/mock-finance.ts",
+    "lib/finance/aggregations.test.ts",
+    "lib/finance/filters.test.ts"
+  ]
+}
