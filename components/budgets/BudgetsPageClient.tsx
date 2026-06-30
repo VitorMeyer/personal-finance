@@ -18,7 +18,7 @@ type BudgetImpactSummary = {
 type BudgetPlanWithImpact = BudgetPlanResult & {
   budgetImpactSummary?: BudgetImpactSummary;
 };
-import type { Category, FinanceContext } from "@/types/finance";
+import type { Category, FinanceContext, Recurrence } from "@/types/finance";
 import type { CreateCategoryInput } from "@/lib/validations/category";
 import { BudgetSummaryCards } from "@/components/budgets/BudgetSummaryCards";
 import { IncomeBudgetTable } from "@/components/budgets/IncomeBudgetTable";
@@ -117,6 +117,22 @@ export function BudgetsPageClient({ initialYear, initialMonth, initialPlans }: B
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ context, year: selectedYear, month: selectedMonth, categoryId, plannedAmount }),
+    });
+    await refreshPlan(context);
+  };
+
+  const handleIncomeRecurrenceChange = async (
+    context: FinanceContext,
+    categoryId: string,
+    plannedAmount: number,
+    recurrence: Recurrence | null,
+  ) => {
+    setIsLoading(true);
+    setFeedback(null);
+    await apiFetch("/api/budgets", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ context, year: selectedYear, month: selectedMonth, categoryId, plannedAmount, recurrence }),
     });
     await refreshPlan(context);
   };
@@ -238,8 +254,11 @@ export function BudgetsPageClient({ initialYear, initialMonth, initialPlans }: B
         context={activeContext}
         feedback={feedback}
         isLoading={isLoading}
+        month={selectedMonth}
         plan={plans[activeContext]}
+        year={selectedYear}
         onCategoryBudgetChange={handleCategoryBudgetChange}
+        onIncomeRecurrenceChange={handleIncomeRecurrenceChange}
         onChangeContribution={handleContributionChange}
         onCreateGoal={handleCreateGoal}
         onCopyPreviousMonth={handleCopyPreviousMonth}
@@ -258,8 +277,11 @@ function BudgetContextView({
   context,
   feedback,
   isLoading,
+  month,
   plan,
+  year,
   onCategoryBudgetChange,
+  onIncomeRecurrenceChange,
   onChangeContribution,
   onCreateGoal,
   onCopyPreviousMonth,
@@ -273,8 +295,11 @@ function BudgetContextView({
   context: FinanceContext;
   feedback: string | null;
   isLoading: boolean;
+  month: number;
   plan: BudgetPlanResult;
+  year: number;
   onCategoryBudgetChange: (context: FinanceContext, categoryId: string, plannedAmount: number) => Promise<void>;
+  onIncomeRecurrenceChange: (context: FinanceContext, categoryId: string, plannedAmount: number, recurrence: Recurrence | null) => Promise<void>;
   onChangeContribution: (context: FinanceContext, goalId: string, plannedAmount: number) => Promise<void>;
   onCreateGoal: (context: FinanceContext, data: SavingsGoalFormData) => Promise<void>;
   onCopyPreviousMonth: (context: FinanceContext) => Promise<void>;
@@ -287,11 +312,19 @@ function BudgetContextView({
   const content = contextContent[context];
   const [categoryForm, setCategoryForm] = useState<{ kind: "income" | "expense"; category?: Category } | null>(null);
   const [plannedAmount, setPlannedAmount] = useState(0);
+  const [isRecurringIncomeBudget, setIsRecurringIncomeBudget] = useState(false);
 
   const closeCategoryForm = () => {
     setCategoryForm(null);
     setPlannedAmount(0);
+    setIsRecurringIncomeBudget(false);
   };
+
+  const getMonthlyRecurrence = (): Recurrence => ({
+    frequency: "monthly",
+    interval: 1,
+    startsAt: `${year}-${String(month).padStart(2, "0")}-01`,
+  });
 
   const submitCategoryForm = async (data: CreateCategoryInput) => {
     if (!categoryForm) return;
@@ -307,7 +340,11 @@ function BudgetContextView({
     }
 
     if (plannedAmount > 0 && categoryId) {
-      await onCategoryBudgetChange(context, categoryId, plannedAmount);
+      if (categoryForm.kind === "income" && isRecurringIncomeBudget) {
+        await onIncomeRecurrenceChange(context, categoryId, plannedAmount, getMonthlyRecurrence());
+      } else {
+        await onCategoryBudgetChange(context, categoryId, plannedAmount);
+      }
     }
     closeCategoryForm();
   };
@@ -369,10 +406,13 @@ function BudgetContextView({
       >
         <IncomeBudgetTable
           disabled={isLoading}
+          month={month}
           plan={plan}
+          year={year}
           onDeleteCategory={(category) => onDeleteCategory(context, category.id)}
           onEditCategory={(category) => setCategoryForm({ kind: "income", category })}
           onChangePlannedAmount={(categoryId, plannedAmount) => onCategoryBudgetChange(context, categoryId, plannedAmount)}
+          onToggleRecurrence={(categoryId, plannedAmount, recurrence) => onIncomeRecurrenceChange(context, categoryId, plannedAmount, recurrence)}
         />
       </SectionCard>
 
@@ -436,6 +476,24 @@ function BudgetContextView({
                     <p className="text-xs text-muted-foreground">
                       Já defina quanto planeja receber ou gastar neste mês.
                     </p>
+                    {categoryForm.kind === "income" ? (
+                      <label htmlFor="budget-recurring-income" className="flex min-h-11 items-center justify-between gap-4 rounded-md border border-border bg-card p-4">
+                        <span>
+                          <span className="block text-sm font-medium">Renda recorrente</span>
+                          <span className="block text-sm text-muted-foreground">
+                            Repete este valor como previsão mensal. Não cria lançamento real.
+                          </span>
+                        </span>
+                        <input
+                          id="budget-recurring-income"
+                          type="checkbox"
+                          role="switch"
+                          checked={isRecurringIncomeBudget}
+                          onChange={(event) => setIsRecurringIncomeBudget(event.target.checked)}
+                          className="h-5 w-10 cursor-pointer accent-primary"
+                        />
+                      </label>
+                    ) : null}
                   </div>
                 )}
                 <div className="flex justify-end gap-2">

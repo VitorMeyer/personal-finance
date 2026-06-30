@@ -157,6 +157,109 @@ test("buildPlannedVsActualSeries uses income budget as planned income", () => {
   assert.equal(result[0].plannedIncome, 4_300_00);
 });
 
+test("buildPlannedVsActualSeries includes recurring budget income projection in future months", () => {
+  const result = buildPlannedVsActualSeries({
+    transactions: [],
+    creditCardBills: [],
+    budgetPlan: emptyBudgetPlan({
+      incomeSources: [
+        {
+          category: { id: "income-cat", name: "Salário", kind: "income" },
+          receivedAmount: 0,
+          budget: {
+            id: "income-budget",
+            context: "personal",
+            year: 2026,
+            month: 7,
+            totalBudgetAmount: 0,
+            categoryId: "income-cat",
+            plannedAmount: 5_000_00,
+            recurrence: { frequency: "monthly", interval: 1, startsAt: "2026-06-01" },
+            isRecurringProjection: true,
+            sourceBudgetId: "income-budget-june",
+            createdAt: "2026-06-01T00:00:00.000Z",
+            updatedAt: "2026-06-01T00:00:00.000Z",
+          },
+        },
+      ],
+    }),
+    context: "personal",
+    anchorDate: new Date(Date.UTC(2026, 5, 1)),
+    pastMonths: 0,
+    futureMonths: 1,
+  });
+
+  assert.equal(result[0].monthKey, "2026-06");
+  assert.equal(result[0].plannedIncome, 0);
+  assert.equal(result[1].monthKey, "2026-07");
+  assert.equal(result[1].plannedIncome, 5_000_00);
+});
+
+test("buildPlannedVsActualSeries respects explicit income budget override", () => {
+  const result = buildPlannedVsActualSeries({
+    transactions: [],
+    creditCardBills: [],
+    budgetPlan: emptyBudgetPlan({
+      incomeSources: [
+        {
+          category: { id: "income-cat", name: "Salário", kind: "income" },
+          receivedAmount: 0,
+          budget: {
+            id: "income-budget-july",
+            context: "personal",
+            year: 2026,
+            month: 7,
+            totalBudgetAmount: 0,
+            categoryId: "income-cat",
+            plannedAmount: 5_500_00,
+            createdAt: "2026-07-01T00:00:00.000Z",
+            updatedAt: "2026-07-01T00:00:00.000Z",
+          },
+        },
+      ],
+    }),
+    context: "personal",
+    anchorDate: new Date(Date.UTC(2026, 6, 1)),
+    pastMonths: 0,
+    futureMonths: 0,
+  });
+
+  assert.equal(result[0].plannedIncome, 5_500_00);
+});
+
+test("buildPlannedVsActualSeries excludes deactivated recurring income from future planned income", () => {
+  const result = buildPlannedVsActualSeries({
+    transactions: [],
+    creditCardBills: [],
+    budgetPlan: emptyBudgetPlan({
+      incomeSources: [
+        {
+          category: { id: "income-cat", name: "Salário", kind: "income" },
+          receivedAmount: 0,
+          budget: {
+            id: "income-budget-june",
+            context: "personal",
+            year: 2026,
+            month: 6,
+            totalBudgetAmount: 0,
+            categoryId: "income-cat",
+            plannedAmount: 5_000_00,
+            createdAt: "2026-06-01T00:00:00.000Z",
+            updatedAt: "2026-06-01T00:00:00.000Z",
+          },
+        },
+      ],
+    }),
+    context: "personal",
+    anchorDate: new Date(Date.UTC(2026, 5, 1)),
+    pastMonths: 0,
+    futureMonths: 1,
+  });
+
+  assert.equal(result[0].plannedIncome, 5_000_00);
+  assert.equal(result[1].plannedIncome, 0);
+});
+
 test("buildPlannedVsActualSeries places credit card spending in bill payment month", () => {
   const result = buildPlannedVsActualSeries({
     transactions: [

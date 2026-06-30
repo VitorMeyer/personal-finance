@@ -78,6 +78,7 @@ type DbMonthlyBudget = {
   totalBudgetAmount: number;
   categoryId: string | null;
   plannedAmount: number;
+  recurrenceJson: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -220,6 +221,9 @@ export function toMonthlyBudget(row: DbMonthlyBudget): MonthlyBudget {
     totalBudgetAmount: row.totalBudgetAmount,
     categoryId: row.categoryId ?? undefined,
     plannedAmount: row.plannedAmount,
+    recurrence: row.recurrenceJson
+      ? (JSON.parse(row.recurrenceJson) as Recurrence)
+      : undefined,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };

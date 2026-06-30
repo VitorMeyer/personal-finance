@@ -20,6 +20,15 @@ const optionalIsoDateStringSchema = z
   .string()
   .trim()
   .max(TEXT_LIMITS.ISO_DATE_STRING_MAX_LENGTH, `Data deve ter no máximo ${TEXT_LIMITS.ISO_DATE_STRING_MAX_LENGTH} caracteres`);
+const isoDateStringSchema = optionalIsoDateStringSchema.min(1, "Data é obrigatória");
+
+export const budgetRecurrenceSchema = z.object({
+  frequency: z.literal("monthly"),
+  interval: z.number().int().positive().default(1),
+  startsAt: isoDateStringSchema,
+  endsAt: optionalIsoDateStringSchema.optional(),
+  occurrences: z.number().int().positive().optional(),
+});
 
 export const budgetMonthParamsSchema = z.object({
   context: financeContextSchema,
@@ -29,8 +38,13 @@ export const budgetMonthParamsSchema = z.object({
 
 export const categoryBudgetSchema = budgetMonthParamsSchema.extend({
   categoryId: textualIdSchema,
+  categoryKind: z.enum(["income", "expense", "transfer"]).optional(),
   plannedAmount: moneyInCentsSchema,
-});
+  recurrence: budgetRecurrenceSchema.nullable().optional(),
+}).refine(
+  (data) => !data.recurrence || data.categoryKind === "income",
+  { message: "Recorrência de orçamento é permitida apenas para renda", path: ["recurrence"] },
+);
 
 export const totalBudgetSchema = budgetMonthParamsSchema.extend({
   totalBudgetAmount: moneyInCentsSchema,
@@ -55,6 +69,7 @@ export const savingsGoalContributionSchema = budgetMonthParamsSchema.extend({
 });
 
 export type BudgetMonthParamsInput = z.infer<typeof budgetMonthParamsSchema>;
+export type BudgetRecurrenceInput = z.infer<typeof budgetRecurrenceSchema>;
 export type CategoryBudgetInput = z.infer<typeof categoryBudgetSchema>;
 export type TotalBudgetInput = z.infer<typeof totalBudgetSchema>;
 export type SavingsGoalInput = z.infer<typeof savingsGoalSchema>;

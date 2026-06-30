@@ -97,3 +97,34 @@ test("savings goal name uses explicit max validation", () => {
   assert.equal(savingsGoalSchema.safeParse({ context: "personal", name: repeat(TEXT_LIMITS.MANUAL_DESCRIPTION_MAX_LENGTH), targetAmount: 100 }).success, true);
   assert.equal(savingsGoalSchema.safeParse({ context: "personal", name: repeat(TEXT_LIMITS.MANUAL_DESCRIPTION_MAX_LENGTH + 1), targetAmount: 100 }).success, false);
 });
+
+test("category budget accepts monthly recurrence for income only", () => {
+  const baseBudget = {
+    context: "personal" as const,
+    year: 2026,
+    month: 6,
+    categoryId: "salary",
+    plannedAmount: 500_000,
+  };
+  const recurrence = { frequency: "monthly" as const, interval: 1, startsAt: "2026-06-01" };
+
+  assert.equal(categoryBudgetSchema.safeParse({ ...baseBudget, categoryKind: "income", recurrence }).success, true);
+  assert.equal(categoryBudgetSchema.safeParse({ ...baseBudget, categoryKind: "expense", recurrence }).success, false);
+  assert.equal(categoryBudgetSchema.safeParse({ ...baseBudget, recurrence }).success, false);
+  assert.equal(categoryBudgetSchema.safeParse({ ...baseBudget, categoryKind: "income", recurrence: null }).success, true);
+});
+
+test("category budget recurrence rejects unsupported recurrence payloads", () => {
+  const baseBudget = {
+    context: "personal" as const,
+    year: 2026,
+    month: 6,
+    categoryId: "salary",
+    categoryKind: "income" as const,
+    plannedAmount: 500_000,
+  };
+
+  assert.equal(categoryBudgetSchema.safeParse({ ...baseBudget, recurrence: { frequency: "weekly", interval: 1, startsAt: "2026-06-01" } }).success, false);
+  assert.equal(categoryBudgetSchema.safeParse({ ...baseBudget, recurrence: { frequency: "monthly", interval: 0, startsAt: "2026-06-01" } }).success, false);
+  assert.equal(categoryBudgetSchema.safeParse({ ...baseBudget, recurrence: { frequency: "monthly", interval: 1, startsAt: "" } }).success, false);
+});

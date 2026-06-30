@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import {
   getBudgetImpactByMonth,
+  getCategoryById,
   getMonthlyBudgetPlan,
   upsertCategoryBudget,
   upsertTotalBudget,
@@ -15,6 +16,18 @@ const parseBudgetParams = (request: NextRequest) => {
     context: params.context,
     year: Number(params.year),
     month: Number(params.month),
+  });
+};
+
+const parseCategoryBudgetBody = async (userId: string, body: unknown) => {
+  if (!body || typeof body !== "object" || !("categoryId" in body) || typeof body.categoryId !== "string") {
+    return categoryBudgetSchema.safeParse(body);
+  }
+
+  const category = await getCategoryById(userId, body.categoryId);
+  return categoryBudgetSchema.safeParse({
+    ...body,
+    categoryKind: category?.kind,
   });
 };
 
@@ -82,7 +95,7 @@ export async function POST(request: NextRequest) {
   }
 
   const body = await request.json();
-  const parsedCategoryBudget = categoryBudgetSchema.safeParse(body);
+  const parsedCategoryBudget = await parseCategoryBudgetBody(user.id, body);
 
   if (parsedCategoryBudget.success) {
     return NextResponse.json(await upsertCategoryBudget(user.id, parsedCategoryBudget.data), { status: 201 });

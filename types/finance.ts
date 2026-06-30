@@ -191,6 +191,7 @@ export type MonthlyBudget = {
   categoryId?: string;
   /** Monetary amount stored as integer cents. */
   plannedAmount: number;
+  recurrence?: Recurrence;
   createdAt: string;
   updatedAt: string;
 };

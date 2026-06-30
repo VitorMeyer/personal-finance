@@ -1,4 +1,5 @@
 import type { Category, MonthlyBudget, SavingsGoalContribution, Transaction } from "@/types/finance";
+import type { ProjectedIncomeBudget } from "./types.ts";
 
 export type BudgetUsageStatus = "on_track" | "warning" | "completed" | "exceeded";
 
@@ -25,8 +26,53 @@ export type IncomeBudgetRow = {
 };
 
 type CategoryBudgetSource = Pick<MonthlyBudget, "categoryId" | "plannedAmount">;
+type RecurringIncomeBudgetSource = Pick<MonthlyBudget, "id" | "context" | "categoryId" | "plannedAmount" | "totalBudgetAmount" | "year" | "month" | "recurrence" | "createdAt" | "updatedAt">;
 type SavingsContributionSource = Pick<SavingsGoalContribution, "plannedAmount">;
 type TransactionSource = Pick<Transaction, "amount" | "type">;
+
+const getMonthIndex = (year: number, month: number) => year * 12 + month - 1;
+
+const getIsoMonthIndex = (value: string) => {
+  const [year, month] = value.split("-").map(Number);
+  if (!year || !month) return null;
+
+  return getMonthIndex(year, month);
+};
+
+const isBudgetInMonth = (budget: Pick<MonthlyBudget, "year" | "month">, year: number, month: number) =>
+  budget.year === year && budget.month === month;
+
+const isRecurringBudgetActiveForMonth = (
+  budget: RecurringIncomeBudgetSource,
+  targetYear: number,
+  targetMonth: number,
+) => {
+  if (!budget.categoryId || !budget.recurrence || budget.recurrence.frequency !== "monthly") return false;
+
+  const interval = budget.recurrence.interval ?? 1;
+  const targetIndex = getMonthIndex(targetYear, targetMonth);
+  const originIndex = getMonthIndex(budget.year, budget.month);
+  const recurrenceStartIndex = getIsoMonthIndex(budget.recurrence.startsAt) ?? originIndex;
+  const startIndex = Math.max(originIndex, recurrenceStartIndex);
+  const recurrenceEndIndex = budget.recurrence.endsAt ? getIsoMonthIndex(budget.recurrence.endsAt) : null;
+
+  if (targetIndex < startIndex) return false;
+  if (recurrenceEndIndex !== null && targetIndex > recurrenceEndIndex) return false;
+
+  return (targetIndex - startIndex) % interval === 0;
+};
+
+const toProjectedIncomeBudget = (
+  budget: RecurringIncomeBudgetSource,
+  targetYear: number,
+  targetMonth: number,
+): ProjectedIncomeBudget => ({
+  ...budget,
+  year: targetYear,
+  month: targetMonth,
+  isRecurringProjection: true,
+  sourceBudgetId: budget.id,
+});
 
 export const calculateTotalPlannedSpending = (budgets: readonly CategoryBudgetSource[]) =>
   budgets
@@ -41,6 +87,26 @@ export const calculateTotalPlannedIncome = (incomeSources: readonly { budget: Pi
 
 export const calculateTotalReceivedIncome = (incomeSources: readonly { receivedAmount: number }[]) =>
   incomeSources.reduce((total, source) => total + source.receivedAmount, 0);
+
+export const getProjectedIncomeBudgetForMonth = (
+  budgets: readonly RecurringIncomeBudgetSource[],
+  categoryId: string,
+  targetYear: number,
+  targetMonth: number,
+) => {
+  const explicitBudget = budgets.find((budget) =>
+    budget.categoryId === categoryId && isBudgetInMonth(budget, targetYear, targetMonth)
+  );
+
+  if (explicitBudget) return explicitBudget;
+
+  const activeSource = budgets
+    .filter((budget) => budget.categoryId === categoryId)
+    .filter((budget) => isRecurringBudgetActiveForMonth(budget, targetYear, targetMonth))
+    .sort((left, right) => getMonthIndex(right.year, right.month) - getMonthIndex(left.year, left.month))[0];
+
+  return activeSource ? toProjectedIncomeBudget(activeSource, targetYear, targetMonth) : null;
+};
 
 export const calculateTotalSpent = (transactions: readonly TransactionSource[]) =>
   transactions

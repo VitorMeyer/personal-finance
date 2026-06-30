@@ -314,6 +314,7 @@ export const monthlyBudgets = pgTable(
     totalBudgetAmount: integer("total_budget_amount").notNull().default(0),
     categoryId: text("category_id").references(() => categories.id, { onDelete: "set null" }),
     plannedAmount: integer("planned_amount").notNull().default(0),
+    recurrenceJson: text("recurrence_json"),
     createdAt: text("created_at").notNull(),
     updatedAt: text("updated_at").notNull(),
   },

@@ -2,6 +2,7 @@ import { logAuditEvent } from "../audit.ts";
 import { getBudgetImpactItems, type BudgetImpactItem } from "../finance/budget-impact.ts";
 import { getProjectedCashflow, getRealizedCashflow, type CashflowSummary } from "../finance/cashflow.ts";
 import { isDateInMonth } from "../finance/dates.ts";
+import { getProjectedIncomeBudgetForMonth } from "../budgets/calculations.ts";
 import { db } from "./client.ts";
 import { getCreditCardBills } from "./credit-card-bills.ts";
 import {
@@ -57,6 +58,10 @@ export {
 const createId = (prefix: string) => `${prefix}-${randomUUID()}`;
 
 const nowIso = () => new Date().toISOString();
+
+const toRecurrenceJson = (recurrence: CategoryBudgetInput["recurrence"]) => (
+  recurrence ? JSON.stringify(recurrence) : null
+);
 
 export class AccountValidationError extends Error {
   constructor(message: string) {
@@ -930,8 +935,19 @@ export async function getMonthlyBudgetPlan(userId: string, params: BudgetMonthPa
       ),
     )
   ).map(toMonthlyBudget);
+  const contextBudgetRows = (await db
+    .select()
+    .from(monthlyBudgets)
+    .where(
+      and(
+        eq(monthlyBudgets.userId, userId),
+        eq(monthlyBudgets.context, params.context),
+      ),
+    )
+  ).map(toMonthlyBudget);
   const header = budgetRows.find((budget) => !budget.categoryId) ?? null;
   const categoryBudgets = budgetRows.filter((budget) => Boolean(budget.categoryId));
+  const contextCategoryBudgets = contextBudgetRows.filter((budget) => Boolean(budget.categoryId));
   const savingsGoalsForContext = await getAllSavingsGoals(userId, params.context);
   const savingsContributions = await getSavingsGoalContributions(userId, params);
   const [allTransactions, creditCardBillsForBudget] = await Promise.all([
@@ -948,7 +964,7 @@ export async function getMonthlyBudgetPlan(userId: string, params: BudgetMonthPa
   return {
     header,
     categoryBudgets,
-    incomeSources: await getBudgetPlanIncomeSources(userId, params.context, categoryBudgets, monthTransactions),
+    incomeSources: await getBudgetPlanIncomeSources(userId, params.context, contextCategoryBudgets, params.year, params.month, monthTransactions),
     categories: await getBudgetPlanCategories(userId, params.context, categoryBudgets, monthTransactions),
     savingsContributions,
     savingsGoals: savingsGoalsForContext,
@@ -1006,8 +1022,12 @@ export async function upsertCategoryBudget(userId: string, data: CategoryBudgetI
   const updatedAt = nowIso();
 
   if (existing) {
+    const recurrencePatch = data.recurrence === undefined
+      ? {}
+      : { recurrenceJson: toRecurrenceJson(data.recurrence) };
+
     await db.update(monthlyBudgets)
-      .set({ plannedAmount: data.plannedAmount, updatedAt })
+      .set({ plannedAmount: data.plannedAmount, ...recurrencePatch, updatedAt })
       .where(and(eq(monthlyBudgets.id, existing.id), eq(monthlyBudgets.userId, userId)));
     await logDataMutation(userId, "UPDATE", "monthly_budget", existing.id, { scope: "category" });
     const budget = await getMonthlyBudgetById(userId, existing.id);
@@ -1027,6 +1047,7 @@ export async function upsertCategoryBudget(userId: string, data: CategoryBudgetI
       totalBudgetAmount: 0,
       categoryId: data.categoryId,
       plannedAmount: data.plannedAmount,
+      recurrenceJson: toRecurrenceJson(data.recurrence),
       createdAt: updatedAt,
       updatedAt,
     });
@@ -1390,6 +1411,8 @@ async function getBudgetPlanIncomeSources(
   userId: string,
   context: FinanceContext,
   budgets: readonly MonthlyBudget[],
+  year: number,
+  month: number,
   monthTransactions: readonly Transaction[],
 ) {
   const categories = await getAllCategories(userId);
@@ -1398,7 +1421,7 @@ async function getBudgetPlanIncomeSources(
     .filter((category) => !category.context || category.context === context)
     .map((category) => ({
       category,
-      budget: budgets.find((budget) => budget.categoryId === category.id) ?? null,
+      budget: getProjectedIncomeBudgetForMonth(budgets, category.id, year, month),
       receivedAmount: monthTransactions
         .filter((transaction) => transaction.type === "income")
         .filter((transaction) => isTransactionForCategory(transaction, category))

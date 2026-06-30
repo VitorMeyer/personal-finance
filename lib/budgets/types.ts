@@ -1,4 +1,15 @@
-import type { Category, MonthlyBudget, SavingsGoal, SavingsGoalContribution } from "@/types/finance";
+import type { Category, MonthlyBudget, Recurrence, SavingsGoal, SavingsGoalContribution } from "@/types/finance";
+
+export type BudgetIncomeRecurrence = Recurrence & {
+  frequency: "monthly";
+};
+
+export type ProjectedIncomeBudget = MonthlyBudget & {
+  isRecurringProjection: true;
+  sourceBudgetId: string;
+};
+
+export type BudgetIncomeBudget = MonthlyBudget | ProjectedIncomeBudget;
 
 export type BudgetPlanCategory = {
   category: Category;
@@ -8,7 +19,7 @@ export type BudgetPlanCategory = {
 
 export type BudgetPlanIncomeSource = {
   category: Category;
-  budget: MonthlyBudget | null;
+  budget: BudgetIncomeBudget | null;
   receivedAmount: number;
 };
 
