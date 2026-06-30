@@ -7,7 +7,7 @@ import { users, type DbUser } from "../db/schema.ts";
 
 export type AuthUser = Omit<DbUser, "passwordHash">;
 
-export const normalizeEmail = (email: string) => email.trim().toLocaleLowerCase("pt-BR");
+export const normalizeEmail = (email: string) => email.trim().toLowerCase();
 
 export const toAuthUser = (user: DbUser): AuthUser => ({
   id: user.id,

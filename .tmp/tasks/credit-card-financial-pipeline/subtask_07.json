@@ -1,0 +1,33 @@
+{
+  "id": "credit-card-financial-pipeline-07",
+  "seq": "07",
+  "title": "Update POST /api/transactions for credit card purchases",
+  "status": "completed",
+  "depends_on": ["05"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/project-intelligence/financial-domain-model.md",
+    ".opencode/context/project-intelligence/decisions-log.md",
+    ".opencode/context/project-intelligence/technical-domain.md"
+  ],
+  "reference_files": [
+    "app/api/transactions/route.ts",
+    "lib/validations/transaction.ts",
+    "lib/finance/credit-card-pipeline.ts",
+    "lib/db/data-access.ts",
+    "types/finance.ts"
+  ],
+  "acceptance_criteria": [
+    "POST /api/transactions detects credit_card account type",
+    "For single purchase (installmentCount=1 or null), creates single transaction",
+    "Transaction auto-linked to correct bill via getOrCreateBillForDate",
+    "Transaction has creditCardBillId set",
+    "Bill total auto-recalculated",
+    "Returns created transaction with bill info"
+  ],
+  "deliverables": [
+    "app/api/transactions/route.ts",
+    "lib/validations/transaction.ts"
+  ]
+}

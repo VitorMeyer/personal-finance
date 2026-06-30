@@ -1,0 +1,31 @@
+{
+  "id": "dashboard-refactor-01",
+  "seq": "01",
+  "title": "Create lib/shared/date-utils.ts",
+  "status": "pending",
+  "depends_on": [],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/development/principles/clean-code.md"
+  ],
+  "reference_files": [
+    "components/dashboard/DashboardView.tsx",
+    "app/page.tsx",
+    "types/finance.ts"
+  ],
+  "acceptance_criteria": [
+    "lib/shared/date-utils.ts exists with toDate(), isInMonth(), getLatestTransactionDate()",
+    "All three functions are pure (no side effects, no external deps)",
+    "toDate handles Date | string | number input types",
+    "isInMonth returns boolean for date-in-month check",
+    "getLatestTransactionDate returns Date or null",
+    "DashboardView.tsx imports from lib/shared/date-utils.ts (no local definitions)",
+    "app/page.tsx imports from lib/shared/date-utils.ts (no local definitions)",
+    "Type-check passes with no errors"
+  ],
+  "deliverables": [
+    "lib/shared/date-utils.ts"
+  ]
+}

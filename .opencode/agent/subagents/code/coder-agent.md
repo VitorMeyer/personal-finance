@@ -2,7 +2,7 @@
 name: CoderAgent
 description: Executes coding subtasks in sequence, ensuring completion as specified
 mode: subagent
-model: openai/gpt-5.4-mini
+model: deepseek/deepseek-v4-pro
 temperature: 0
 permission:
   bash:

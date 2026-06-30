@@ -1,0 +1,33 @@
+{
+  "id": "security-input-file-validation",
+  "name": "Security Input File Validation",
+  "status": "completed",
+  "objective": "Implement PRD safeguards for text limits, file/PDF validation, safe logging, persistence, and tests.",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/security-patterns.md",
+    ".opencode/context/project-intelligence/technical-domain.md",
+    ".opencode/context/project-intelligence/auth-patterns.md",
+    "graphify-out/GRAPH_REPORT.md"
+  ],
+  "reference_files": [
+    "docs/prd-security-input-and-file-validation.md",
+    "lib/validations/import.ts",
+    "lib/import/pdf-extractor.ts",
+    "components/import/FileUploadStep.tsx",
+    "app/api/import/parse/route.ts",
+    "app/api/import/confirm/route.ts",
+    "docs/prd-nubank-pdf-import.md"
+  ],
+  "exit_criteria": [
+    "All API-facing string schemas have explicit trim/max validation or documented non-string alternative.",
+    "Frontend text/file controls enforce PRD-compatible maxLength and validation UX where applicable.",
+    "PDF/file validation rejects oversized, invalid, empty, protected, and excessive page/text cases safely.",
+    "Logs and persisted import data exclude passwords, PDF/base64 payloads, and raw extracted PDF text.",
+    "Text-limit and file/PDF invalid-case tests pass.",
+    "npm run lint, npm run test, and graphify update . complete after implementation."
+  ],
+  "subtask_count": 9,
+  "completed_count": 9,
+  "created_at": "2026-06-29T00:00:00-03:00"
+}

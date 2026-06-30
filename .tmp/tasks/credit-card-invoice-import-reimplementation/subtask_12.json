@@ -1,0 +1,44 @@
+{
+  "id": "credit-card-invoice-import-reimplementation-12",
+  "seq": "12",
+  "title": "Reconcile installment invoice rows through credit card pipeline",
+  "description": "Route installment invoice rows through credit-card-pipeline so plans, linked card transactions, and future projected installments are created.",
+  "status": "completed",
+  "depends_on": [
+    "11"
+  ],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": "2026-06-25T23:29:46.082Z",
+  "completion_summary": "Constrained invoice installments to credit-card pipeline reconciliation and fail fast on invalid installment metadata; typecheck/tests pass.",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/test-coverage.md"
+  ],
+  "reference_files": [
+    "lib/finance/credit-card-pipeline.ts",
+    "app/api/import/confirm/route.ts",
+    "lib/finance/credit-card-bills.ts",
+    "lib/db/schema.ts"
+  ],
+  "files": [
+    "invoice confirm service",
+    "lib/finance/credit-card-pipeline.ts"
+  ],
+  "acceptance_criteria": [
+    "Installment invoice rows create or reconcile installment plans without duplicating existing plans.",
+    "Current invoice installment transaction links to the correct bill.",
+    "Future projected installment transactions are created for remaining installments.",
+    "Pipeline handles Nubank installment metadata from parser."
+  ],
+  "deliverables": [
+    "Installment invoice pipeline integration",
+    "Installment reconciliation tests"
+  ],
+  "validation_commands": [
+    "npm run tsc -- --noEmit",
+    "npm test"
+  ]
+}

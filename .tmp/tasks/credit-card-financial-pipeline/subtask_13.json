@@ -1,0 +1,31 @@
+{
+  "id": "credit-card-financial-pipeline-13",
+  "seq": "13",
+  "title": "Unit tests for credit-card-pipeline service",
+  "status": "completed",
+  "depends_on": ["06"],
+  "parallel": true,
+  "suggested_agent": "TestEngineer",
+  "context_files": [
+    ".opencode/context/project-intelligence/technical-domain.md"
+  ],
+  "reference_files": [
+    "lib/finance/credit-card-pipeline.ts",
+    "lib/finance/credit-card-bills.ts",
+    "lib/db/schema.ts"
+  ],
+  "acceptance_criteria": [
+    "Test getOrCreateBillForDate returns existing bill",
+    "Test getOrCreateBillForDate creates new bill when not found",
+    "Test createInstallmentPlan persists plan correctly",
+    "Test generateInstallmentTransactions creates N transactions",
+    "Test each transaction has correct billId for its month",
+    "Test each transaction has correct installmentNumber",
+    "Test recalculateBillsForTransactions updates totals",
+    "Test edge case: purchase on closing day",
+    "All tests pass with npm test"
+  ],
+  "deliverables": [
+    "lib/finance/credit-card-pipeline.test.ts"
+  ]
+}

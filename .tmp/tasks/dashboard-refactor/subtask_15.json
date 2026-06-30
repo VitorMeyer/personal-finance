@@ -1,0 +1,31 @@
+{
+  "id": "dashboard-refactor-15",
+  "seq": "15",
+  "title": "Clean up orphaned/legacy components",
+  "status": "pending",
+  "depends_on": ["14"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/development/principles/clean-code.md"
+  ],
+  "reference_files": [
+    "components/dashboard/FinancialMetricCard.tsx",
+    "components/dashboard/PortfolioHeader.tsx",
+    "components/dashboard/MiniChart.tsx",
+    "components/dashboard/DashboardCharts.tsx"
+  ],
+  "acceptance_criteria": [
+    "components/dashboard/FinancialMetricCard.tsx removed (unused, pure CSS)",
+    "PortfolioHeader.tsx: removed if unused, or left with migration note if used in transactions page",
+    "MiniChart.tsx: same treatment as PortfolioHeader",
+    "DashboardCharts.tsx removed (split into individual files in Task 07)",
+    "components/dashboard/index.ts barrel export file created",
+    "No broken imports in the codebase",
+    "Type-check passes"
+  ],
+  "deliverables": [
+    "components/dashboard/index.ts"
+  ]
+}

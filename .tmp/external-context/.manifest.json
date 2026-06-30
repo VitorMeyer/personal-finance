@@ -1,30 +1,15 @@
 {
   "version": "1.0",
-  "last_updated": "2026-06-19",
+  "last_updated": "2026-06-27T00:00:00Z",
   "libraries": {
-    "nextjs": {
+    "pdfjs-dist": {
       "files": [
         {
-          "filename": "docker-standalone.md",
-          "topic": "Docker standalone output multi-stage Dockerfile",
-          "fetched": "2026-06-19",
-          "source": "Official Next.js docs + vercel/next.js canary examples"
-        },
-        {
-          "filename": "output-config.md",
-          "topic": "output standalone configuration",
-          "fetched": "2026-06-19",
-          "source": "Official Next.js docs"
-        }
-      ]
-    },
-    "docker": {
-      "files": [
-        {
-          "filename": "compose-healthcheck.md",
-          "topic": "healthcheck depends_on PostgreSQL",
-          "fetched": "2026-06-19",
-          "source": "Docker Compose Specification"
+          "filename": "node-server-side-guide.md",
+          "topic": "Node/Next.js server-side extraction diagnostics",
+          "tech_stack": "Node.js, Next.js App Router",
+          "fetched": "2026-06-27T00:00:00Z",
+          "source": "Context7 API + Mozilla pdf.js source"
         }
       ]
     }

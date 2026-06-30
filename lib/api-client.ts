@@ -22,7 +22,7 @@ const getRequestMethod = (input: RequestInfo | URL, init?: RequestInit) => {
 
 const isMutationMethod = (method: string) => ["POST", "PUT", "PATCH", "DELETE"].includes(method);
 
-export function apiFetch(input: RequestInfo | URL, init?: RequestInit) {
+export async function apiFetch(input: RequestInfo | URL, init?: RequestInit) {
   const method = getRequestMethod(input, init);
   const headers = new Headers(init?.headers);
 
@@ -34,5 +34,13 @@ export function apiFetch(input: RequestInfo | URL, init?: RequestInit) {
     }
   }
 
-  return fetch(input, { ...init, headers });
+  const response = await fetch(input, { ...init, headers });
+
+  if (!response.ok) {
+    const cloned = response.clone();
+    const body = await cloned.text().catch(() => "(body unreadable)");
+    console.warn(`[apiFetch] ${method} ${input} → ${response.status}`, body.length < 500 ? body : body.slice(0, 500) + "...");
+  }
+
+  return response;
 }

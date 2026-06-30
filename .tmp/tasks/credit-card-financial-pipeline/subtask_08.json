@@ -1,0 +1,32 @@
+{
+  "id": "credit-card-financial-pipeline-08",
+  "seq": "08",
+  "title": "Create endpoint for installment card purchase",
+  "status": "completed",
+  "depends_on": ["05", "07"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/project-intelligence/financial-domain-model.md",
+    ".opencode/context/project-intelligence/decisions-log.md",
+    ".opencode/context/project-intelligence/technical-domain.md"
+  ],
+  "reference_files": [
+    "app/api/transactions/route.ts",
+    "lib/validations/transaction.ts",
+    "lib/finance/credit-card-pipeline.ts",
+    "types/finance.ts"
+  ],
+  "acceptance_criteria": [
+    "POST /api/transactions accepts installmentCount > 1 for credit_card",
+    "Calls createInstallmentPlan + generateInstallmentTransactions",
+    "Returns plan with all generated transactions",
+    "Each transaction linked to correct future bill",
+    "All affected bill totals recalculated",
+    "Zod validation includes installmentCount, purchaseDate optional"
+  ],
+  "deliverables": [
+    "app/api/transactions/route.ts",
+    "lib/validations/transaction.ts"
+  ]
+}

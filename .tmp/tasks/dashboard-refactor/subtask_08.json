@@ -1,0 +1,33 @@
+{
+  "id": "dashboard-refactor-08",
+  "seq": "08",
+  "title": "Create hooks/useBudgetPlan.ts",
+  "status": "pending",
+  "depends_on": ["01", "02"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/development/principles/clean-code.md",
+    ".opencode/context/ui/web/react-patterns.md"
+  ],
+  "reference_files": [
+    "components/dashboard/DashboardView.tsx",
+    "lib/shared/date-utils.ts",
+    "lib/shared/transaction-utils.ts",
+    "lib/db/data-access.ts",
+    "types/finance.ts"
+  ],
+  "acceptance_criteria": [
+    "hooks/useBudgetPlan.ts exists",
+    "Returns { budgetPlan, budgetImpact, refreshBudgetPlan(year, month) }",
+    "Handles context, year, month parameters",
+    "Calls /api/budgets endpoint",
+    "Uses shared utils from lib/shared/",
+    "Hook < 50 lines",
+    "Type-check passes"
+  ],
+  "deliverables": [
+    "hooks/useBudgetPlan.ts"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "dashboard-refactor-09",
+  "seq": "09",
+  "title": "Create hooks/useDashboardData.ts",
+  "status": "pending",
+  "depends_on": ["01", "02", "08"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/development/principles/clean-code.md",
+    ".opencode/context/ui/web/react-patterns.md"
+  ],
+  "reference_files": [
+    "components/dashboard/DashboardView.tsx",
+    "lib/shared/date-utils.ts",
+    "lib/shared/transaction-utils.ts",
+    "lib/budgets/calculations.ts",
+    "lib/finance/dashboard-charts.ts",
+    "types/finance.ts"
+  ],
+  "acceptance_criteria": [
+    "hooks/useDashboardData.ts exists",
+    "Input: accounts, budgetPlan, transactions, context, selectedYear, selectedMonth, isMobile",
+    "Returns: { currentBalance, totalBudgeted, plannedSpending, plannedSavings, unallocated, remainingToSpend, totalSpent, summary, incomes, budgetsByCategory, budgetPieData, categoryRemainingData }",
+    "Uses shared utils (date-utils, transaction-utils)",
+    "Uses calculations from lib/budgets/calculations",
+    "Extracts the giant useMemo from DashboardView",
+    "Hook < 80 lines",
+    "Type-check passes"
+  ],
+  "deliverables": [
+    "hooks/useDashboardData.ts"
+  ]
+}

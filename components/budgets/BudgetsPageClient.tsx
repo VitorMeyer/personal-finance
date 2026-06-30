@@ -4,7 +4,20 @@ import { Copy } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { useFinancialContext } from "@/components/financial-context-provider";
 import { apiFetch } from "@/lib/api-client";
+import { formatCurrency } from "@/components/dashboard/formatters";
+import { MoneyInput } from "@/components/shared/MoneyInput";
 import type { BudgetPlanResult } from "@/lib/budgets/types";
+type BudgetImpactSummary = {
+  expense: number;
+  income: number;
+  net: number;
+  itemCount: number;
+  label: string;
+};
+
+type BudgetPlanWithImpact = BudgetPlanResult & {
+  budgetImpactSummary?: BudgetImpactSummary;
+};
 import type { Category, FinanceContext } from "@/types/finance";
 import type { CreateCategoryInput } from "@/lib/validations/category";
 import { BudgetSummaryCards } from "@/components/budgets/BudgetSummaryCards";
@@ -14,6 +27,7 @@ import type { SavingsGoalFormData } from "@/components/budgets/SavingsGoalForm";
 import { SpendingBudgetTable } from "@/components/budgets/SpendingBudgetTable";
 import { CategoryForm } from "@/components/categories/CategoryForm";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -55,6 +69,7 @@ export function BudgetsPageClient({ initialYear, initialMonth, initialPlans }: B
   const [year, setYear] = useState(String(initialYear));
   const [month, setMonth] = useState(String(initialMonth).padStart(2, "0"));
   const [plans, setPlans] = useState(initialPlans);
+  const [budgetImpacts, setBudgetImpacts] = useState<Record<FinanceContext, BudgetImpactSummary | null>>({ personal: null, business: null });
   const [isLoading, setIsLoading] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const years = useMemo(() => [initialYear - 1, initialYear, initialYear + 1], [initialYear]);
@@ -64,8 +79,9 @@ export function BudgetsPageClient({ initialYear, initialMonth, initialPlans }: B
   const refreshPlan = useCallback(async (context: FinanceContext, targetYear = selectedYear, targetMonth = selectedMonth) => {
     setIsLoading(true);
     const response = await fetch(`/api/budgets?context=${context}&year=${targetYear}&month=${targetMonth}`);
-    const plan = (await response.json()) as BudgetPlanResult;
+    const plan = (await response.json()) as BudgetPlanWithImpact;
     setPlans((current) => ({ ...current, [context]: plan }));
+    setBudgetImpacts((current) => ({ ...current, [context]: plan.budgetImpactSummary ?? null }));
     setIsLoading(false);
   }, [selectedMonth, selectedYear]);
 
@@ -145,15 +161,21 @@ export function BudgetsPageClient({ initialYear, initialMonth, initialPlans }: B
     await refreshPlan(context);
   };
 
-  const handleCreateCategory = async (context: FinanceContext, data: CreateCategoryInput) => {
+  const handleCreateCategory = async (context: FinanceContext, data: CreateCategoryInput): Promise<Category> => {
     setIsLoading(true);
     setFeedback(null);
-    await apiFetch("/api/categories", {
+    const response = await apiFetch("/api/categories", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...data, context }),
     });
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error ?? "Erro ao criar categoria");
+    }
+    const category = (await response.json()) as Category;
     await refreshPlan(context);
+    return category;
   };
 
   const handleUpdateCategory = async (context: FinanceContext, categoryId: string, data: CreateCategoryInput) => {
@@ -178,12 +200,9 @@ export function BudgetsPageClient({ initialYear, initialMonth, initialPlans }: B
     <div className="space-y-6">
       <section className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Orçamento e metas</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Orçamento e metas · {activeContext === "business" ? "Empresa" : "Pessoal"}</h1>
           <p className="text-sm text-muted-foreground">
             Planeje renda, limites por categoria e caixinhas para cada contexto.
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Contexto ativo: <span className="font-medium text-foreground">{contextContent[activeContext].title}</span>
           </p>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">
@@ -215,6 +234,7 @@ export function BudgetsPageClient({ initialYear, initialMonth, initialPlans }: B
       </section>
 
       <BudgetContextView
+        budgetImpact={budgetImpacts[activeContext]}
         context={activeContext}
         feedback={feedback}
         isLoading={isLoading}
@@ -234,6 +254,7 @@ export function BudgetsPageClient({ initialYear, initialMonth, initialPlans }: B
 }
 
 function BudgetContextView({
+  budgetImpact,
   context,
   feedback,
   isLoading,
@@ -248,6 +269,7 @@ function BudgetContextView({
   onUpdateGoal,
   onUpdateCategory,
 }: {
+  budgetImpact: BudgetImpactSummary | null;
   context: FinanceContext;
   feedback: string | null;
   isLoading: boolean;
@@ -256,7 +278,7 @@ function BudgetContextView({
   onChangeContribution: (context: FinanceContext, goalId: string, plannedAmount: number) => Promise<void>;
   onCreateGoal: (context: FinanceContext, data: SavingsGoalFormData) => Promise<void>;
   onCopyPreviousMonth: (context: FinanceContext) => Promise<void>;
-  onCreateCategory: (context: FinanceContext, data: CreateCategoryInput) => Promise<void>;
+  onCreateCategory: (context: FinanceContext, data: CreateCategoryInput) => Promise<Category>;
   onDeleteGoal: (context: FinanceContext, goalId: string) => Promise<void>;
   onDeleteCategory: (context: FinanceContext, categoryId: string) => Promise<void>;
   onUpdateGoal: (context: FinanceContext, goalId: string, data: SavingsGoalFormData) => Promise<void>;
@@ -264,16 +286,28 @@ function BudgetContextView({
 }) {
   const content = contextContent[context];
   const [categoryForm, setCategoryForm] = useState<{ kind: "income" | "expense"; category?: Category } | null>(null);
+  const [plannedAmount, setPlannedAmount] = useState(0);
 
-  const closeCategoryForm = () => setCategoryForm(null);
+  const closeCategoryForm = () => {
+    setCategoryForm(null);
+    setPlannedAmount(0);
+  };
 
   const submitCategoryForm = async (data: CreateCategoryInput) => {
     if (!categoryForm) return;
     const payload = { ...data, kind: categoryForm.kind, context };
+    let categoryId: string;
+
     if (categoryForm.category) {
       await onUpdateCategory(context, categoryForm.category.id, payload);
+      categoryId = categoryForm.category.id;
     } else {
-      await onCreateCategory(context, payload);
+      const category = await onCreateCategory(context, payload);
+      categoryId = category.id;
+    }
+
+    if (plannedAmount > 0 && categoryId) {
+      await onCategoryBudgetChange(context, categoryId, plannedAmount);
     }
     closeCategoryForm();
   };
@@ -294,6 +328,37 @@ function BudgetContextView({
         <CardContent className="space-y-4">
           <BudgetSummaryCards plan={plan} />
           {feedback ? <p className="text-sm text-muted-foreground" role="status">{feedback}</p> : null}
+          {budgetImpact ? (
+            <div className="rounded-lg border bg-muted/30 p-4">
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-medium">Impacto financeiro real do mês</p>
+                <Badge variant="secondary">{budgetImpact.label}</Badge>
+              </div>
+              <div className="mt-2 grid grid-cols-3 gap-4">
+                <div>
+                  <p className="text-xs text-muted-foreground">Saídas</p>
+                  <p className="text-lg font-semibold tabular-nums text-destructive">
+                    - {formatCurrency(budgetImpact.expense)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Entradas</p>
+                  <p className="text-lg font-semibold tabular-nums text-primary">
+                    + {formatCurrency(budgetImpact.income)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Resultado</p>
+                  <p className={`text-lg font-semibold tabular-nums ${budgetImpact.net < 0 ? "text-destructive" : "text-primary"}`}>
+                    {budgetImpact.net < 0 ? "- " : "+ "}{formatCurrency(Math.abs(budgetImpact.net))}
+                  </p>
+                </div>
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {budgetImpact.itemCount} itens considerados no mês de pagamento (cartão, boletos, PIX). Consulte o dashboard para visão de consumo.
+              </p>
+            </div>
+          ) : null}
         </CardContent>
       </Card>
 
@@ -345,7 +410,45 @@ function BudgetContextView({
             <SheetTitle>{categoryForm?.category ? "Editar" : "Nova"} {categoryForm?.kind === "income" ? "fonte de renda" : "categoria de gasto"}</SheetTitle>
             <SheetDescription>Gerencie categorias diretamente pelo planejamento mensal.</SheetDescription>
           </SheetHeader>
-          {categoryForm ? <CategoryForm category={categoryForm.category} defaultContext={context} defaultKind={categoryForm.kind} onCancel={closeCategoryForm} onSubmit={submitCategoryForm} /> : null}
+          <div className="px-4 space-y-6">
+            {categoryForm ? (
+              <>
+                <CategoryForm
+                  category={categoryForm.category}
+                  defaultContext={context}
+                  defaultKind={categoryForm.kind}
+                  hideActions
+                  onCancel={closeCategoryForm}
+                  onSubmit={submitCategoryForm}
+                />
+                {!categoryForm.category && (
+                  <div className="space-y-2">
+                    <label htmlFor="budget-planned-amount" className="text-sm font-medium">
+                      Valor planejado (R$)
+                    </label>
+                    <MoneyInput
+                      ariaLabel="Valor planejado para o orçamento"
+                      className="w-full"
+                      id="budget-planned-amount"
+                      value={plannedAmount}
+                      onCommit={setPlannedAmount}
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      Já defina quanto planeja receber ou gastar neste mês.
+                    </p>
+                  </div>
+                )}
+                <div className="flex justify-end gap-2">
+                  <Button type="button" variant="outline" onClick={closeCategoryForm}>
+                    Cancelar
+                  </Button>
+                  <Button type="submit" form="budget-category-form" disabled={isLoading}>
+                    {isLoading ? "Salvando..." : categoryForm.category ? "Atualizar" : "Criar categoria"}
+                  </Button>
+                </div>
+              </>
+            ) : null}
+          </div>
         </SheetContent>
       </Sheet>
     </div>

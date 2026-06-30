@@ -33,12 +33,14 @@ export async function POST(request: NextRequest) {
   try {
     const user = await getUserByEmail(parsed.data.email);
     if (!user) {
+      console.warn("LOGIN_FAILED: user not found for email", parsed.data.email);
       await logAuditEvent({ action: "LOGIN_FAILED", resourceType: "auth", details: { reason: "user_not_found" }, ...getRequestMetadata(request) });
       return invalidCredentialsResponse();
     }
 
     const isValidPassword = await verifyPassword(parsed.data.password, user.passwordHash);
     if (!isValidPassword) {
+      console.warn("LOGIN_FAILED: invalid password for user", user.id);
       await logAuditEvent({ userId: user.id, action: "LOGIN_FAILED", resourceType: "auth", details: { reason: "invalid_password" }, ...getRequestMetadata(request) });
       return invalidCredentialsResponse();
     }

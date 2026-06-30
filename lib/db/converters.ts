@@ -7,8 +7,10 @@ import type {
   Installment,
   Reimbursement,
   MonthlyBudget,
+  Obligation,
   SavingsGoal,
   SavingsGoalContribution,
+  CreditCardBill,
 } from "@/types/finance";
 
 type DbAccount = {
@@ -19,6 +21,11 @@ type DbAccount = {
   balance: number;
   currency: string;
   institution: string | null;
+  creditCardOpeningDay: number | null;
+  creditCardDueDay: number | null;
+  creditCardPaymentDay: number | null;
+  paymentAccountId: string | null;
+  creditLimit: number | null;
   isActive: boolean;
 };
 
@@ -51,6 +58,13 @@ type DbTransaction = {
   accountId: string | null;
   importBatchId: string | null;
   importSource: string | null;
+  creditCardBillId: string | null;
+  installmentPlanId: string | null;
+  installmentNumber: number | null;
+  installmentCount: number | null;
+  sourceTransactionId: string | null;
+  projectionStatus: "projected" | "confirmed" | "reconciled" | "canceled" | null;
+  purchaseDate: string | null;
   recurrenceJson: string | null;
   installmentJson: string | null;
   reimbursementJson: string | null;
@@ -64,6 +78,38 @@ type DbMonthlyBudget = {
   totalBudgetAmount: number;
   categoryId: string | null;
   plannedAmount: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+type DbObligation = {
+  id: string;
+  userId: string;
+  transactionId: string | null;
+  creditCardBillId: string | null;
+  type: string;
+  status: string;
+  amount: number;
+  dueDate: string;
+  paidAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+type DbCreditCardBill = {
+  id: string;
+  userId: string;
+  accountId: string;
+  referenceYear: number;
+  referenceMonth: number;
+  openingDate: string;
+  closingDate: string;
+  dueDate: string;
+  expectedPaymentDate: string;
+  paidAt: string | null;
+  status: string;
+  totalAmount: number;
+  paymentTransactionId: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -102,6 +148,11 @@ export function toAccount(row: DbAccount): Account {
     balance: row.balance,
     currency: row.currency,
     institution: row.institution ?? undefined,
+    creditCardOpeningDay: row.creditCardOpeningDay ?? undefined,
+    creditCardDueDay: row.creditCardDueDay ?? undefined,
+    creditCardPaymentDay: row.creditCardPaymentDay ?? undefined,
+    paymentAccountId: row.paymentAccountId ?? undefined,
+    creditLimit: row.creditLimit ?? undefined,
     isActive: row.isActive,
   };
 }
@@ -140,6 +191,13 @@ export function toTransaction(row: DbTransaction, tagIds: string[]): Transaction
     accountId: row.accountId ?? undefined,
     importBatchId: row.importBatchId ?? undefined,
     importSource: row.importSource ?? undefined,
+    creditCardBillId: row.creditCardBillId ?? undefined,
+    installmentPlanId: row.installmentPlanId ?? undefined,
+    installmentNumber: row.installmentNumber ?? undefined,
+    installmentCount: row.installmentCount ?? undefined,
+    sourceTransactionId: row.sourceTransactionId ?? undefined,
+    projectionStatus: row.projectionStatus ?? undefined,
+    purchaseDate: row.purchaseDate ?? undefined,
     tagIds: tagIds.length > 0 ? tagIds : undefined,
     recurrence: row.recurrenceJson
       ? (JSON.parse(row.recurrenceJson) as Recurrence)
@@ -164,6 +222,21 @@ export function toMonthlyBudget(row: DbMonthlyBudget): MonthlyBudget {
     plannedAmount: row.plannedAmount,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
+  };
+}
+
+export function toObligation(row: DbObligation): Obligation {
+  return {
+    ...row,
+    type: row.type as Obligation["type"],
+    status: row.status as Obligation["status"],
+  };
+}
+
+export function toCreditCardBill(row: DbCreditCardBill): CreditCardBill {
+  return {
+    ...row,
+    status: row.status as CreditCardBill["status"],
   };
 }
 

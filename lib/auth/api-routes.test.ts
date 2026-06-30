@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { NextRequest } from "next/server.js";
 
-import { middleware } from "../../middleware.ts";
+import { proxy } from "../../proxy.ts";
 import { CSRF_COOKIE_NAME, CSRF_HEADER_NAME, SESSION_COOKIE_NAME } from "./constants.ts";
 import { setupAuthTestEnv } from "./test-utils.ts";
 
@@ -149,14 +149,14 @@ test("middleware protects logout with CSRF validation", async () => {
   assert.ok(csrfCookie);
 
   // Act
-  const blockedResponse = await middleware(
+  const blockedResponse = await proxy(
     new NextRequest("http://localhost/api/auth/logout", {
       method: "POST",
       headers: { cookie: `${SESSION_COOKIE_NAME}=${sessionCookie}` },
     }),
   );
 
-  const allowedResponse = await middleware(
+  const allowedResponse = await proxy(
     new NextRequest("http://localhost/api/auth/logout", {
       method: "POST",
       headers: {
@@ -184,7 +184,7 @@ test("middleware blocks mutation APIs without CSRF token and allows valid reques
   assert.ok(sessionCookie);
   assert.ok(csrfCookie);
 
-  const blockedResponse = await middleware(
+  const blockedResponse = await proxy(
     new NextRequest("http://localhost/api/accounts", {
       method: "POST",
       headers: { cookie: `${SESSION_COOKIE_NAME}=${sessionCookie}` },
@@ -194,7 +194,7 @@ test("middleware blocks mutation APIs without CSRF token and allows valid reques
   assert.equal(blockedResponse.status, 403);
   assert.deepEqual(await blockedResponse.json(), { success: false, error: "Token CSRF inválido" });
 
-  const allowedResponse = await middleware(
+  const allowedResponse = await proxy(
     new NextRequest("http://localhost/api/accounts", {
       method: "POST",
       headers: {
@@ -217,7 +217,7 @@ test("middleware keeps GET APIs free of CSRF validation", async () => {
 
   assert.ok(sessionCookie);
 
-  const nextResponse = await middleware(
+  const nextResponse = await proxy(
     new NextRequest("http://localhost/api/auth/me", {
       method: "GET",
       headers: { cookie: `${SESSION_COOKIE_NAME}=${sessionCookie}` },

@@ -59,6 +59,7 @@ export async function PATCH(
     date: data.date,
     context: data.context,
     accountId: data.accountId,
+    creditCardBillId: data.creditCardBillId,
     tagIds: data.tagIds,
     recurrenceJson: data.recurrence ? JSON.stringify(data.recurrence) : undefined,
     installmentJson: data.installment ? JSON.stringify(data.installment) : undefined,

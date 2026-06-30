@@ -34,6 +34,7 @@ const getSecurityHeaders = () =>
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  serverExternalPackages: ["pdfjs-dist"],
   async headers() {
     return [
       {

@@ -1,0 +1,33 @@
+{
+  "id": "dashboard-refactor-12",
+  "seq": "12",
+  "title": "Update buildMonthlyCashflowSeries for planned vs actual",
+  "status": "pending",
+  "depends_on": ["10"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/development/principles/clean-code.md",
+    ".opencode/context/project-intelligence/financial-domain-model.md"
+  ],
+  "reference_files": [
+    "lib/finance/dashboard-charts.ts",
+    "hooks/usePlannedVsActual.ts",
+    "lib/finance/credit-card-bills.ts",
+    "types/finance.ts"
+  ],
+  "acceptance_criteria": [
+    "lib/finance/dashboard-charts.ts updated",
+    "buildMonthlyCashflowSeries accepts creditCardBills and budgetPlan parameters",
+    "Returns data with planned vs actual breakdown per month",
+    "Credit card aggregated by bill total on payment date, not per-transaction",
+    "Non-credit-card transactions use transaction.date",
+    "MonthlyCashflowPoint type extended with planned/actual fields",
+    "Existing callers still work (backward compatible or updated)",
+    "Type-check passes"
+  ],
+  "deliverables": [
+    "lib/finance/dashboard-charts.ts"
+  ]
+}

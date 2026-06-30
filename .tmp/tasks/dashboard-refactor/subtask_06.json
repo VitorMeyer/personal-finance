@@ -1,0 +1,32 @@
+{
+  "id": "dashboard-refactor-06",
+  "seq": "06",
+  "title": "Extract SummaryTables.tsx component",
+  "status": "pending",
+  "depends_on": [],
+  "parallel": true,
+  "suggested_agent": "OpenFrontendSpecialist",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/ui/web/react-patterns.md",
+    ".opencode/context/ui/web/design-systems.md",
+    "DESIGN.md"
+  ],
+  "reference_files": [
+    "components/dashboard/DashboardView.tsx",
+    "components/dashboard/formatters.ts",
+    "types/finance.ts"
+  ],
+  "acceptance_criteria": [
+    "components/dashboard/SummaryTables.tsx exists",
+    "Props: income (number), expenses (number), investments (number), debts (number), incomes (Transaction[]), viewIncome, viewExpenses",
+    "Two shadcn/ui Cards side by side: 'Resumo' (summary table) + 'Rendas' (income list)",
+    "Uses shadcn/ui Table components",
+    "Imports formatCurrency from ./formatters",
+    "Component < 80 lines",
+    "Type-check passes"
+  ],
+  "deliverables": [
+    "components/dashboard/SummaryTables.tsx"
+  ]
+}

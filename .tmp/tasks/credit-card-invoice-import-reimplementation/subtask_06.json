@@ -1,0 +1,45 @@
+{
+  "id": "credit-card-invoice-import-reimplementation-06",
+  "seq": "06",
+  "title": "Improve invoice preview summary and large import safety",
+  "description": "Add invoice-specific preview totals and safer review UX for imports over 50 rows.",
+  "status": "completed",
+  "depends_on": [
+    "04"
+  ],
+  "parallel": true,
+  "suggested_agent": "OpenFrontendSpecialist",
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": "2026-06-25T23:07:31.475Z",
+  "completion_summary": "Added invoice preview totals by row kind plus payment-income warning and large-import review confirmation; typecheck/tests pass.",
+  "context_files": [
+    ".opencode/context/core/workflows/component-planning.md",
+    ".opencode/context/ui/web/ui-styling-standards.md",
+    "DESIGN.md"
+  ],
+  "reference_files": [
+    "components/import/PreviewStep.tsx",
+    "components/import/ImportWizard.tsx",
+    "types/import.ts"
+  ],
+  "files": [
+    "components/import/PreviewStep.tsx"
+  ],
+  "acceptance_criteria": [
+    "Invoice preview separates purchase, payment, refund/credit, fee, and installment row counts/totals.",
+    "Preview warns that invoice_payment rows do not create income.",
+    "Imports over 50 rows provide safe review affordance before confirm.",
+    "Follows 4-stage design workflow.",
+    "Responsive at all breakpoints."
+  ],
+  "deliverables": [
+    "Updated preview summary UI",
+    "Large-row review guard",
+    "UI tests if available"
+  ],
+  "validation_commands": [
+    "npm run tsc -- --noEmit",
+    "npm test"
+  ]
+}

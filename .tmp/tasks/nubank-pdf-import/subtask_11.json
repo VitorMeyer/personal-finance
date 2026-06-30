@@ -1,0 +1,47 @@
+{
+  "id": "nubank-pdf-import-11",
+  "seq": "11",
+  "title": "Add API and confirmation regression tests",
+  "status": "completed",
+  "depends_on": ["06", "07", "09", "10"],
+  "parallel": false,
+  "suggested_agent": "TestEngineer",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    "AGENTS.md"
+  ],
+  "reference_files": [
+    "docs/prd-nubank-pdf-import.md",
+    "NU_122603331_01MAI2026_31MAI2026.pdf",
+    "lib/import/regression.test.ts",
+    "app/api/import/parse/route.ts",
+    "app/api/import/confirm/route.ts",
+    "lib/import/confirm-service.ts",
+    "lib/db/schema.ts",
+    "lib/db/data-access.ts",
+    "types/import.ts"
+  ],
+  "acceptance_criteria": [
+    "Parse API regression test covers nubank-pdf success path with sample PDF and returns statementMetadata",
+    "Parse API regression test covers PDF payload above 5 MB returning a validation error",
+    "Parse API regression test covers password-required and invalid-password 400 responses if fixture support exists",
+    "Confirm regression test creates transactions and updates account.balance to closingBalanceCents only for the current statement",
+    "Older statement regression test imports allowed rows but does not overwrite newer account.balance",
+    "Future or out-of-order statement regression test verifies warning/blocking metadata and no balance overwrite unless classified current",
+    "Tests verify import batch metadata excludes password and full extracted text",
+    "Existing credit-card invoice regression remains passing"
+  ],
+  "deliverables": [
+    "lib/import/regression.test.ts",
+    "additional API test file if cleaner"
+  ],
+  "validation_steps": [
+    "npm run test",
+    "npm run lint",
+    "npm run build"
+  ],
+  "agent_id": "open-coder",
+  "started_at": "2026-06-27T14:45:00Z",
+  "completed_at": "2026-06-27T15:03:00Z",
+  "completion_summary": "Added PDF import regression coverage for parse pipeline metadata, 5 MB parse request validation, current-statement balance update, older-statement no-overwrite, out-of-order no-overwrite, and sanitized import batch metadata. Existing credit-card invoice regression remains passing. Updated auth test DB migration helper for statement_metadata_json. Validation passed: npm run test (154/154), npm run lint (warnings only), npm run build, graphify update ."
+}

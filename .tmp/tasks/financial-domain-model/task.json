@@ -1,0 +1,41 @@
+{
+  "id": "financial-domain-model",
+  "name": "Modelo Financeiro: Consumo, Obrigações, Caixa e Faturas",
+  "status": "active",
+  "objective": "Implementar nova base financeira separando Transaction (consumo), Obligation (contas a pagar/receber), CreditCardBill (fatura agregada), Cashflow (movimentação real/prevista) e Budget (mês de impacto financeiro)",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/project-intelligence/financial-domain-model.md",
+    ".opencode/context/project-intelligence/business-tech-bridge.md"
+  ],
+  "reference_files": [
+    ".planning/PRD-financial-domain-model.md",
+    "lib/db/schema.ts",
+    "lib/db/data-access.ts",
+    "types/finance.ts",
+    "lib/validations/transaction.ts",
+    "lib/validations/account.ts"
+  ],
+  "exit_criteria": [
+    "Tabelas obligations, credit_card_bills criadas no schema Drizzle",
+    "accounts expandido com campos de cartão de crédito",
+    "transactions com creditCardBillId opcional",
+    "Tipos TypeScript atualizados (Obligation, CreditCardBill, enums)",
+    "Validações Zod para obligation e credit-card-bill criadas",
+    "Serviços de domínio funcionais: dates, obligations, credit-card-bills, cashflow, budget-impact",
+    "Testes unitários cobrindo 5 cenários principais do PRD",
+    "Data access modules criados para obligations e credit-card-bills",
+    "APIs REST funcionais para obligations e credit-card-bills",
+    "APIs de transactions e budgets atualizadas com novos filtros",
+    "Dashboard refatorado para usar dimensões corretas",
+    "UI de transações, obrigações e faturas implementada",
+    "Pipeline de importação atualizado",
+    "Todos os testes passando"
+  ],
+  "subtask_count": 25,
+  "completed_count": 25,
+  "status": "completed",
+  "completed_at": "2026-06-23T12:00:00Z"
+  "created_at": "2026-06-22T10:00:00Z",
+  "completed_at": null
+}

@@ -1,0 +1,32 @@
+{
+  "id": "dashboard-refactor-03",
+  "seq": "03",
+  "title": "Extract MetricCard.tsx component",
+  "status": "completed",
+  "depends_on": [],
+  "parallel": true,
+  "suggested_agent": "OpenFrontendSpecialist",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/ui/web/react-patterns.md",
+    ".opencode/context/ui/web/design-systems.md",
+    "DESIGN.md"
+  ],
+  "reference_files": [
+    "components/dashboard/DashboardView.tsx",
+    "components/dashboard/formatters.ts"
+  ],
+  "acceptance_criteria": [
+    "components/dashboard/MetricCard.tsx exists",
+    "Props: title (string), value (number), helper (string), tone ('default' | 'positive' | 'negative')",
+    "Uses shadcn/ui Card, CardHeader, CardTitle, CardContent",
+    "Tone maps: positive -> text-primary, negative -> text-destructive, default -> text-foreground",
+    "Imports formatCurrency from ./formatters",
+    "Component is < 50 lines",
+    "No inline CSS - uses Tailwind classes only",
+    "Type-check passes"
+  ],
+  "deliverables": [
+    "components/dashboard/MetricCard.tsx"
+  ]
+}

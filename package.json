@@ -4,11 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "dev:test-db": "docker compose -f docker-compose.test.yml up -d --wait postgres-test && DATABASE_URL=${TEST_DATABASE_URL:-postgresql://postgres:postgres@localhost:5433/personal_finance_test} npm run db:migrate && DATABASE_URL=${TEST_DATABASE_URL:-postgresql://postgres:postgres@localhost:5433/personal_finance_test} npm run dev",
+    "dev:test-db": "docker compose -f docker-compose.test.yml up -d --wait postgres-test && docker compose -f docker-compose.test.yml exec -T postgres-test sh -lc 'createdb -U \"$POSTGRES_USER\" personal_finance_dev_test 2>/dev/null || true' && DATABASE_URL=${DEV_DATABASE_URL:-postgresql://postgres:postgres@localhost:5433/personal_finance_dev_test} npm run db:push && DATABASE_URL=${DEV_DATABASE_URL:-postgresql://postgres:postgres@localhost:5433/personal_finance_dev_test} npm run dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "test": "TEST_DATABASE_URL=${TEST_DATABASE_URL:-postgresql://postgres:postgres@localhost:5433/personal_finance_test} node --no-warnings --test --test-concurrency=1 --experimental-strip-types 'lib/finance/*.test.ts' 'lib/import/*.test.ts' 'lib/validations/*.test.ts' 'lib/auth/*.test.ts' 'lib/db/*.test.ts'",
+    "test": "DATABASE_URL=${TEST_DATABASE_URL:-postgresql://postgres:postgres@localhost:5433/personal_finance_test} TEST_DATABASE_URL=${TEST_DATABASE_URL:-postgresql://postgres:postgres@localhost:5433/personal_finance_test} node --no-warnings --test --test-concurrency=1 --experimental-strip-types 'lib/finance/*.test.ts' 'lib/import/*.test.ts' 'lib/import/sources/*.test.ts' 'lib/validations/*.test.ts' 'lib/auth/*.test.ts' 'lib/db/*.test.ts'",
     "db:seed": "node --experimental-strip-types lib/db/seed.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
@@ -29,6 +29,7 @@
     "jose": "^6.2.3",
     "lucide-react": "^1.18.0",
     "next": "latest",
+    "pdfjs-dist": "^6.0.227",
     "postcss": "^8.5.15",
     "postgres": "^3.4.9",
     "radix-ui": "^1.5.0",
@@ -44,6 +45,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.61.1",
     "drizzle-kit": "^0.31.10",
     "eslint": "latest",
     "eslint-config-next": "latest"

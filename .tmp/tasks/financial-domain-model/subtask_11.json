@@ -1,0 +1,36 @@
+{
+  "id": "financial-domain-model-11",
+  "seq": "11",
+  "title": "Criar API /api/credit-card-bills com CRUD e ações",
+  "status": "completed",
+  "depends_on": ["06", "09"],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md"
+  ],
+  "reference_files": [
+    "app/api/transactions/route.ts",
+    "lib/db/credit-card-bills.ts",
+    "lib/finance/credit-card-bills.ts",
+    "lib/validations/credit-card-bill.ts"
+  ],
+  "acceptance_criteria": [
+    "GET /api/credit-card-bills lista faturas com filtros (accountId, status, year, month)",
+    "POST /api/credit-card-bills cria fatura",
+    "GET /api/credit-card-bills/[id] retorna fatura com transações vinculadas",
+    "PATCH /api/credit-card-bills/[id] atualiza fatura",
+    "POST /api/credit-card-bills/[id/close fecha fatura e calcula total",
+    "POST /api/credit-card-bills/[id/pay marca como paga",
+    "POST /api/credit-card-bills/[id/recalculate recalcula total",
+    "Todas as rotas protegidas por requireAuth",
+    "Validação Zod em todas as entradas"
+  ],
+  "deliverables": [
+    "app/api/credit-card-bills/route.ts",
+    "app/api/credit-card-bills/[id]/route.ts",
+    "app/api/credit-card-bills/[id]/close/route.ts",
+    "app/api/credit-card-bills/[id]/pay/route.ts",
+    "app/api/credit-card-bills/[id]/recalculate/route.ts"
+  ]
+}

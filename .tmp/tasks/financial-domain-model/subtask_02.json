@@ -1,0 +1,29 @@
+{
+  "id": "financial-domain-model-02",
+  "seq": "02",
+  "title": "Atualizar types/finance.ts com novos tipos",
+  "status": "completed",
+  "depends_on": ["01"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md"
+  ],
+  "reference_files": [
+    "types/finance.ts",
+    "lib/db/schema.ts"
+  ],
+  "acceptance_criteria": [
+    "ObligationType definido: 'payable' | 'receivable'",
+    "ObligationStatus definido: 'pending' | 'paid' | 'canceled'",
+    "CreditCardBillStatus definido: 'open' | 'closed' | 'pending' | 'paid' | 'canceled'",
+    "Interface Obligation criada com todos os campos do schema",
+    "Interface CreditCardBill criada com todos os campos do schema",
+    "Transaction atualizada com creditCardBillId opcional",
+    "Account atualizada com campos de cartão de crédito",
+    "Todos os tipos são derivados do schema Drizzle (inferSelect/inferInsert)"
+  ],
+  "deliverables": [
+    "types/finance.ts"
+  ]
+}

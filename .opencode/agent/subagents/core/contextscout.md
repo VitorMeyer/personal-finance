@@ -2,7 +2,7 @@
 name: ContextScout
 description: Discovers and recommends context files from .opencode/context/ ranked by priority. Suggests ExternalScout when a framework/library is mentioned but not found internally.
 mode: subagent
-model: openai/gpt-5.4-mini
+model: xiaomi-token-plan-sgp/mimo-v2.5-pro
 permission:
   read:
     "*": "allow"

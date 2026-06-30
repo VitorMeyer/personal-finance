@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,7 +13,7 @@ import { InlineCategorySelect } from "@/components/shared/InlineCategorySelect";
 import { TagPicker } from "@/components/shared/TagPicker";
 import { getImportInstallmentLabel } from "@/lib/import/sources";
 import type { Category, FinanceContext, Tag } from "@/types/finance";
-import type { EnrichedRow } from "@/types/import";
+import type { EnrichedRow, StatementMetadata } from "@/types/import";
 
 type PreviewStepProps = {
   rows: EnrichedRow[];
@@ -19,6 +21,11 @@ type PreviewStepProps = {
   categories: Category[];
   defaultAccountName?: string;
   tags: Tag[];
+  statementMetadata?: StatementMetadata;
+  currentAccountBalanceCents?: number;
+  balanceDifferenceCents?: number;
+  updateAccountBalance: boolean;
+  onUpdateAccountBalanceChange: (checked: boolean) => void;
   onRowUpdate: (index: number, updates: Partial<EnrichedRow>) => void;
   onCategoryCreated: (category: Category) => void;
   onTagCreated: (tag: Tag) => void;
@@ -38,6 +45,11 @@ export function PreviewStep({
   categories,
   defaultAccountName,
   tags,
+  statementMetadata,
+  currentAccountBalanceCents,
+  balanceDifferenceCents,
+  updateAccountBalance,
+  onUpdateAccountBalanceChange,
   onRowUpdate,
   onCategoryCreated,
   onTagCreated,
@@ -45,10 +57,15 @@ export function PreviewStep({
   onBack,
   isLoading,
 }: PreviewStepProps) {
+  const [largeImportReviewed, setLargeImportReviewed] = useState(false);
   const duplicateCount = rows.filter((row) => row.isDuplicate).length;
   const validCount = rows.length - duplicateCount;
   const incomeTotal = rows.filter((row) => row.type === "income").reduce((total, row) => total + row.amount, 0);
   const expenseTotal = rows.filter((row) => row.type === "expense").reduce((total, row) => total + row.amount, 0);
+  const invoiceSummary = getInvoiceSummary(rows);
+  const isLargeImport = rows.length > 50;
+  const canConfirm = validCount > 0 && (!isLargeImport || largeImportReviewed);
+  const canUpdateBalance = statementMetadata?.balanceUpdateEligibility === "current";
 
   return (
     <div className="space-y-6">
@@ -66,6 +83,83 @@ export function PreviewStep({
           {defaultAccountName && <p className="text-sm text-muted-foreground md:col-span-5">Conta padrão: <strong>{defaultAccountName}</strong></p>}
         </CardContent>
       </Card>
+
+      {invoiceSummary && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Resumo da fatura</CardTitle>
+            <CardDescription>
+              Pagamentos da fatura aparecem apenas como referência e não criam receita no dashboard.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-4 md:grid-cols-5">
+            <SummaryItem label="Compras" value={`${invoiceSummary.purchaseCount} · ${formatCurrency(invoiceSummary.purchaseTotal)}`} />
+            <SummaryItem label="Parcelas" value={`${invoiceSummary.installmentCount} · ${formatCurrency(invoiceSummary.installmentTotal)}`} />
+            <SummaryItem label="Pagamentos" value={`${invoiceSummary.paymentCount} · ${formatCurrency(invoiceSummary.paymentTotal)}`} tone="positive" />
+            <SummaryItem label="Créditos/estornos" value={`${invoiceSummary.refundCount} · ${formatCurrency(invoiceSummary.refundTotal)}`} tone="positive" />
+            <SummaryItem label="Taxas" value={`${invoiceSummary.feeCount} · ${formatCurrency(invoiceSummary.feeTotal)}`} tone="negative" />
+            {invoiceSummary.paymentCount > 0 && (
+              <p className="text-sm text-muted-foreground md:col-span-5">
+                Linhas de pagamento recebido serão tratadas separadamente; elas não entram como renda.
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {statementMetadata && (
+        <Card className={canUpdateBalance ? "border-primary/30" : "border-amber-500/40"}>
+          <CardHeader>
+            <CardTitle>Atualização de saldo da conta</CardTitle>
+            <CardDescription>
+              Apenas o extrato atual pode sobrescrever o saldo real da conta. Movimentações válidas ainda podem ser importadas.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid gap-4 md:grid-cols-5">
+              <SummaryItem label="Período do extrato" value={`${statementMetadata.periodStart} até ${statementMetadata.periodEnd}`} />
+              <SummaryItem label="Conta" value={statementMetadata.accountName ?? defaultAccountName ?? "—"} />
+              <SummaryItem
+                label="Saldo atual"
+                value={formatOptionalCurrency(currentAccountBalanceCents)}
+              />
+              <SummaryItem label="Saldo final PDF" value={formatCurrency(statementMetadata.closingBalanceCents)} />
+              <SummaryItem
+                label="Diferença"
+                value={formatOptionalCurrency(balanceDifferenceCents)}
+                tone={getMoneyTone(balanceDifferenceCents)}
+              />
+            </div>
+
+            <div className="rounded-lg border bg-muted/30 p-3">
+              <p className="text-sm font-medium text-foreground">Status: {getBalanceStatusLabel(statementMetadata.balanceUpdateEligibility)}</p>
+              {(statementMetadata.warningReason || statementMetadata.blockReason) && (
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {statementMetadata.blockReason ?? statementMetadata.warningReason}
+                </p>
+              )}
+            </div>
+
+            <label className={`flex items-start gap-3 rounded-lg border p-3 text-sm ${canUpdateBalance ? "bg-primary/5" : "bg-muted/20 text-muted-foreground"}`}>
+              <input
+                className="mt-1 size-4 accent-primary disabled:opacity-50"
+                type="checkbox"
+                checked={updateAccountBalance && canUpdateBalance}
+                disabled={!canUpdateBalance}
+                onChange={(event) => onUpdateAccountBalanceChange(event.target.checked)}
+              />
+              <span>
+                <span className="block font-medium text-foreground">Atualizar saldo da conta com o saldo final do extrato</span>
+                <span className="mt-1 block">
+                  {canUpdateBalance
+                    ? "Esta opção será enviada na confirmação. A senha do PDF não é armazenada."
+                    : "Saldo bloqueado para este extrato; somente as movimentações serão importadas."}
+                </span>
+              </span>
+            </label>
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader>
@@ -141,18 +235,81 @@ export function PreviewStep({
             </Table>
             <ScrollBar orientation="horizontal" />
           </ScrollArea>
-          {rows.length > 50 && <p className="mt-3 text-sm text-muted-foreground">Mostrando primeiras 50 linhas de {rows.length}</p>}
+          {isLargeImport && (
+            <div className="mt-3 space-y-3 rounded-md border bg-muted/30 p-3">
+              <p className="text-sm text-muted-foreground">
+                Mostrando primeiras 50 linhas de {rows.length}. Revise totais e arquivo original antes de confirmar.
+              </p>
+              <label className="flex items-start gap-2 text-sm text-foreground">
+                <input
+                  className="mt-1 size-4 accent-primary"
+                  type="checkbox"
+                  checked={largeImportReviewed}
+                  onChange={(event) => setLargeImportReviewed(event.target.checked)}
+                />
+                Confirmo que revisei a amostra, os totais e o arquivo completo desta importação grande.
+              </label>
+            </div>
+          )}
         </CardContent>
       </Card>
 
       <div className="flex justify-end gap-2">
         <Button type="button" variant="outline" onClick={onBack}>Voltar</Button>
-        <Button type="button" onClick={onConfirm} disabled={isLoading || validCount === 0}>
+        <Button type="button" onClick={onConfirm} disabled={isLoading || !canConfirm}>
           {isLoading ? "Importando..." : `Confirmar ${validCount} transações`}
         </Button>
       </div>
     </div>
   );
+}
+
+function getInvoiceSummary(rows: EnrichedRow[]) {
+  const invoiceRows = rows.filter((row) => row.invoiceMeta || row.rowKind?.startsWith("invoice_"));
+  if (!invoiceRows.length) return null;
+
+  return {
+    purchaseCount: countByKinds(invoiceRows, ["invoice_purchase"]),
+    purchaseTotal: sumByKinds(invoiceRows, ["invoice_purchase"]),
+    installmentCount: countByKinds(invoiceRows, ["invoice_installment"]),
+    installmentTotal: sumByKinds(invoiceRows, ["invoice_installment"]),
+    paymentCount: countByKinds(invoiceRows, ["invoice_payment"]),
+    paymentTotal: sumByKinds(invoiceRows, ["invoice_payment"]),
+    refundCount: countByKinds(invoiceRows, ["invoice_refund"]),
+    refundTotal: sumByKinds(invoiceRows, ["invoice_refund"]),
+    feeCount: countByKinds(invoiceRows, ["invoice_fee"]),
+    feeTotal: sumByKinds(invoiceRows, ["invoice_fee"]),
+  };
+}
+
+function countByKinds(rows: EnrichedRow[], kinds: string[]) {
+  return rows.filter((row) => row.rowKind && kinds.includes(row.rowKind)).length;
+}
+
+function sumByKinds(rows: EnrichedRow[], kinds: string[]) {
+  return rows
+    .filter((row) => row.rowKind && kinds.includes(row.rowKind))
+    .reduce((total, row) => total + row.amount, 0);
+}
+
+function formatOptionalCurrency(value?: number) {
+  return value === undefined ? "—" : formatCurrency(value);
+}
+
+function getMoneyTone(value?: number): "default" | "positive" | "negative" {
+  if (!value) return "default";
+  return value > 0 ? "positive" : "negative";
+}
+
+function getBalanceStatusLabel(status: StatementMetadata["balanceUpdateEligibility"]) {
+  const labels = {
+    current: "extrato atual — saldo pode ser atualizado",
+    older: "extrato antigo — saldo não será sobrescrito",
+    future: "extrato futuro — saldo bloqueado",
+    out_of_order: "extrato fora de ordem — saldo bloqueado",
+  } satisfies Record<StatementMetadata["balanceUpdateEligibility"], string>;
+
+  return labels[status];
 }
 
 function SummaryItem({ label, value, tone = "default" }: { label: string; value: string; tone?: "default" | "positive" | "negative" }) {

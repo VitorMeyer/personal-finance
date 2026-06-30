@@ -1,0 +1,33 @@
+{
+  "id": "dashboard-refactor-04",
+  "seq": "04",
+  "title": "Extract ProgressBar and BudgetStatusBadge components",
+  "status": "pending",
+  "depends_on": [],
+  "parallel": true,
+  "suggested_agent": "OpenFrontendSpecialist",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/ui/web/react-patterns.md",
+    ".opencode/context/ui/web/design-systems.md",
+    "DESIGN.md"
+  ],
+  "reference_files": [
+    "components/dashboard/DashboardView.tsx",
+    "types/finance.ts"
+  ],
+  "acceptance_criteria": [
+    "components/dashboard/ProgressBar.tsx exists with props: value (number), status (BudgetUsageStatus)",
+    "components/dashboard/BudgetStatusBadge.tsx exists with props: status (BudgetUsageStatus)",
+    "statusConfig constant moved to BudgetStatusBadge or shared constants",
+    "ProgressBar uses shadcn/ui progress primitives or Tailwind",
+    "BudgetStatusBadge uses shadcn/ui Badge",
+    "Both components < 40 lines each",
+    "No inline CSS - uses Tailwind classes only",
+    "Type-check passes"
+  ],
+  "deliverables": [
+    "components/dashboard/ProgressBar.tsx",
+    "components/dashboard/BudgetStatusBadge.tsx"
+  ]
+}

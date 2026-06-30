@@ -1,0 +1,52 @@
+{
+  "id": "dashboard-refactor",
+  "name": "Dashboard Refactoring",
+  "status": "active",
+  "objective": "Refactor dashboard into unified view with extracted components, hooks, stacked planned-vs-actual chart, and 100% shadcn/ui",
+  "context_files": [
+    ".opencode/context/project-intelligence/technical-domain.md",
+    ".opencode/context/project-intelligence/financial-domain-model.md",
+    ".opencode/context/project-intelligence/decisions-log.md",
+    ".opencode/context/core/standards/code-quality.md",
+    "DESIGN.md",
+    ".opencode/context/ui/web/react-patterns.md",
+    ".opencode/context/project-intelligence/business-tech-bridge.md",
+    ".opencode/context/ui/web/design-systems.md",
+    ".opencode/context/core/workflows/feature-breakdown.md",
+    ".opencode/context/development/principles/clean-code.md",
+    ".opencode/context/project-intelligence/navigation.md"
+  ],
+  "reference_files": [
+    "components/dashboard/DashboardView.tsx",
+    "components/dashboard/DashboardCharts.tsx",
+    "components/dashboard/FinancialMetricCard.tsx",
+    "components/dashboard/TransactionInsightCards.tsx",
+    "components/dashboard/TransactionList.tsx",
+    "components/dashboard/TransactionItem.tsx",
+    "components/dashboard/PortfolioHeader.tsx",
+    "components/dashboard/MiniChart.tsx",
+    "components/dashboard/formatters.ts",
+    "app/page.tsx",
+    "lib/finance/dashboard-charts.ts",
+    "lib/finance/cashflow.ts",
+    "lib/finance/credit-card-bills.ts",
+    "lib/budgets/calculations.ts",
+    "types/finance.ts",
+    "lib/db/data-access.ts"
+  ],
+  "exit_criteria": [
+    "DashboardView.tsx < 100 lines, no inline sub-components",
+    "3 tabs removed, single unified view implemented",
+    "Monthly cashflow chart shows stacked bars planned vs actual",
+    "Credit card expenses use payment date (dueDate/expectedPaymentDate)",
+    "All dashboard components use shadcn/ui (no pure CSS)",
+    "Custom hooks extracted and functional",
+    "date-utils.ts and transaction-utils.ts created and used by all callers",
+    "app/page.tsx updated with new interface",
+    "No type regressions (type-check passes)",
+    "Orphaned components (FinancialMetricCard) removed or migrated"
+  ],
+  "subtask_count": 15,
+  "completed_count": 0,
+  "created_at": "2026-06-24T10:00:00.000Z"
+}

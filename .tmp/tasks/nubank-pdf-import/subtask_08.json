@@ -1,0 +1,43 @@
+{
+  "id": "nubank-pdf-import-08",
+  "seq": "08",
+  "title": "Add PDF upload and password input to import UI",
+  "status": "completed",
+  "depends_on": ["02"],
+  "parallel": true,
+  "suggested_agent": "OpenFrontendSpecialist",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/workflows/component-planning.md",
+    "AGENTS.md",
+    "DESIGN.md"
+  ],
+  "reference_files": [
+    "docs/prd-nubank-pdf-import.md",
+    "components/import/FileUploadStep.tsx",
+    "components/import/ImportWizard.tsx",
+    "types/import.ts",
+    "lib/validations/import.ts"
+  ],
+  "acceptance_criteria": [
+    "File upload accepts .csv, .txt, and .pdf while preserving CSV behavior",
+    "PDF files larger than 5 MB are blocked client-side with a clear message before parse request",
+    "PDF files are read as base64/ArrayBuffer-compatible payload, not text",
+    "Optional password field appears for PDF import and is sent only to parse request",
+    "PDF statement import cannot be selected as credit_card_invoice",
+    "Follows DESIGN.md with visible labels, semantic tokens, accessible focus, and responsive layout",
+    "Responsive at all breakpoints"
+  ],
+  "deliverables": [
+    "components/import/FileUploadStep.tsx",
+    "components/import/ImportWizard.tsx"
+  ],
+  "validation_steps": [
+    "npm run lint",
+    "npm run build"
+  ],
+  "agent_id": null,
+  "started_at": "2026-06-26T20:42:11Z",
+  "completed_at": "2026-06-26T20:42:11Z",
+  "completion_summary": "Updated import UI to support CSV/TXT/PDF uploads, PDF-only password input, client-side 5 MB PDF limit, Data URL PDF reads, parse request metadata, and PDF statement-only enforcement while preserving CSV behavior."
+}

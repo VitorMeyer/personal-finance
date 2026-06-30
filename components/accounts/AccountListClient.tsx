@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { useState } from "react";
 import { CreditCard, Landmark, Pencil, Plus, Wallet } from "lucide-react";
 import { useFinancialContext } from "@/components/financial-context-provider";
 import type { Account, FinanceContext } from "@/types/finance";
@@ -8,6 +8,7 @@ import { formatCurrency } from "@/components/dashboard/formatters";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { AccountDrawer } from "./AccountDrawer";
 
 type AccountListClientProps = {
   initialAccounts: Account[];
@@ -49,25 +50,65 @@ const accountIcons = {
 const sumBalances = (accounts: readonly Account[]) =>
   accounts.reduce((total, account) => total + account.balance, 0);
 
+const contextTitle: Record<FinanceContext, string> = {
+  business: "Empresa",
+  personal: "Pessoal",
+};
+
 export function AccountListClient({ initialAccounts }: AccountListClientProps) {
   const { context } = useFinancialContext();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [editingAccount, setEditingAccount] = useState<Account | undefined>(undefined);
+  const [defaultType, setDefaultType] = useState<Account["type"] | undefined>(undefined);
+
+  const openCreateDrawer = (type?: Account["type"]) => {
+    setEditingAccount(undefined);
+    setDefaultType(type);
+    setDrawerOpen(true);
+  };
+
+  const openEditDrawer = (account: Account) => {
+    setEditingAccount(account);
+    setDefaultType(undefined);
+    setDrawerOpen(true);
+  };
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Contas</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Contas · {contextTitle[context]}</h1>
         <p className="text-sm text-muted-foreground">Organize contas bancárias, caixas, investimentos e cartões.</p>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Contexto ativo: <span className="font-medium text-foreground">{contextContent[context].title}</span>
-        </p>
       </div>
 
-      <AccountsContextView accounts={initialAccounts} context={context} />
+      <AccountsContextView
+        accounts={initialAccounts}
+        context={context}
+        onNewAccount={openCreateDrawer}
+        onEditAccount={openEditDrawer}
+      />
+
+      <AccountDrawer
+        open={drawerOpen}
+        onOpenChange={setDrawerOpen}
+        accounts={initialAccounts}
+        account={editingAccount}
+        defaultType={defaultType}
+      />
     </div>
   );
 }
 
-function AccountsContextView({ accounts, context }: { accounts: Account[]; context: FinanceContext }) {
+function AccountsContextView({
+  accounts,
+  context,
+  onNewAccount,
+  onEditAccount,
+}: {
+  accounts: Account[];
+  context: FinanceContext;
+  onNewAccount: (type?: Account["type"]) => void;
+  onEditAccount: (account: Account) => void;
+}) {
   const contextAccounts = accounts.filter((account) => account.context === context);
   const cards = contextAccounts.filter((account) => account.type === "credit_card");
   const normalAccounts = contextAccounts.filter((account) => normalAccountTypes.has(account.type));
@@ -81,11 +122,9 @@ function AccountsContextView({ accounts, context }: { accounts: Account[]; conte
             <CardTitle>{content.title}</CardTitle>
             <CardDescription>{content.description}</CardDescription>
           </div>
-          <Button asChild>
-            <Link href="/settings/accounts/new">
-              <Plus className="size-4" aria-hidden="true" />
-              Nova conta
-            </Link>
+          <Button onClick={() => onNewAccount()}>
+            <Plus className="size-4" aria-hidden="true" />
+            Nova conta
           </Button>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-3">
@@ -100,6 +139,7 @@ function AccountsContextView({ accounts, context }: { accounts: Account[]; conte
         description="Contas correntes, poupança, dinheiro, investimentos e empréstimos."
         accounts={normalAccounts}
         emptyText="Nenhuma conta cadastrada para este contexto."
+        onEditAccount={onEditAccount}
       />
 
       <AccountSection
@@ -107,6 +147,8 @@ function AccountsContextView({ accounts, context }: { accounts: Account[]; conte
         description="Cartões de crédito vinculados a este contexto."
         accounts={cards}
         emptyText="Nenhum cartão cadastrado para este contexto."
+        onEditAccount={onEditAccount}
+        onNewCard={() => onNewAccount("credit_card")}
       />
     </div>
   );
@@ -126,21 +168,35 @@ function AccountSection({
   description,
   accounts,
   emptyText,
+  onEditAccount,
+  onNewCard,
 }: {
   title: string;
   description: string;
   accounts: Account[];
   emptyText: string;
+  onEditAccount: (account: Account) => void;
+  onNewCard?: () => void;
 }) {
   return (
     <section className="space-y-3">
-      <div>
-        <h2 className="text-lg font-semibold">{title}</h2>
-        <p className="text-sm text-muted-foreground">{description}</p>
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <h2 className="text-lg font-semibold">{title}</h2>
+          <p className="text-sm text-muted-foreground">{description}</p>
+        </div>
+        {onNewCard && (
+          <Button size="sm" onClick={onNewCard}>
+            <Plus className="size-4" aria-hidden="true" />
+            Novo cartão
+          </Button>
+        )}
       </div>
       {accounts.length ? (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {accounts.map((account) => <AccountCard key={account.id} account={account} />)}
+          {accounts.map((account) => (
+            <AccountCard key={account.id} account={account} onEdit={() => onEditAccount(account)} />
+          ))}
         </div>
       ) : (
         <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">{emptyText}</div>
@@ -149,7 +205,7 @@ function AccountSection({
   );
 }
 
-function AccountCard({ account }: { account: Account }) {
+function AccountCard({ account, onEdit }: { account: Account; onEdit: () => void }) {
   const Icon = accountIcons[account.type];
   const isCreditCard = account.type === "credit_card";
 
@@ -183,11 +239,9 @@ function AccountCard({ account }: { account: Account }) {
           </p>
           <p className="text-xs text-muted-foreground">Moeda: {account.currency}</p>
         </div>
-        <Button asChild variant="outline" className="w-full">
-          <Link href={`/settings/accounts/${account.id}/edit`}>
-            <Pencil className="size-4" aria-hidden="true" />
-            Editar
-          </Link>
+        <Button variant="outline" className="w-full" onClick={onEdit}>
+          <Pencil className="size-4" aria-hidden="true" />
+          Editar
         </Button>
       </CardContent>
     </Card>

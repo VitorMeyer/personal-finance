@@ -1,0 +1,31 @@
+{
+  "id": "financial-domain-model-23",
+  "seq": "23",
+  "title": "Criar testes de integração para cenários do PRD",
+  "status": "completed",
+  "depends_on": ["10", "11", "12"],
+  "parallel": false,
+  "suggested_agent": "TestEngineer",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/project-intelligence/financial-domain-model.md"
+  ],
+  "reference_files": [
+    ".planning/PRD-financial-domain-model.md",
+    "lib/finance/obligations.test.ts",
+    "lib/finance/credit-card-bills.test.ts",
+    "lib/finance/cashflow.test.ts",
+    "lib/finance/budget-impact.test.ts"
+  ],
+  "acceptance_criteria": [
+    "CA01: Compra cartão 23/06 com fatura 28/07 → consumo junho, orçamento julho, caixa previsto julho",
+    "CA02: PIX 10/06 → consumo/orçamento/caixa junho",
+    "CA03: Boleto 20/06 vencendo 05/07 → consumo junho, orçamento previsto julho, caixa só quando pago",
+    "CA04: Fatura paga → cria movimento de caixa e não duplica consumo",
+    "CA05: Atraso → pending && dueDate < today deriva overdue",
+    "Todos os cenários passam com dados de teste realistas"
+  ],
+  "deliverables": [
+    "lib/finance/integration.test.ts"
+  ]
+}

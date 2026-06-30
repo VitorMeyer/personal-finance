@@ -1,0 +1,30 @@
+{
+  "id": "financial-domain-model-22",
+  "seq": "22",
+  "title": "Atualizar pipeline de importação para novos modelos",
+  "status": "completed",
+  "depends_on": ["03", "09"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md"
+  ],
+  "reference_files": [
+    "app/api/import/parse/route.ts",
+    "app/api/import/confirm/route.ts",
+    "lib/validations/import.ts",
+    "lib/validations/transaction.ts"
+  ],
+  "acceptance_criteria": [
+    "Importação de transações cria obligation quando aplicável",
+    "Importação de cartão vincula transação à fatura correta",
+    "Status e datas (dueDate, paidAt) são inferidos corretamente",
+    "Validação usa schemas atualizados",
+    "Preview mostra dimensão correta (consumo vs obrigação)"
+  ],
+  "deliverables": [
+    "app/api/import/parse/route.ts",
+    "app/api/import/confirm/route.ts",
+    "lib/validations/import.ts"
+  ]
+}

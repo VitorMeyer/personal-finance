@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getAllAccounts, createAccount } from "@/lib/db/data-access";
+import { AccountValidationError, getAllAccounts, createAccount } from "@/lib/db/data-access";
 import { createAccountSchema } from "@/lib/validations/account";
 import { AuthError, requireAuth, unauthorizedResponse } from "@/lib/auth/middleware";
 
@@ -35,6 +35,13 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const account = await createAccount(user.id, parsed.data);
-  return NextResponse.json(account, { status: 201 });
+  try {
+    const account = await createAccount(user.id, parsed.data);
+    return NextResponse.json(account, { status: 201 });
+  } catch (error) {
+    if (error instanceof AccountValidationError) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+    throw error;
+  }
 }

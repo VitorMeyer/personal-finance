@@ -1,0 +1,41 @@
+{
+  "id": "nubank-pdf-import-02",
+  "seq": "02",
+  "title": "Add import contracts for nubank-pdf payloads and metadata",
+  "status": "completed",
+  "depends_on": ["01"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/workflows/component-planning.md",
+    "AGENTS.md"
+  ],
+  "reference_files": [
+    "docs/prd-nubank-pdf-import.md",
+    "types/import.ts",
+    "types/finance.ts",
+    "lib/validations/import.ts",
+    "lib/import/document-mode.ts",
+    "package.json"
+  ],
+  "acceptance_criteria": [
+    "ImportSource includes nubank-pdf without changing existing CSV source semantics",
+    "Parse request schema supports PDF/base64 content up to 5 MB, fileName or fileType as needed, optional password, and statement documentType",
+    "Confirm request schema supports statementMetadata and balance update intent without accepting persisted password, and models current-statement-only balance eligibility",
+    "StatementMetadata type includes source, bankName, periodStart, periodEnd, openingBalanceCents optional, closingBalanceCents, accountName optional, accountDocument optional, balanceWillBeUpdated, balanceUpdateEligibility current|older|future|out_of_order, and warning/block reason fields if needed",
+    "Existing CSV validation tests remain valid"
+  ],
+  "deliverables": [
+    "types/import.ts",
+    "lib/validations/import.ts"
+  ],
+  "validation_steps": [
+    "npm run test -- lib/validations/import.test.ts if supported, otherwise npm run test",
+    "npm run lint"
+  ],
+  "agent_id": null,
+  "started_at": "2026-06-26T00:00:00-03:00",
+  "completed_at": "2026-06-26T00:00:00-03:00",
+  "completion_summary": "Added nubank-pdf import source, StatementMetadata and balance update eligibility contracts, PDF parse request fields with optional in-memory password, 5 MB base64 validation, statement-only guard for nubank-pdf, confirm request statement metadata/update intent, and enriched row statement metadata. Validation: npm run test passed (139/139); npm run lint passed with warnings only after fixing two preexisting lint errors."
+}

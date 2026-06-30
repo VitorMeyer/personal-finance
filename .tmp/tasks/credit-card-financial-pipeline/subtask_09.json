@@ -1,0 +1,30 @@
+{
+  "id": "credit-card-financial-pipeline-09",
+  "seq": "09",
+  "title": "Update import confirm to link to bills",
+  "status": "completed",
+  "depends_on": ["05"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/project-intelligence/financial-domain-model.md",
+    ".opencode/context/project-intelligence/decisions-log.md",
+    ".opencode/context/project-intelligence/technical-domain.md"
+  ],
+  "reference_files": [
+    "app/api/import/confirm/route.ts",
+    "lib/import/normalizer.ts",
+    "lib/finance/credit-card-pipeline.ts",
+    "lib/db/data-access.ts"
+  ],
+  "acceptance_criteria": [
+    "import/confirm detects credit card transactions (accountId is credit_card type)",
+    "For each credit card row, calls getOrCreateBillForDate",
+    "Sets creditCardBillId on created transaction",
+    "Bill total recalculated after import batch",
+    "Non-credit-card transactions unchanged"
+  ],
+  "deliverables": [
+    "app/api/import/confirm/route.ts"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "credit-card-financial-pipeline-04",
+  "seq": "04",
+  "title": "Create credit-card-pipeline.ts service core",
+  "status": "completed",
+  "depends_on": ["01", "02"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/project-intelligence/financial-domain-model.md",
+    ".opencode/context/project-intelligence/decisions-log.md",
+    ".opencode/context/project-intelligence/technical-domain.md"
+  ],
+  "reference_files": [
+    "lib/finance/credit-card-bills.ts",
+    "lib/db/credit-card-bills.ts",
+    "lib/db/data-access.ts",
+    "types/finance.ts"
+  ],
+  "acceptance_criteria": [
+    "File lib/finance/credit-card-pipeline.ts exists",
+    "Exports type CardPurchaseInput with userId, accountId, categoryId, description, amount, date, installmentCount, context",
+    "Exports type InstallmentPlanResult with plan and transactions array",
+    "Exports getOrCreateBillForDate(userId, accountId, date) that finds or creates bill for the reference month",
+    "Function uses calculateBillPeriod from credit-card-bills.ts",
+    "Function persists new bill via db.insert if not found",
+    "Function returns CreditCardBill with id",
+    "TypeScript strict passes"
+  ],
+  "deliverables": [
+    "lib/finance/credit-card-pipeline.ts"
+  ]
+}

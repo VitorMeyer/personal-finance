@@ -1,0 +1,29 @@
+{
+  "id": "financial-domain-model-25",
+  "seq": "25",
+  "title": "Validação final e testes de regressão",
+  "status": "completed",
+  "depends_on": ["14", "18", "19", "20", "21", "22", "23"],
+  "parallel": false,
+  "suggested_agent": "TestEngineer",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/project-intelligence/financial-domain-model.md"
+  ],
+  "reference_files": [
+    ".planning/PRD-financial-domain-model.md"
+  ],
+  "acceptance_criteria": [
+    "Todos os testes unitários passam (npm test)",
+    "Build completa sem erros (npm run build)",
+    "Dashboard mostra dados corretos por dimensão",
+    "Obrigações CRUD funcional via UI",
+    "Faturas CRUD funcional via UI",
+    "Importação funciona com novos modelos",
+    "Nenhuma regressão em funcionalidades existentes",
+    "Documentação atualizada se necessário"
+  ],
+  "deliverables": [
+    "TEST_REPORT.md"
+  ]
+}

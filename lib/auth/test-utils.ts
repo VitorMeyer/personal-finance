@@ -14,6 +14,9 @@ const RESET_TABLES = [
   "monthly_budgets",
   "transaction_tags",
   "transactions",
+  "obligations",
+  "installment_plans",
+  "credit_card_bills",
   "import_batches",
   "tags",
   "categories",
@@ -65,6 +68,11 @@ const CREATE_TABLE_STATEMENTS = [
     balance integer NOT NULL DEFAULT 0,
     currency text NOT NULL DEFAULT 'BRL',
     institution text,
+    credit_card_opening_day integer,
+    credit_card_due_day integer,
+    credit_card_payment_day integer,
+    payment_account_id text REFERENCES accounts(id) ON DELETE SET NULL,
+    credit_limit integer,
     is_active boolean NOT NULL DEFAULT true
   )`,
   "CREATE INDEX IF NOT EXISTS accounts_user_id_context_idx ON accounts (user_id, context)",
@@ -95,6 +103,47 @@ const CREATE_TABLE_STATEMENTS = [
     imported_at text NOT NULL
   )`,
   "CREATE INDEX IF NOT EXISTS import_batches_user_id_imported_at_idx ON import_batches (user_id, imported_at)",
+  `CREATE TABLE IF NOT EXISTS credit_card_bills (
+    id text PRIMARY KEY,
+    user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    account_id text NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    reference_year integer NOT NULL,
+    reference_month integer NOT NULL,
+    opening_date text NOT NULL,
+    closing_date text NOT NULL,
+    due_date text NOT NULL,
+    expected_payment_date text NOT NULL,
+    paid_at text,
+    status text NOT NULL DEFAULT 'open',
+    total_amount integer NOT NULL DEFAULT 0,
+    payment_transaction_id text,
+    created_at text NOT NULL,
+    updated_at text NOT NULL
+  )`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS credit_card_bills_user_account_reference_idx
+    ON credit_card_bills (user_id, account_id, reference_year, reference_month)`,
+  "CREATE INDEX IF NOT EXISTS credit_card_bills_user_id_period_idx ON credit_card_bills (user_id, reference_year, reference_month)",
+  "CREATE INDEX IF NOT EXISTS credit_card_bills_user_id_status_due_date_idx ON credit_card_bills (user_id, status, due_date)",
+  `CREATE TABLE IF NOT EXISTS installment_plans (
+    id text PRIMARY KEY,
+    user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    account_id text NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    category_id text NOT NULL REFERENCES categories(id) ON DELETE RESTRICT,
+    context text NOT NULL,
+    description text NOT NULL,
+    purchase_date text NOT NULL,
+    total_amount integer NOT NULL,
+    installment_amount integer NOT NULL,
+    installment_count integer NOT NULL,
+    first_installment_number integer NOT NULL DEFAULT 1,
+    import_source text,
+    import_group_key text,
+    status text NOT NULL DEFAULT 'active',
+    created_at text NOT NULL,
+    updated_at text NOT NULL
+  )`,
+  "CREATE INDEX IF NOT EXISTS installment_plans_user_id_status_idx ON installment_plans (user_id, status)",
+  "CREATE INDEX IF NOT EXISTS installment_plans_user_id_import_group_key_idx ON installment_plans (user_id, import_group_key)",
   `CREATE TABLE IF NOT EXISTS transactions (
     id text PRIMARY KEY,
     user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -109,16 +158,41 @@ const CREATE_TABLE_STATEMENTS = [
     account_id text,
     import_batch_id text,
     import_source text,
+    credit_card_bill_id text REFERENCES credit_card_bills(id) ON DELETE SET NULL,
+    installment_plan_id text REFERENCES installment_plans(id) ON DELETE SET NULL,
+    installment_number integer,
+    installment_count integer,
+    source_transaction_id text,
+    projection_status text,
+    purchase_date text,
     recurrence_json text,
     installment_json text,
     reimbursement_json text
   )`,
   "CREATE INDEX IF NOT EXISTS transactions_user_id_date_idx ON transactions (user_id, date)",
   "CREATE INDEX IF NOT EXISTS transactions_user_id_context_date_idx ON transactions (user_id, context, date)",
+  "CREATE INDEX IF NOT EXISTS transactions_credit_card_bill_id_idx ON transactions (credit_card_bill_id)",
+  "CREATE INDEX IF NOT EXISTS transactions_user_id_installment_plan_id_idx ON transactions (user_id, installment_plan_id)",
+  "CREATE INDEX IF NOT EXISTS transactions_user_id_projection_status_idx ON transactions (user_id, projection_status)",
   `CREATE TABLE IF NOT EXISTS transaction_tags (
     transaction_id text NOT NULL,
     tag_id text NOT NULL
   )`,
+  `CREATE TABLE IF NOT EXISTS obligations (
+    id text PRIMARY KEY,
+    user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    transaction_id text REFERENCES transactions(id) ON DELETE SET NULL,
+    credit_card_bill_id text REFERENCES credit_card_bills(id) ON DELETE SET NULL,
+    type text NOT NULL,
+    status text NOT NULL DEFAULT 'pending',
+    amount integer NOT NULL,
+    due_date text NOT NULL,
+    paid_at text,
+    created_at text NOT NULL,
+    updated_at text NOT NULL
+  )`,
+  "CREATE INDEX IF NOT EXISTS obligations_user_id_due_date_idx ON obligations (user_id, due_date)",
+  "CREATE INDEX IF NOT EXISTS obligations_user_id_status_due_date_idx ON obligations (user_id, status, due_date)",
   `CREATE TABLE IF NOT EXISTS monthly_budgets (
     id text PRIMARY KEY,
     user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -164,6 +238,22 @@ const CREATE_TABLE_STATEMENTS = [
     ON savings_goal_contributions (goal_id, year, month)`,
 ] as const;
 
+const ALTER_TABLE_STATEMENTS = [
+  "ALTER TABLE accounts ADD COLUMN IF NOT EXISTS credit_card_opening_day integer",
+  "ALTER TABLE accounts ADD COLUMN IF NOT EXISTS credit_card_due_day integer",
+  "ALTER TABLE accounts ADD COLUMN IF NOT EXISTS credit_card_payment_day integer",
+  "ALTER TABLE accounts ADD COLUMN IF NOT EXISTS payment_account_id text",
+  "ALTER TABLE accounts ADD COLUMN IF NOT EXISTS credit_limit integer",
+  "ALTER TABLE transactions ADD COLUMN IF NOT EXISTS credit_card_bill_id text",
+  "ALTER TABLE transactions ADD COLUMN IF NOT EXISTS installment_plan_id text",
+  "ALTER TABLE transactions ADD COLUMN IF NOT EXISTS installment_number integer",
+  "ALTER TABLE transactions ADD COLUMN IF NOT EXISTS installment_count integer",
+  "ALTER TABLE transactions ADD COLUMN IF NOT EXISTS source_transaction_id text",
+  "ALTER TABLE transactions ADD COLUMN IF NOT EXISTS projection_status text",
+  "ALTER TABLE transactions ADD COLUMN IF NOT EXISTS purchase_date text",
+  "ALTER TABLE import_batches ADD COLUMN IF NOT EXISTS statement_metadata_json text",
+] as const;
+
 type PostgresClient = ReturnType<typeof postgres>;
 
 type AuthTestEnv = {
@@ -202,6 +292,10 @@ const createClient = (databaseUrl: string) =>
 
 const migrateAuthTestDatabase = async (sql: PostgresClient) => {
   for (const statement of CREATE_TABLE_STATEMENTS) {
+    await sql.unsafe(statement);
+  }
+
+  for (const statement of ALTER_TABLE_STATEMENTS) {
     await sql.unsafe(statement);
   }
 };

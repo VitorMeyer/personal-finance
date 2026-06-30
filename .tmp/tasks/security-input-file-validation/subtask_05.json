@@ -1,0 +1,35 @@
+{
+  "id": "security-input-file-validation-05",
+  "seq": "05",
+  "title": "Strengthen frontend file upload validation",
+  "status": "completed",
+  "depends_on": ["01"],
+  "parallel": true,
+  "suggested_agent": "OpenFrontendSpecialist",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/security-patterns.md",
+    ".opencode/context/project-intelligence/technical-domain.md",
+    "graphify-out/GRAPH_REPORT.md"
+  ],
+  "reference_files": [
+    "docs/prd-security-input-and-file-validation.md",
+    "components/import/FileUploadStep.tsx",
+    "lib/validations/import.ts"
+  ],
+  "acceptance_criteria": [
+    "FileUploadStep validates filename length before FileReader runs.",
+    "FileUploadStep validates allowed extensions and compatible MIME type for PDF, CSV, and TXT before reading.",
+    "FileUploadStep validates PDF and CSV/TXT size before reading.",
+    "Invalid file selection clears input and displays clear safe user-facing error.",
+    "PDF password state is cleared after parse attempt and not shown in error text.",
+    "Responsive at all breakpoints.",
+    "Validation command passes: npm run lint -- --no-cache"
+  ],
+  "deliverables": [
+    "components/import/FileUploadStep.tsx"
+  ],
+  "validation_commands": [
+    "npm run lint -- --no-cache"
+  ]
+}

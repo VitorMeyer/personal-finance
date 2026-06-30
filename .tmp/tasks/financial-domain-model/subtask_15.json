@@ -1,0 +1,31 @@
+{
+  "id": "financial-domain-model-15",
+  "seq": "15",
+  "title": "Atualizar TransactionForm com suporte a cartão e status",
+  "status": "completed",
+  "depends_on": ["03", "11"],
+  "parallel": true,
+  "suggested_agent": "OpenFrontendSpecialist",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/ui/web/ui-styling-standards.md"
+  ],
+  "reference_files": [
+    "DESIGN.md",
+    "components/transactions/TransactionForm.tsx",
+    "lib/validations/transaction.ts",
+    "app/api/transactions/route.ts"
+  ],
+  "acceptance_criteria": [
+    "Formulário permite selecionar status (pending, paid, canceled)",
+    "Campo paidAt aparece quando status=paid",
+    "Campo dueDate aparece quando status=pending",
+    "Campo creditCardBillId é preenchido automaticamente para cartão",
+    "Validação Zod aplicada no client e server",
+    "UX clara sobre impacto de cada status",
+    "Follows 4-stage design workflow"
+  ],
+  "deliverables": [
+    "components/transactions/TransactionForm.tsx"
+  ]
+}

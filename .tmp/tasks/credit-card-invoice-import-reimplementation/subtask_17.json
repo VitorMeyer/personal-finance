@@ -1,0 +1,43 @@
+{
+  "id": "credit-card-invoice-import-reimplementation-17",
+  "seq": "17",
+  "title": "Add repair or delete-and-reimport flow for bad batch",
+  "description": "Provide a safe script or documented operational flow to remove/repair the bad Nubank import batch and reimport after fixes stabilize.",
+  "status": "completed",
+  "depends_on": [
+    "16"
+  ],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": "2026-06-26T12:25:27.121Z",
+  "completion_summary": "Added dry-run/apply repair script and runbook for scoped bad Nubank batch deletion and reimport; typecheck/tests pass.",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/test-coverage.md"
+  ],
+  "reference_files": [
+    "lib/db/schema.ts",
+    "lib/db/data-access.ts",
+    "Nubank_2026-06-28.csv"
+  ],
+  "files": [
+    "repair script or docs",
+    "optional test for dry-run behavior"
+  ],
+  "acceptance_criteria": [
+    "Flow identifies the bad import batch where 90 Nubank invoice rows were inserted into conta Nubank checking.",
+    "Dry-run mode reports transactions/bills/installments that would be deleted or repaired without modifying data.",
+    "Apply mode is scoped to user/source/account/date/import identifiers to avoid unrelated data loss.",
+    "Documentation includes delete-and-reimport steps and rollback warning."
+  ],
+  "deliverables": [
+    "Safe repair/delete script or documented runbook",
+    "Dry-run validation output docs"
+  ],
+  "validation_commands": [
+    "npm run tsc -- --noEmit",
+    "npm test"
+  ]
+}

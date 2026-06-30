@@ -1,0 +1,43 @@
+{
+  "id": "credit-card-invoice-import-reimplementation-04",
+  "seq": "04",
+  "title": "Replace import document contract with typed modes",
+  "description": "Define explicit statement vs credit_card_invoice import contract with typed invoice metadata and row kind; remove ghost _billReferenceMonth.",
+  "status": "completed",
+  "depends_on": [],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": "2026-06-25T22:46:27.261Z",
+  "completion_summary": "Added explicit import document modes, row kinds, typed invoiceMeta, parse/confirm schema updates, and removed _billReferenceMonth from runtime payloads; typecheck and tests pass.",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/test-coverage.md"
+  ],
+  "reference_files": [
+    "types/import.ts",
+    "lib/validations/import.ts",
+    "app/api/import/parse/route.ts",
+    "app/api/import/confirm/route.ts"
+  ],
+  "files": [
+    "types/import.ts",
+    "lib/validations/import.ts"
+  ],
+  "acceptance_criteria": [
+    "Import document type uses explicit statement and credit_card_invoice modes.",
+    "Invoice metadata includes typed bill reference/month fields needed by parser and confirm.",
+    "Import rows include typed row kind for purchases, invoice_payment, refunds/credits, fees, and installments.",
+    "_billReferenceMonth is removed from runtime payloads, TypeScript types, and zod schemas."
+  ],
+  "deliverables": [
+    "Updated import types",
+    "Updated import validation schemas",
+    "Compatibility fixes in parse/confirm call sites"
+  ],
+  "validation_commands": [
+    "npm run tsc -- --noEmit",
+    "npm test"
+  ]
+}

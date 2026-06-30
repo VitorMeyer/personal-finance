@@ -1,0 +1,32 @@
+{
+  "id": "financial-domain-model-14",
+  "seq": "14",
+  "title": "Refatorar dashboard para usar dimensões financeiras corretas",
+  "status": "completed",
+  "depends_on": ["12", "13"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/project-intelligence/financial-domain-model.md"
+  ],
+  "reference_files": [
+    "DESIGN.md",
+    "components/dashboard/DashboardView.tsx",
+    "lib/finance/aggregations.ts",
+    "lib/finance/dashboard-charts.ts",
+    "app/api/transactions/route.ts"
+  ],
+  "acceptance_criteria": [
+    "Gráfico de consumo usa view=consumption (transaction.date)",
+    "Seção de orçamento usa view=budget (mês de impacto financeiro)",
+    "Seção de caixa usa view=cashflow (paidAt/dueDate)",
+    "Cards de resumo mostram dados corretos por dimensão",
+    "Labels explicam qual dimensão está sendo mostrada",
+    "Nenhuma duplicação de gastos de cartão no caixa"
+  ],
+  "deliverables": [
+    "components/dashboard/DashboardView.tsx",
+    "lib/finance/aggregations.ts"
+  ]
+}

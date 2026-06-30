@@ -1,0 +1,30 @@
+{
+  "id": "credit-card-financial-pipeline-14",
+  "seq": "14",
+  "title": "Integration tests for import reconciliation",
+  "status": "completed",
+  "depends_on": ["10"],
+  "parallel": true,
+  "suggested_agent": "TestEngineer",
+  "context_files": [
+    ".opencode/context/project-intelligence/technical-domain.md"
+  ],
+  "reference_files": [
+    "app/api/import/confirm/route.ts",
+    "lib/finance/credit-card-pipeline.ts",
+    "lib/import/sources/index.ts",
+    "lib/db/schema.ts"
+  ],
+  "acceptance_criteria": [
+    "Test import installment 1/3 creates new plan + 3 projected transactions",
+    "Test import installment 2/3 reconciles existing projected transaction",
+    "Test import installment 3/3 reconciles and completes plan",
+    "Test import without existing plan for 2/3 creates partial plan",
+    "Test no duplicate transactions for same installment",
+    "Test bill totals correct after reconciliation",
+    "All tests pass with npm test"
+  ],
+  "deliverables": [
+    "app/api/import/confirm.test.ts"
+  ]
+}

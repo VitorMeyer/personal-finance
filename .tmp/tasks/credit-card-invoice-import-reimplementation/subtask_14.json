@@ -1,0 +1,45 @@
+{
+  "id": "credit-card-invoice-import-reimplementation-14",
+  "seq": "14",
+  "title": "Handle invoice payment rows without creating income",
+  "description": "Implement MVP handling for invoice_payment rows: ignore/summarize or safely mark bill paid, never create income; leave paymentAccountId hook for future behavior.",
+  "status": "completed",
+  "depends_on": [
+    "01",
+    "10"
+  ],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": "2026-06-25T23:24:16.319Z",
+  "completion_summary": "Kept invoice_payment rows out of income transactions and summarized skipped payments in confirm response; typecheck/tests pass.",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/test-coverage.md"
+  ],
+  "reference_files": [
+    "app/api/import/confirm/route.ts",
+    "lib/finance/credit-card-bills.ts",
+    "lib/finance/dashboard-charts.ts",
+    "types/import.ts"
+  ],
+  "files": [
+    "invoice confirm service",
+    "lib/finance/credit-card-bills.ts"
+  ],
+  "acceptance_criteria": [
+    "Pagamento recebido/invoice_payment rows do not create income transactions.",
+    "Confirm response summarizes ignored/payment rows separately from imported purchases.",
+    "Bill paid status is changed only when matching bill/payment data is safe and deterministic; otherwise row is ignored with summary.",
+    "Implementation documents future use of paymentAccountId for payment reconciliation."
+  ],
+  "deliverables": [
+    "Invoice payment handling",
+    "Dashboard false-income regression test"
+  ],
+  "validation_commands": [
+    "npm run tsc -- --noEmit",
+    "npm test"
+  ]
+}

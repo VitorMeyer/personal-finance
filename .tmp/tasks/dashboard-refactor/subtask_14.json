@@ -1,0 +1,42 @@
+{
+  "id": "dashboard-refactor-14",
+  "seq": "14",
+  "title": "Rewrite DashboardView.tsx as unified orchestrator",
+  "status": "pending",
+  "depends_on": ["05", "06", "07", "08", "09", "10", "11", "13"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/ui/web/react-patterns.md",
+    ".opencode/context/ui/web/design-systems.md"
+  ],
+  "reference_files": [
+    "components/dashboard/DashboardView.tsx",
+    "components/dashboard/MetricCard.tsx",
+    "components/dashboard/BudgetCategoryTable.tsx",
+    "components/dashboard/SummaryTables.tsx",
+    "components/dashboard/MonthlyCashflowChart.tsx",
+    "components/dashboard/BudgetPieChart.tsx",
+    "components/dashboard/CategoryRemainingChart.tsx",
+    "hooks/useDashboardData.ts",
+    "hooks/useBudgetPlan.ts",
+    "hooks/useCashflowData.ts",
+    "hooks/usePlannedVsActual.ts",
+    "app/page.tsx",
+    "types/finance.ts"
+  ],
+  "acceptance_criteria": [
+    "DashboardView.tsx < 100 lines",
+    "3-tab system removed (Tabs, viewLabels, viewDescriptions, DashboardView type gone)",
+    "All sections visible: metric cards grid, budget status, cashflow, charts, budget impact, summary tables, budget category table",
+    "Imports all extracted components and hooks",
+    "app/page.tsx updated: getCreditCardBills added, creditCardBills prop passed, categories prop removed",
+    "Duplicate toDate/isInMonth logic removed from page.tsx (uses shared utils)",
+    "Type-check passes"
+  ],
+  "deliverables": [
+    "components/dashboard/DashboardView.tsx",
+    "app/page.tsx"
+  ]
+}

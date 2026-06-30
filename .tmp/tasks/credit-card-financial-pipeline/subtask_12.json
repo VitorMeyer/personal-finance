@@ -1,0 +1,30 @@
+{
+  "id": "credit-card-financial-pipeline-12",
+  "seq": "12",
+  "title": "Update cashflow for future installment projections",
+  "status": "completed",
+  "depends_on": ["02", "05"],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/project-intelligence/financial-domain-model.md",
+    ".opencode/context/project-intelligence/decisions-log.md",
+    ".opencode/context/project-intelligence/technical-domain.md"
+  ],
+  "reference_files": [
+    "lib/finance/cashflow.ts",
+    "lib/db/data-access.ts",
+    "lib/db/schema.ts",
+    "types/finance.ts"
+  ],
+  "acceptance_criteria": [
+    "getProjectedCashflow includes projected installment transactions",
+    "Each installment appears in its bill expectedPaymentDate month",
+    "Future bills with projected installments affect cashflow projection",
+    "Confirmed vs projected amounts shown separately",
+    "Does NOT show total purchase amount in purchase month"
+  ],
+  "deliverables": [
+    "lib/finance/cashflow.ts"
+  ]
+}

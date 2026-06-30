@@ -1,0 +1,36 @@
+{
+  "id": "credit-card-financial-pipeline-10",
+  "seq": "10",
+  "title": "Implement installment reconciliation on import",
+  "status": "completed",
+  "depends_on": ["09"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/project-intelligence/financial-domain-model.md",
+    ".opencode/context/project-intelligence/decisions-log.md",
+    ".opencode/context/project-intelligence/technical-domain.md"
+  ],
+  "reference_files": [
+    "app/api/import/confirm/route.ts",
+    "lib/import/sources/index.ts",
+    "lib/import/normalizer.ts",
+    "lib/finance/credit-card-pipeline.ts",
+    "lib/db/data-access.ts",
+    "lib/db/schema.ts"
+  ],
+  "acceptance_criteria": [
+    "Import detects installment info from parsed row (installment.current/total)",
+    "If installment.current > 1, searches for existing plan by importGroupKey + accountId",
+    "If plan exists, finds projected transaction for that installment number",
+    "Updates projected transaction: projectionStatus=reconciled, amount from import",
+    "If plan not found and current > 1, creates plan with status=partial",
+    "If installment.current = 1, creates new plan via createInstallmentPlan",
+    "No duplicate transactions created for same installment",
+    "Handles missing future installments gracefully (plan.status=partial)"
+  ],
+  "deliverables": [
+    "app/api/import/confirm/route.ts",
+    "lib/finance/credit-card-pipeline.ts"
+  ]
+}

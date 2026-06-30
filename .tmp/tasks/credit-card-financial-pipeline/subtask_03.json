@@ -1,0 +1,23 @@
+{
+  "id": "credit-card-financial-pipeline-03",
+  "seq": "03",
+  "title": "Add unique index on credit_card_bills",
+  "status": "completed",
+  "depends_on": [],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/project-intelligence/technical-domain.md"
+  ],
+  "reference_files": [
+    "lib/db/schema.ts"
+  ],
+  "acceptance_criteria": [
+    "credit_card_bills has unique index on (userId, accountId, referenceYear, referenceMonth)",
+    "Ensures one bill per account per reference month",
+    "npx drizzle-kit push succeeds"
+  ],
+  "deliverables": [
+    "lib/db/schema.ts"
+  ]
+}

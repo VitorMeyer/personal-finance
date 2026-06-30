@@ -1,6 +1,35 @@
 import type { CsvRow } from "../csv-parser";
-import type { ParsedRow } from "@/types/import";
+import type { ImportSource, ParsedRow } from "@/types/import";
 import { parseBRLToCents } from "../../finance/currency.ts";
+
+export { parseNubankStatementPdf, NubankStatementPdfParserError } from "./nubank-pdf.ts";
+export type { ParseNubankStatementPdfInput, ParseNubankStatementPdfResult } from "./nubank-pdf.ts";
+export { OfxParserError, parseOfxStatement } from "./ofx.ts";
+export type { ParseOfxStatementInput, ParseOfxStatementResult } from "./ofx.ts";
+
+export function detectSource(rows: CsvRow[]): ImportSource {
+  if (rows.length === 0) return "generic-csv";
+
+  const first = rows[0];
+  const keys = Object.keys(first).map((k) => k.toLowerCase());
+
+  // Nubank: has "Data", "Descrição", "Valor" columns
+  if (keys.includes("data") && keys.includes("descrição") && keys.includes("valor")) {
+    return "nubank-csv";
+  }
+
+  // Inter: has "Data", "Descrição"/"Historico", "Valor" columns
+  if (keys.includes("data") && (keys.includes("descrição") || keys.includes("historico")) && keys.includes("valor")) {
+    return "inter-csv";
+  }
+
+  // Nubank English: "date", "description"/"title", "amount"
+  if (keys.includes("date") && (keys.includes("description") || keys.includes("title")) && keys.includes("amount")) {
+    return "nubank-csv";
+  }
+
+  return "generic-csv";
+}
 
 export function mapNubankCsv(rows: CsvRow[]): ParsedRow[] {
   const result: ParsedRow[] = [];
@@ -12,6 +41,7 @@ export function mapNubankCsv(rows: CsvRow[]): ParsedRow[] {
     const amountStr = row["Valor"] ?? row["amount"] ?? "0";
     const amount = parseBrazilianAmount(amountStr);
     const installment = extractInstallment(description);
+    const rowKind = classifyNubankRowKind(description, amount, installment);
 
     if (!date || !description || amount === 0) {
       continue;
@@ -23,6 +53,7 @@ export function mapNubankCsv(rows: CsvRow[]): ParsedRow[] {
       amount: Math.abs(amount),
       type: amount < 0 ? "income" : "expense",
       source: "nubank-csv",
+      rowKind,
       installment,
     });
   }
@@ -146,6 +177,44 @@ function extractInstallment(description: string) {
     total,
     groupId: normalizeDescription(description),
   };
+}
+
+function classifyNubankRowKind(
+  description: string,
+  amount: number,
+  installment?: ReturnType<typeof extractInstallment>,
+): ParsedRow["rowKind"] {
+  const normalized = normalizeText(description);
+
+  if (normalized.includes("pagamento recebido") || normalized.includes("payment received")) {
+    return "invoice_payment";
+  }
+
+  if (isNubankFeeDescription(normalized)) {
+    return "invoice_fee";
+  }
+
+  if (amount < 0 || isNubankRefundDescription(normalized)) {
+    return "invoice_refund";
+  }
+
+  return installment ? "invoice_installment" : "invoice_purchase";
+}
+
+function isNubankRefundDescription(normalized: string) {
+  return ["estorno", "reembolso", "refund", "credito", "credit"].some((token) => normalized.includes(token));
+}
+
+function isNubankFeeDescription(normalized: string) {
+  return ["iof", "juros", "multa", "encargos", "tarifa", "anuidade"].some((token) => normalized.includes(token));
+}
+
+function normalizeText(value: string) {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
 }
 
 function normalizeDescription(description: string) {

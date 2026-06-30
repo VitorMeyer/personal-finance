@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { Tag } from "@/types/finance";
 import type { CreateTagInput } from "@/lib/validations/tag";
+import { TEXT_LIMITS } from "@/lib/validations/limits";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -25,7 +26,7 @@ export function TagForm({ tag, onSubmit, onCancel }: TagFormProps) {
 
     try {
       await onSubmit({
-        name,
+        name: name.trim(),
         color,
       });
     } catch (err) {
@@ -49,6 +50,7 @@ export function TagForm({ tag, onSubmit, onCancel }: TagFormProps) {
           id="name"
           type="text"
           value={name}
+          maxLength={TEXT_LIMITS.TAG_NAME_MAX_LENGTH}
           onChange={(e) => setName(e.target.value)}
           required
           placeholder="Nome da tag"

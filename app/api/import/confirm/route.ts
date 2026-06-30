@@ -1,6 +1,8 @@
-import { NextRequest, NextResponse } from "next/server";
-import { createTransaction, createImportBatch, getImportedTransactionsBySource } from "@/lib/db/data-access";
+import { NextRequest, NextResponse } from "next/server.js";
+import { getImportedTransactionsBySource } from "@/lib/db/data-access";
+import { confirmImport } from "@/lib/import/confirm-service";
 import { getDuplicateReason } from "@/lib/import/normalizer";
+import { withDatabaseTransaction } from "@/lib/db/client";
 import { confirmRequestSchema } from "@/lib/validations/import";
 import { AuthError, requireAuth, unauthorizedResponse } from "@/lib/auth/middleware";
 
@@ -23,7 +25,14 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const { rows, source, fileName } = parsed.data;
+  const {
+    rows,
+    source,
+    fileName,
+    documentType = "statement",
+    statementMetadata,
+    updateAccountBalance,
+  } = parsed.data;
   const existingTransactions = await getImportedTransactionsBySource(user.id, source);
 
   const validRows = rows.filter(
@@ -37,35 +46,26 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const batchId = await createImportBatch(user.id, {
-    fileName,
+  const result = await withDatabaseTransaction(() => confirmImport({
+    userId: user.id,
+    documentType,
     source,
-    rowCount: validRows.length,
-  });
-
-  let importedCount = 0;
-  for (const row of validRows) {
-    await createTransaction(user.id, {
-      title: row.description,
-      description: row.notes,
-      category: row.categoryName ?? row.description,
-      categoryId: row.categoryId,
-      amount: row.amount,
-      type: row.type,
-      date: row.date,
-      context: row.context,
-      accountId: row.accountId,
-      tagIds: row.tagIds,
-      importBatchId: batchId,
-      importSource: source,
-      installmentJson: row.installment ? JSON.stringify(row.installment) : undefined,
-    });
-    importedCount++;
-  }
+    fileName,
+    rows: validRows,
+    statementMetadata,
+    updateAccountBalance,
+  }));
 
   return NextResponse.json({
     success: true,
-    imported: importedCount,
-    batchId,
+    imported: result.importedCount,
+    importedCount: result.importedCount,
+    skippedPayments: result.skippedPaymentCount ?? 0,
+    documentType,
+    batchId: result.batchId,
+    balanceUpdated: result.balanceUpdated ?? false,
+    previousBalanceCents: result.previousBalanceCents,
+    closingBalanceCents: result.closingBalanceCents,
+    balanceStatus: result.balanceStatus,
   });
 }

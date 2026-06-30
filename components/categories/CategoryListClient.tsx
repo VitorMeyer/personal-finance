@@ -64,11 +64,8 @@ export function CategoryListClient({ initialCategories }: CategoryListClientProp
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Categorias</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Categorias · {context === "business" ? "Empresa" : "Pessoal"}</h1>
         <p className="text-sm text-muted-foreground">Organize categorias de receitas, despesas e transferências.</p>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Contexto ativo: <span className="font-medium text-foreground">{contextContent[context].title}</span>
-        </p>
       </div>
 
       <CategoryContextView categories={initialCategories} context={context} />

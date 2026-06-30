@@ -1,0 +1,29 @@
+{
+  "id": "financial-domain-model-16",
+  "seq": "16",
+  "title": "Atualizar TransactionListClient com filtros de dimensão",
+  "status": "completed",
+  "depends_on": ["12"],
+  "parallel": true,
+  "suggested_agent": "OpenFrontendSpecialist",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/ui/web/ui-styling-standards.md"
+  ],
+  "reference_files": [
+    "DESIGN.md",
+    "components/transactions/TransactionListClient.tsx",
+    "app/api/transactions/route.ts"
+  ],
+  "acceptance_criteria": [
+    "Filtro por view (consumption, budget, cashflow) funcional",
+    "Filtro por status (pending, paid, canceled) funcional",
+    "Indicador visual de qual dimensão está ativa",
+    "Transações de cartão mostram link para fatura",
+    "Overdue derivado e exibido com destaque visual",
+    "Responsive at all breakpoints"
+  ],
+  "deliverables": [
+    "components/transactions/TransactionListClient.tsx"
+  ]
+}

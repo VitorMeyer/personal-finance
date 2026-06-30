@@ -1,0 +1,36 @@
+{
+  "id": "dashboard-refactor-07",
+  "seq": "07",
+  "title": "Split DashboardCharts.tsx into individual chart files",
+  "status": "pending",
+  "depends_on": [],
+  "parallel": true,
+  "suggested_agent": "OpenFrontendSpecialist",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/ui/web/react-patterns.md",
+    ".opencode/context/ui/web/design-systems.md",
+    "DESIGN.md"
+  ],
+  "reference_files": [
+    "components/dashboard/DashboardCharts.tsx",
+    "lib/finance/dashboard-charts.ts",
+    "types/finance.ts"
+  ],
+  "acceptance_criteria": [
+    "components/dashboard/BudgetPieChart.tsx exists (extracted from BudgetPieChartCard)",
+    "components/dashboard/CategoryRemainingChart.tsx exists (extracted from CategoryRemainingChartCard)",
+    "components/dashboard/EmptyChartState.tsx exists (extracted shared component)",
+    "components/dashboard/MonthlyCashflowChart.tsx exists (placeholder, will be updated in Task 13)",
+    "Old DashboardCharts.tsx removed",
+    "All imports in consuming files updated",
+    "Each chart component < 60 lines",
+    "Type-check passes"
+  ],
+  "deliverables": [
+    "components/dashboard/BudgetPieChart.tsx",
+    "components/dashboard/CategoryRemainingChart.tsx",
+    "components/dashboard/EmptyChartState.tsx",
+    "components/dashboard/MonthlyCashflowChart.tsx"
+  ]
+}

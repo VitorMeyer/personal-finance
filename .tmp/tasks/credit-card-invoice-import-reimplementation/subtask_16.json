@@ -1,0 +1,49 @@
+{
+  "id": "credit-card-invoice-import-reimplementation-16",
+  "seq": "16",
+  "title": "Add Nubank CSV parse-confirm-dashboard regression tests",
+  "description": "Add end-to-end regression coverage using Nubank_2026-06-28.csv from parse through confirm through dashboard assertions.",
+  "status": "completed",
+  "depends_on": [
+    "11",
+    "12",
+    "13",
+    "14",
+    "15"
+  ],
+  "parallel": false,
+  "suggested_agent": "TestEngineer",
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": "2026-06-25T23:54:12.446Z",
+  "completion_summary": "Added Nubank CSV parse-confirm-dashboard DB regression covering card account, bills, installments, and no false income; tests pass.",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/test-coverage.md"
+  ],
+  "reference_files": [
+    "Nubank_2026-06-28.csv",
+    "app/api/import/parse/route.ts",
+    "app/api/import/confirm/route.ts",
+    "lib/finance/dashboard-charts.ts",
+    "lib/db/schema.ts"
+  ],
+  "files": [
+    "import regression test files",
+    "dashboard regression test files"
+  ],
+  "acceptance_criteria": [
+    "Test imports Nubank_2026-06-28.csv for user vitor@gmail.com fixture or equivalent isolated test user.",
+    "After confirm, imported purchase rows belong to credit card account, not checking account.",
+    "credit_card_bills, linked card transactions, installment transactions, and projected transactions are asserted nonzero when CSV data requires them.",
+    "Dashboard assertions prove Pagamento recebido does not inflate May income and future planned values include projected installments."
+  ],
+  "deliverables": [
+    "End-to-end import regression test",
+    "Dashboard SQL/assertion regression test"
+  ],
+  "validation_commands": [
+    "npm run tsc -- --noEmit",
+    "npm test"
+  ]
+}

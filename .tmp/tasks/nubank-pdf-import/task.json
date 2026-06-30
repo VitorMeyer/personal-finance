@@ -1,0 +1,176 @@
+{
+  "id": "nubank-pdf-import",
+  "name": "Nubank PDF Statement Import",
+  "status": "completed",
+  "objective": "Implement Nubank PDF statement import with 5 MB limit, password support, current-statement balance updates, warnings, UI, and tests.",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/workflows/component-planning.md",
+    "AGENTS.md",
+    "DESIGN.md"
+  ],
+  "reference_files": [
+    "docs/prd-nubank-pdf-import.md",
+    "graphify-out/GRAPH_REPORT.md",
+    "NU_122603331_01MAI2026_31MAI2026.pdf",
+    "Nubank_2026-06-28.csv",
+    "types/import.ts",
+    "types/finance.ts",
+    "lib/import/csv-parser.ts",
+    "lib/import/sources/index.ts",
+    "lib/import/normalizer.ts",
+    "lib/import/confirm-service.ts",
+    "lib/import/document-mode.ts",
+    "lib/import/matcher.ts",
+    "lib/validations/import.ts",
+    "lib/finance/currency.ts",
+    "lib/db/schema.ts",
+    "lib/db/data-access.ts",
+    "app/api/import/parse/route.ts",
+    "app/api/import/confirm/route.ts",
+    "components/import/FileUploadStep.tsx",
+    "components/import/ImportWizard.tsx",
+    "lib/import/sources.test.ts",
+    "lib/import/regression.test.ts",
+    "docs/repair-bad-nubank-import.md",
+    "exemplosPlataforma/diagram_plataforma.md",
+    "package.json"
+  ],
+  "exit_criteria": [
+    "Nubank PDF source is separate as nubank-pdf and documentType is statement only",
+    "pdfjs-dist extraction supports no password, missing password, wrong password, and correct password cases",
+    "Parser extracts period, closingBalanceCents, optional openingBalanceCents, and ParsedRow[] from the sample PDF",
+    "Parse API accepts PDF base64 plus optional password and returns rows plus statementMetadata",
+    "PDF uploads are blocked above 5 MB before parsing",
+    "Confirm flow updates account balance to closingBalanceCents only when the imported PDF is the current statement for that account",
+    "Older statements may import movements but must not update account balance",
+    "Future or out-of-order statements warn or block balance update according to the current-statement-only rule",
+    "Password is never persisted in database, batch metadata, logs, or client state after parse",
+    "UI supports PDF upload/password entry and preview of current balance, closing balance, difference, and stale warnings using DESIGN.md",
+    "Unit/regression tests cover sample PDF, 5 MB validation, password errors, parser, API, current-statement balance update, older/future/out-of-order protection, and CSV regressions"
+  ],
+  "subtask_count": 12,
+  "completed_count": 12,
+  "created_at": "2026-06-26T00:00:00-03:00",
+  "completed_at": "2026-06-27T15:15:00Z",
+  "dependency_graph": {
+    "10": [
+      "04",
+      "05"
+    ],
+    "11": [
+      "06",
+      "07",
+      "09",
+      "10"
+    ],
+    "12": [
+      "06",
+      "07",
+      "09",
+      "11"
+    ],
+    "01": [],
+    "02": [
+      "01"
+    ],
+    "03": [
+      "02"
+    ],
+    "04": [
+      "01",
+      "02"
+    ],
+    "05": [
+      "02",
+      "04"
+    ],
+    "06": [
+      "02",
+      "04",
+      "05"
+    ],
+    "07": [
+      "02",
+      "03"
+    ],
+    "08": [
+      "02"
+    ],
+    "09": [
+      "06",
+      "08"
+    ]
+  },
+  "batch_recommendations": [
+    {
+      "batch": "A",
+      "tasks": [
+        "01"
+      ],
+      "reason": "External docs and dependency decision must finish first"
+    },
+    {
+      "batch": "B",
+      "tasks": [
+        "02"
+      ],
+      "reason": "Shared types/contracts unblock backend and UI"
+    },
+    {
+      "batch": "C",
+      "tasks": [
+        "03",
+        "04",
+        "08"
+      ],
+      "reason": "Separate DB, PDF extraction, and initial upload UI files"
+    },
+    {
+      "batch": "D",
+      "tasks": [
+        "05",
+        "07"
+      ],
+      "reason": "Parser and confirmation service touch separate modules after contracts exist"
+    },
+    {
+      "batch": "E",
+      "tasks": [
+        "06",
+        "10"
+      ],
+      "reason": "API integration and parser/extractor tests after parser/extractor are ready"
+    },
+    {
+      "batch": "F",
+      "tasks": [
+        "09"
+      ],
+      "reason": "Preview/confirm UI depends on parse response and upload state"
+    },
+    {
+      "batch": "G",
+      "tasks": [
+        "11",
+        "12"
+      ],
+      "reason": "Regression tests and docs after implementation surfaces are stable"
+    }
+  ],
+  "global_validation_commands": [
+    "npm run lint",
+    "npm run test",
+    "npm run build",
+    "graphify update ."
+  ],
+  "open_questions": [
+    "Confirm whether extracted text may be saved for debug; plan assumes it is not persisted unless explicitly approved."
+  ],
+  "approved_decisions": [
+    "PDF max size is 5 MB.",
+    "Only the current statement may update account balance.",
+    "Older statements may import movements but must not update balance.",
+    "Future or out-of-order statements require warning or blocking according to the current-statement-only balance update rule."
+  ]
+}

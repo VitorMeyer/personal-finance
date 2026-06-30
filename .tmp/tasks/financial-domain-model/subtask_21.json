@@ -1,0 +1,29 @@
+{
+  "id": "financial-domain-model-21",
+  "seq": "21",
+  "title": "Atualizar BudgetsPageClient com budget impact",
+  "status": "completed",
+  "depends_on": ["13", "14"],
+  "parallel": true,
+  "suggested_agent": "OpenFrontendSpecialist",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/ui/web/ui-styling-standards.md"
+  ],
+  "reference_files": [
+    "DESIGN.md",
+    "components/budgets/BudgetsPageClient.tsx",
+    "app/api/budgets/route.ts"
+  ],
+  "acceptance_criteria": [
+    "Orçamento mostra impacto financeiro real do mês",
+    "Cartão de crédito aparece no mês de pagamento",
+    "Boletos pendentes aparecem no mês de vencimento",
+    "Label explica que orçamento usa mês de impacto financeiro",
+    "Gráfico de orçamento vs realizado atualizado",
+    "Responsive at all breakpoints"
+  ],
+  "deliverables": [
+    "components/budgets/BudgetsPageClient.tsx"
+  ]
+}

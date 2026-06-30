@@ -1,0 +1,46 @@
+{
+  "id": "credit-card-invoice-import-reimplementation-05",
+  "seq": "05",
+  "title": "Fix import upload account selection by mode",
+  "description": "Update upload UI so bank statements select only bank/checking accounts and credit card invoices select only credit card accounts.",
+  "status": "completed",
+  "depends_on": [
+    "04"
+  ],
+  "parallel": false,
+  "suggested_agent": "OpenFrontendSpecialist",
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": "2026-06-25T23:05:39.236Z",
+  "completion_summary": "Filtered import upload accounts by mode and sends only statement account or credit-card account; typecheck/tests pass.",
+  "context_files": [
+    ".opencode/context/core/workflows/component-planning.md",
+    ".opencode/context/ui/web/ui-styling-standards.md",
+    "DESIGN.md"
+  ],
+  "reference_files": [
+    "components/import/FileUploadStep.tsx",
+    "components/import/ImportWizard.tsx",
+    "types/import.ts"
+  ],
+  "files": [
+    "components/import/FileUploadStep.tsx",
+    "components/import/ImportWizard.tsx"
+  ],
+  "acceptance_criteria": [
+    "Statement mode submits only defaultAccountId for eligible bank/checking accounts.",
+    "Credit card invoice mode submits only creditCardAccountId for eligible credit card accounts.",
+    "UI prevents selecting both checking and credit card accounts for one import.",
+    "Follows 4-stage design workflow.",
+    "Responsive at all breakpoints."
+  ],
+  "deliverables": [
+    "Updated import upload step",
+    "Updated wizard payload wiring",
+    "UI tests if available"
+  ],
+  "validation_commands": [
+    "npm run tsc -- --noEmit",
+    "npm test"
+  ]
+}

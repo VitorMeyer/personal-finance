@@ -1,0 +1,17 @@
+Nubank
+Nu Pagamentos S.A. - Instituição de Pagamento
+Extrato da conta
+01 DE MAIO DE 2026 a 31 DE MAIO DE 2026
+Saldo inicial
+R$ 500,00
+Saldo final do periodo
+R$ 1.475,50
+Movimentacoes
+01 MAI 2026 Total de entradas
+Transferência recebida R$ 1.000,00
+02 MAI 2026 Total de saídas
+Pagamento enviado R$ 20,00
+03 MAI 2026 Total de entradas
+Rendimento R$ 0,50
+04 MAI 2026 Total de saídas
+Compra no débito R$ 5,00

@@ -1,0 +1,43 @@
+{
+  "id": "nubank-pdf-import-05",
+  "seq": "05",
+  "title": "Implement Nubank PDF statement parser",
+  "status": "completed",
+  "depends_on": [
+    "02",
+    "04"
+  ],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    "AGENTS.md"
+  ],
+  "reference_files": [
+    "docs/prd-nubank-pdf-import.md",
+    "NU_122603331_01MAI2026_31MAI2026.pdf",
+    "Nubank_2026-06-28.csv",
+    "lib/import/sources/index.ts",
+    "lib/finance/currency.ts",
+    "types/import.ts"
+  ],
+  "acceptance_criteria": [
+    "parseNubankStatementPdf returns source nubank-pdf and documentType statement",
+    "Parser extracts periodStart, periodEnd, closingBalanceCents, and optional openingBalanceCents from sample PDF text",
+    "Parser emits ParsedRow[] with ISO dates, integer cents, income/expense type, rowKind statement_transaction, and source nubank-pdf",
+    "closingBalanceCents is metadata only and never emitted as a transaction row",
+    "Parser rejects non-Nubank or incomplete text with clear domain errors"
+  ],
+  "deliverables": [
+    "lib/import/sources/nubank-pdf.ts",
+    "lib/import/sources/index.ts"
+  ],
+  "validation_steps": [
+    "npm run lint",
+    "npm run test"
+  ],
+  "agent_id": "coder-agent",
+  "started_at": "2026-06-27T00:00:00Z",
+  "completed_at": "2026-06-27T13:56:28.875Z",
+  "completion_summary": "Implemented pure Nubank PDF statement parser and source export"
+}

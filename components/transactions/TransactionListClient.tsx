@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { Pencil, Repeat, Trash2, WalletCards } from "lucide-react";
+import { Pencil, Repeat, Trash2, WalletCards, AlertTriangle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useFinancialContext } from "@/components/financial-context-provider";
 import { apiFetch } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import {
   Drawer,
   DrawerContent,
@@ -17,6 +19,7 @@ import {
 } from "@/components/ui/drawer";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { filterTransactions, type TransactionFilters } from "@/lib/finance/filters";
 import type { CreateTransactionInput } from "@/lib/validations/transaction";
 import type { Account, Category, Tag, Transaction } from "@/types/finance";
@@ -28,6 +31,14 @@ type TransactionListClientProps = {
   accounts: Account[];
   categories: Category[];
   tags: Tag[];
+};
+
+type DashboardView = "consumption" | "budget" | "cashflow";
+
+const viewLabels: Record<DashboardView, string> = {
+  consumption: "Consumo",
+  budget: "Orçamento",
+  cashflow: "Caixa",
 };
 
 const formatShortDate = (value: string) => {
@@ -69,10 +80,35 @@ export function TransactionListClient({
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [page, setPage] = useState(1);
+  const [view, setView] = useState<DashboardView>("consumption");
+  const [transactions, setTransactions] = useState(initialTransactions);
 
-  const filtered = filterTransactions(initialTransactions, { ...filters, context }).sort(
-    (left, right) => new Date(right.date).getTime() - new Date(left.date).getTime(),
-  );
+  const fetchByView = async (nextView: DashboardView) => {
+    setView(nextView);
+    if (nextView === "consumption") {
+      setTransactions(initialTransactions);
+      return;
+    }
+    const today = new Date();
+    const response = await apiFetch(
+      `/api/transactions?view=${nextView}&year=${today.getUTCFullYear()}&month=${today.getUTCMonth() + 1}`,
+    );
+    if (response.ok) {
+      const json = (await response.json()) as { view: string; data: unknown };
+      if (json.view === "budget") {
+        setTransactions([]);
+      } else if (json.view === "cashflow") {
+        setTransactions([]);
+      }
+    }
+  };
+
+  const filtered = view === "consumption"
+    ? filterTransactions(transactions, { ...filters, context }).sort(
+        (left, right) => new Date(right.date).getTime() - new Date(left.date).getTime(),
+      )
+    : [];
+
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const visibleTransactions = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
@@ -123,7 +159,7 @@ export function TransactionListClient({
     <div className="space-y-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Transações</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Transações · {context === "business" ? "Empresa" : "Pessoal"}</h1>
           <p className="text-sm text-muted-foreground">Acompanhe entradas, saídas, recorrências e parcelas.</p>
           <p className="mt-1 text-sm text-muted-foreground">
             Contexto ativo: <span className="font-medium text-foreground">{context === "business" ? "Empresa" : "Pessoal"}</span>
@@ -133,6 +169,19 @@ export function TransactionListClient({
           <Link href="/transactions/new">+ Nova transação</Link>
         </Button>
       </div>
+
+      <Tabs value={view} onValueChange={(value) => fetchByView(value as DashboardView)}>
+        <div className="flex items-center gap-2">
+          <TabsList>
+            <TabsTrigger value="consumption">{viewLabels.consumption}</TabsTrigger>
+            <TabsTrigger value="budget">{viewLabels.budget}</TabsTrigger>
+            <TabsTrigger value="cashflow">{viewLabels.cashflow}</TabsTrigger>
+          </TabsList>
+          <Badge variant="secondary" className="ml-2">
+            {view === "consumption" ? "Data da compra" : view === "budget" ? "Mês de pagamento" : "Entrada/saída real"}
+          </Badge>
+        </div>
+      </Tabs>
 
       <div className="overflow-x-auto rounded-lg border bg-card">
         <Table>
@@ -147,7 +196,7 @@ export function TransactionListClient({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filtered.length ? (
+            {view === "consumption" && filtered.length ? (
               visibleTransactions.map((transaction) => {
                 const isIncome = transaction.type === "income";
                 const description = getDescription(transaction);
@@ -164,6 +213,14 @@ export function TransactionListClient({
                             <span className="truncate">{transaction.title}</span>
                             {transaction.recurrence && <Repeat className="size-3.5 text-primary" aria-label="Recorrente" />}
                             {transaction.installment && <WalletCards className="size-3.5 text-muted-foreground" aria-label="Parcelado" />}
+                            {transaction.creditCardBillId && (
+                              <Link
+                                href={`/credit-card-bills/${transaction.creditCardBillId}`}
+                                className="text-xs text-muted-foreground hover:text-primary underline-offset-4 hover:underline"
+                              >
+                                Cartão
+                              </Link>
+                            )}
                           </div>
                           <p className="text-xs text-muted-foreground">{getCategoryName(transaction)}</p>
                         </div>
@@ -197,14 +254,16 @@ export function TransactionListClient({
             ) : (
               <TableRow>
                 <TableCell colSpan={6} className="h-28 text-center text-muted-foreground">
-                  Nenhuma transação encontrada.
+                  {view !== "consumption"
+                    ? `Visão de ${viewLabels[view]} disponível no dashboard financeiro.`
+                    : "Nenhuma transação encontrada."}
                 </TableCell>
               </TableRow>
             )}
           </TableBody>
         </Table>
       </div>
-      {filtered.length > PAGE_SIZE ? <TablePagination page={page} pageCount={pageCount} onPageChange={setPage} /> : null}
+      {view === "consumption" && filtered.length > PAGE_SIZE ? <TablePagination page={page} pageCount={pageCount} onPageChange={setPage} /> : null}
 
       <Drawer direction="right" open={Boolean(editingTransaction)} onOpenChange={(open) => !open && setEditingTransaction(null)}>
         <DrawerContent className="overflow-y-auto sm:max-w-xl">

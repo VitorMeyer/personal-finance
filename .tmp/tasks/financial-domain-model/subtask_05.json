@@ -1,0 +1,31 @@
+{
+  "id": "financial-domain-model-05",
+  "seq": "05",
+  "title": "Criar lib/finance/obligations.ts com funções de domínio",
+  "status": "completed",
+  "depends_on": ["02", "04"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/project-intelligence/financial-domain-model.md"
+  ],
+  "reference_files": [
+    "types/finance.ts",
+    "lib/finance/dates.ts",
+    ".planning/PRD-financial-domain-model.md"
+  ],
+  "acceptance_criteria": [
+    "createObligationForTransaction(transaction) cria obrigação apropriada (payable/receivable)",
+    "markObligationPaid(obligationId, paidAt) atualiza status e paidAt",
+    "cancelObligation(obligationId) atualiza status para canceled",
+    "deriveObligationState(obligation) retorna {isOverdue, daysPastDue, displayStatus}",
+    "overdue é derivado, não persistido (status=pending && dueDate < hoje)",
+    "Funções são puras e testáveis",
+    "Testes unitários criados e passando"
+  ],
+  "deliverables": [
+    "lib/finance/obligations.ts",
+    "lib/finance/obligations.test.ts"
+  ]
+}

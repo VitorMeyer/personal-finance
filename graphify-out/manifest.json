@@ -1,15 +1,19 @@
 {
-  "/Users/vitormeyer/codigos/personalFinance/middleware.ts": {
-    "mtime": 1781786320.3868117,
-    "hash": "0cac542feec72f5bdc8db7ba2c13abdd"
-  },
   "/Users/vitormeyer/codigos/personalFinance/postcss.config.mjs": {
     "mtime": 1781275253.2077072,
     "hash": "239f3ebf717465dc636818a1a619398d"
   },
   "/Users/vitormeyer/codigos/personalFinance/next-env.d.ts": {
-    "mtime": 1782048915.1706114,
-    "hash": "d0f8375ae1199dc7acd3977fc33b78b8"
+    "mtime": 1782753267.140928,
+    "hash": "2a74d3909800ca5467fa83b0ab4a4890"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/proxy.ts": {
+    "mtime": 1782765760.119987,
+    "hash": "676ec14530cc1085afcfc6937585cc35"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/playwright.config.ts": {
+    "mtime": 1782768299.860087,
+    "hash": "70e46d6e28ce1ce28f53ea47ccc54604"
   },
   "/Users/vitormeyer/codigos/personalFinance/drizzle.config.ts": {
     "mtime": 1781825147.3961766,
@@ -20,24 +24,28 @@
     "hash": "024ffc02b3d727ad7c5f04f0fca98dd2"
   },
   "/Users/vitormeyer/codigos/personalFinance/next.config.ts": {
-    "mtime": 1781918243.7634668,
-    "hash": "6fdaaf7be5e20e6c0a0ae8534ffbfdf7"
+    "mtime": 1782593188.6246777,
+    "hash": "1dd296c7aa047ddfbec5e43f070086f7"
   },
   "/Users/vitormeyer/codigos/personalFinance/types/finance.ts": {
-    "mtime": 1781481278.5694575,
-    "hash": "c4b5a65563415d8706f859e544c917db"
+    "mtime": 1782427218.9128501,
+    "hash": "eabdff85fffb26c39de70146c6519fa4"
   },
   "/Users/vitormeyer/codigos/personalFinance/types/import.ts": {
-    "mtime": 1781360867.4036293,
-    "hash": "6d6ac52b4525625f5c37006ad4566c3c"
+    "mtime": 1782822739.8808434,
+    "hash": "784fb63314bd3303698983b6d21c5ee6"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/types/pdfjs-dist-legacy.d.ts": {
+    "mtime": 1782592026.3820393,
+    "hash": "8f6c0be1d045802d2bba9aec8c620127"
   },
   "/Users/vitormeyer/codigos/personalFinance/app/layout.tsx": {
     "mtime": 1781738124.4911919,
     "hash": "02caba3fb2a4f2863c6e4d7640cfd6f1"
   },
   "/Users/vitormeyer/codigos/personalFinance/app/page.tsx": {
-    "mtime": 1781904836.9434555,
-    "hash": "da85da060f531adb0618ecb0a5a24651"
+    "mtime": 1782487077.2066536,
+    "hash": "e2a26f8c215bcb0ebb9367dfb2f7c11b"
   },
   "/Users/vitormeyer/codigos/personalFinance/app/settings/page.tsx": {
     "mtime": 1781613419.0714893,
@@ -58,14 +66,6 @@
   "/Users/vitormeyer/codigos/personalFinance/app/settings/accounts/page.tsx": {
     "mtime": 1781904836.9436946,
     "hash": "4c0455e421d0a23627c72b37a630cb26"
-  },
-  "/Users/vitormeyer/codigos/personalFinance/app/settings/accounts/new/page.tsx": {
-    "mtime": 1781613419.0722165,
-    "hash": "e0c2e444b66ba92f67ae4b51d36afb79"
-  },
-  "/Users/vitormeyer/codigos/personalFinance/app/settings/accounts/[id]/edit/page.tsx": {
-    "mtime": 1781904836.9435647,
-    "hash": "19f94894b34084e1eeffd32b9ed09a91"
   },
   "/Users/vitormeyer/codigos/personalFinance/app/settings/budgets/page.tsx": {
     "mtime": 1781904836.9438562,
@@ -152,8 +152,8 @@
     "hash": "d9a712e1d86e91bc8fd90cde37285886"
   },
   "/Users/vitormeyer/codigos/personalFinance/app/api/auth/login/route.ts": {
-    "mtime": 1782047923.8706524,
-    "hash": "d517199f873a42a24699a088749c530d"
+    "mtime": 1782243516.9818504,
+    "hash": "0981fe2cf1b0999037c7351155275e20"
   },
   "/Users/vitormeyer/codigos/personalFinance/app/api/tags/route.ts": {
     "mtime": 1781915853.6404026,
@@ -164,36 +164,72 @@
     "hash": "53030c6b7ca0bebf79f5dd9594041949"
   },
   "/Users/vitormeyer/codigos/personalFinance/app/api/transactions/route.ts": {
-    "mtime": 1781915853.640695,
-    "hash": "d0ddab361658e57a1232fbb2d4ee406e"
+    "mtime": 1782396755.301996,
+    "hash": "5226732af91b98a6eb45569bd6b099ff"
   },
   "/Users/vitormeyer/codigos/personalFinance/app/api/transactions/[id]/route.ts": {
-    "mtime": 1781915853.6408114,
-    "hash": "87c5cdc3fd7db2c1a74b3c980c757c71"
+    "mtime": 1782217739.2754006,
+    "hash": "fa7bde8d78c908d2e77b0c7f8755de76"
   },
   "/Users/vitormeyer/codigos/personalFinance/app/api/accounts/route.ts": {
-    "mtime": 1781915853.6392217,
-    "hash": "62c545fe675372783a60fde8d0816674"
+    "mtime": 1782427822.7748904,
+    "hash": "3c0ba9c6b5a4a42ae949a2ef7050fbff"
   },
   "/Users/vitormeyer/codigos/personalFinance/app/api/accounts/[id]/route.ts": {
-    "mtime": 1781915853.6397111,
-    "hash": "ede5eb0f01c2c30d71c49487705b4020"
+    "mtime": 1782427822.7752652,
+    "hash": "7a098489c192b21912b6fe11738a0d1c"
   },
   "/Users/vitormeyer/codigos/personalFinance/app/api/budgets/route.ts": {
-    "mtime": 1781915853.641178,
-    "hash": "bfc11da8f58229fb93f2951fbec91845"
+    "mtime": 1782217943.6075706,
+    "hash": "7b69523cfd0520cf1087bf51b0280a6a"
   },
   "/Users/vitormeyer/codigos/personalFinance/app/api/budgets/copy-previous/route.ts": {
     "mtime": 1781915853.641306,
     "hash": "61c3836cc0a4b34c878a44406689929f"
   },
+  "/Users/vitormeyer/codigos/personalFinance/app/api/credit-card-bills/route.ts": {
+    "mtime": 1782216915.9219408,
+    "hash": "dc7769edb9f971d5311d85b4bc58236a"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/app/api/credit-card-bills/[id]/route.ts": {
+    "mtime": 1782216924.2010498,
+    "hash": "4539716bee33ea910b6962e2d63fe6e1"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/app/api/credit-card-bills/[id]/close/route.ts": {
+    "mtime": 1782216933.0366805,
+    "hash": "f25e5aaecd10b382b3eea954848f47b1"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/app/api/credit-card-bills/[id]/pay/route.ts": {
+    "mtime": 1782216940.4952962,
+    "hash": "aa7e9b5ee0dda9274e16272d3023672e"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/app/api/credit-card-bills/[id]/recalculate/route.ts": {
+    "mtime": 1782216946.9179757,
+    "hash": "415e4fe7a9274e7a02816ca0f29e24bd"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/app/api/obligations/route.ts": {
+    "mtime": 1782216641.0202413,
+    "hash": "1623ea97f75af6942f44d0a69a21ee69"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/app/api/obligations/[id]/route.ts": {
+    "mtime": 1782216649.1869686,
+    "hash": "c57baf6f722e9798e26cf575e8fdf626"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/app/api/obligations/[id]/cancel/route.ts": {
+    "mtime": 1782216686.1789453,
+    "hash": "37eb21d14209914388c87813c20458f4"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/app/api/obligations/[id]/pay/route.ts": {
+    "mtime": 1782216657.2540143,
+    "hash": "710da67ebb9aa30a0fa8605e4854863c"
+  },
   "/Users/vitormeyer/codigos/personalFinance/app/api/import/parse/route.ts": {
-    "mtime": 1781904876.425486,
-    "hash": "3291770cff1761ad0f689a2b0f619fa3"
+    "mtime": 1782822899.8274274,
+    "hash": "400cdac1e31e8d577f30bf1728d303e3"
   },
   "/Users/vitormeyer/codigos/personalFinance/app/api/import/confirm/route.ts": {
-    "mtime": 1781904836.942625,
-    "hash": "e05cc0f77de64253b97f24b2e70ab890"
+    "mtime": 1782568518.1253073,
+    "hash": "9727af4e07ebfe7542c6ad9b9566a9c8"
   },
   "/Users/vitormeyer/codigos/personalFinance/app/api/categories/route.ts": {
     "mtime": 1781915853.6399803,
@@ -203,9 +239,21 @@
     "mtime": 1781915853.6401684,
     "hash": "d83edd318d0d90e09fcb597c46dce4c5"
   },
+  "/Users/vitormeyer/codigos/personalFinance/app/credit-card-bills/page.tsx": {
+    "mtime": 1782219226.2812934,
+    "hash": "b2d2767d87b28eb8e0a731cdcac592d9"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/app/credit-card-bills/[id]/page.tsx": {
+    "mtime": 1782219316.07558,
+    "hash": "d56f590b67a8ec4ef6fac93e5bf540f4"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/app/obligations/page.tsx": {
+    "mtime": 1782219006.3472579,
+    "hash": "e97ec2b575b456bdc148f2cb1ae17c27"
+  },
   "/Users/vitormeyer/codigos/personalFinance/app/import/page.tsx": {
-    "mtime": 1781904836.9432993,
-    "hash": "6f4bc5813dbd6cd533925877747e5929"
+    "mtime": 1782247493.2370293,
+    "hash": "42b145fc760d13830010a29696d7bc24"
   },
   "/Users/vitormeyer/codigos/personalFinance/app/import/new/page.tsx": {
     "mtime": 1781613463.4960196,
@@ -227,9 +275,17 @@
     "mtime": 1781737069.6632755,
     "hash": "9fb35929b2fb69548203b2b2d81a86b5"
   },
+  "/Users/vitormeyer/codigos/personalFinance/Tests/example.spec.ts": {
+    "mtime": 1782768299.8606722,
+    "hash": "68aa5c260169df5934d9ad593ece881e"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/Tests/seed.spec.ts": {
+    "mtime": 1782768434.6734204,
+    "hash": "819c41defd193d063215432590d53223"
+  },
   "/Users/vitormeyer/codigos/personalFinance/components/app-sidebar.tsx": {
-    "mtime": 1781738124.4902296,
-    "hash": "9b360f2e24f45a6c319c7eda6063a0bc"
+    "mtime": 1782260633.7973928,
+    "hash": "f432f911635c48ce27a686658338e692"
   },
   "/Users/vitormeyer/codigos/personalFinance/components/financial-context-provider.tsx": {
     "mtime": 1782048880.6461012,
@@ -344,8 +400,8 @@
     "hash": "af462d05db37603e8146e19ae4934bf9"
   },
   "/Users/vitormeyer/codigos/personalFinance/components/shared/InlineCategorySelect.tsx": {
-    "mtime": 1781742982.761708,
-    "hash": "2786e14f0bd8026ec1f18b338320610d"
+    "mtime": 1782260172.1326094,
+    "hash": "141fbb26ca29188440416d4e2df563d3"
   },
   "/Users/vitormeyer/codigos/personalFinance/components/shared/MoneyInput.tsx": {
     "mtime": 1781481351.3526738,
@@ -354,6 +410,14 @@
   "/Users/vitormeyer/codigos/personalFinance/components/shared/ProgressBar.tsx": {
     "mtime": 1781476379.8028297,
     "hash": "49bed0adbc9e7ec3ba8d2028bfe09d01"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/components/shared/IconPicker.tsx": {
+    "mtime": 1782506136.095746,
+    "hash": "69f9b470abd284c54e7162b830804859"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/components/shared/ColorPicker.tsx": {
+    "mtime": 1782334733.4459777,
+    "hash": "207bd9a98680d3572ac36e8bb62df9a4"
   },
   "/Users/vitormeyer/codigos/personalFinance/components/tags/NewTagClient.tsx": {
     "mtime": 1781742982.7608929,
@@ -368,32 +432,60 @@
     "hash": "acb024112dc343a8a1373f116a96f5de"
   },
   "/Users/vitormeyer/codigos/personalFinance/components/tags/TagForm.tsx": {
-    "mtime": 1781385056.7243178,
-    "hash": "dca7073fc30632a4701b4055685de533"
+    "mtime": 1782760623.1525438,
+    "hash": "324ef9a18896f8db0f958d1ab9e7f20f"
   },
-  "/Users/vitormeyer/codigos/personalFinance/components/dashboard/MiniChart.tsx": {
-    "mtime": 1781191512.8240745,
-    "hash": "10c91ed3206090a6a565001a0d1338ed"
+  "/Users/vitormeyer/codigos/personalFinance/components/dashboard/BudgetCategoryTable.tsx": {
+    "mtime": 1782337441.557695,
+    "hash": "4bfb75aa7d9362d6fd6c6bb8c6dba202"
   },
-  "/Users/vitormeyer/codigos/personalFinance/components/dashboard/PortfolioHeader.tsx": {
-    "mtime": 1781191512.8232844,
-    "hash": "33b27eb13caee356cc1de2800bfa99d0"
+  "/Users/vitormeyer/codigos/personalFinance/components/dashboard/MonthlyCashflowChart.tsx": {
+    "mtime": 1782501186.1447773,
+    "hash": "1c78adea33f4817c5adfdbffa5116566"
   },
-  "/Users/vitormeyer/codigos/personalFinance/components/dashboard/DashboardCharts.tsx": {
-    "mtime": 1781531001.7647943,
-    "hash": "ea99ba9446a0ab575577c56005cd60f8"
+  "/Users/vitormeyer/codigos/personalFinance/components/dashboard/ProgressBar.tsx": {
+    "mtime": 1782337097.5248508,
+    "hash": "51772c927f132449305cd4e32e574ec1"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/components/dashboard/EmptyChartState.tsx": {
+    "mtime": 1782337113.5640528,
+    "hash": "975fab46d8d78eee8fb31d720043a282"
   },
   "/Users/vitormeyer/codigos/personalFinance/components/dashboard/TransactionItem.tsx": {
     "mtime": 1781197833.281108,
     "hash": "0f7ab3aeb5818fd5f32915a5c353276a"
   },
+  "/Users/vitormeyer/codigos/personalFinance/components/dashboard/SummaryTables.tsx": {
+    "mtime": 1782337152.2227058,
+    "hash": "e6ff69fd7874ee931668026f4ab0c57f"
+  },
   "/Users/vitormeyer/codigos/personalFinance/components/dashboard/DashboardView.tsx": {
-    "mtime": 1781985573.1418111,
-    "hash": "2da19453fdcce98adc1d21df18343452"
+    "mtime": 1782487090.9634988,
+    "hash": "ebc88e8bc4e785ffbd28882e51d4e964"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/components/dashboard/MetricCard.tsx": {
+    "mtime": 1782337103.8327432,
+    "hash": "dc3974da2ad678c6e84887754b2589f4"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/components/dashboard/BudgetPieChart.tsx": {
+    "mtime": 1782337154.761077,
+    "hash": "5785e7ee2268f745ab093f2fca6c5d96"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/components/dashboard/EmptyBudgetState.tsx": {
+    "mtime": 1782337818.6722424,
+    "hash": "cf03d26af3109a2c696ff1cde392a38d"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/components/dashboard/DashboardHeader.tsx": {
+    "mtime": 1782337799.4310951,
+    "hash": "cfff6fb25f99a75355f0fe4efb8780d9"
   },
   "/Users/vitormeyer/codigos/personalFinance/components/dashboard/TransactionList.tsx": {
     "mtime": 1781197918.9617693,
     "hash": "7aa1457aa8fd4efa54d190f2586e25dd"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/components/dashboard/index.ts": {
+    "mtime": 1782337844.9137309,
+    "hash": "5624821cd0348194de44aef211e7bce4"
   },
   "/Users/vitormeyer/codigos/personalFinance/components/dashboard/formatters.ts": {
     "mtime": 1781480953.7027476,
@@ -403,17 +495,21 @@
     "mtime": 1781198251.9810238,
     "hash": "8487babe19ca3d53485a1201f56aa943"
   },
-  "/Users/vitormeyer/codigos/personalFinance/components/dashboard/FinancialMetricCard.tsx": {
-    "mtime": 1781191512.8237133,
-    "hash": "b8edb21d51cbac05d12f25697bc257c1"
+  "/Users/vitormeyer/codigos/personalFinance/components/dashboard/CategoryRemainingChart.tsx": {
+    "mtime": 1782337158.861252,
+    "hash": "765c058aca108675db97b93a5b17270b"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/components/dashboard/BudgetStatusBadge.tsx": {
+    "mtime": 1782337098.882988,
+    "hash": "111671f0681c9037da888d2c32e92c8b"
   },
   "/Users/vitormeyer/codigos/personalFinance/components/transactions/TransactionForm.tsx": {
-    "mtime": 1781985697.794032,
-    "hash": "48dc47fbc47bc8fe8f26897f9b581063"
+    "mtime": 1782767273.5238426,
+    "hash": "8d31deaae72aa9b7667063e79df01706"
   },
   "/Users/vitormeyer/codigos/personalFinance/components/transactions/TransactionListClient.tsx": {
-    "mtime": 1781985690.0722222,
-    "hash": "5bbd20524b4d35925393e68f696f1a62"
+    "mtime": 1782247485.1705701,
+    "hash": "68aff0f511d97c1a516f13c1c5a4cdeb"
   },
   "/Users/vitormeyer/codigos/personalFinance/components/transactions/NewTransactionClient.tsx": {
     "mtime": 1781742982.7620122,
@@ -427,29 +523,21 @@
     "mtime": 1781385056.7253156,
     "hash": "c9970f8360b8dc12c675c5509c0b27ba"
   },
-  "/Users/vitormeyer/codigos/personalFinance/components/accounts/NewAccountClient.tsx": {
-    "mtime": 1781742982.7549388,
-    "hash": "00065990e72ca6c2724d12ade3fc99d1"
-  },
-  "/Users/vitormeyer/codigos/personalFinance/components/accounts/EditAccountClient.tsx": {
-    "mtime": 1781742982.7601454,
-    "hash": "509c51c90a55fd8cf1de75c0490de326"
-  },
-  "/Users/vitormeyer/codigos/personalFinance/components/accounts/AccountForm.tsx": {
-    "mtime": 1781985705.5890505,
-    "hash": "7aa658d24279901a1043cd93d8df3435"
+  "/Users/vitormeyer/codigos/personalFinance/components/accounts/AccountDrawer.tsx": {
+    "mtime": 1782760623.1512847,
+    "hash": "66846a933b9b6456e52c7d8be371e936"
   },
   "/Users/vitormeyer/codigos/personalFinance/components/accounts/AccountListClient.tsx": {
-    "mtime": 1781985629.9942758,
-    "hash": "5449123142a03c3e80d678087fba68e2"
+    "mtime": 1782428922.8444295,
+    "hash": "e2ab1a3c6a2fb5eedeeaaa90396df2a2"
   },
   "/Users/vitormeyer/codigos/personalFinance/components/budgets/SavingsGoalsSection.tsx": {
     "mtime": 1781476564.1368632,
     "hash": "089cf43c9c54cd06c9a5df72066dc1bd"
   },
   "/Users/vitormeyer/codigos/personalFinance/components/budgets/BudgetsPageClient.tsx": {
-    "mtime": 1781986762.573303,
-    "hash": "da15ee23fde46fb382f85af29069c065"
+    "mtime": 1782261688.202246,
+    "hash": "6096f29dc8f2cf49cd45acb29983ae9f"
   },
   "/Users/vitormeyer/codigos/personalFinance/components/budgets/BudgetSummaryCards.tsx": {
     "mtime": 1781377213.8930619,
@@ -467,49 +555,89 @@
     "mtime": 1781476515.646072,
     "hash": "5c11fa6f4b5e9493a3e2fb37439145fc"
   },
+  "/Users/vitormeyer/codigos/personalFinance/components/credit-card-bills/CreditCardBillDetail.tsx": {
+    "mtime": 1782219337.2442656,
+    "hash": "98ad702e883d5ced129b0a8a6a097fac"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/components/credit-card-bills/CreditCardBillsPageClient.tsx": {
+    "mtime": 1782219248.0203319,
+    "hash": "cbd6c53dd820795eb81c01cdb1db17fd"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/components/obligations/ObligationsPageClient.tsx": {
+    "mtime": 1782219068.9855785,
+    "hash": "8e886d6b2b2af45b66ebd701e91e2798"
+  },
   "/Users/vitormeyer/codigos/personalFinance/components/import/ConfirmStep.tsx": {
-    "mtime": 1781286293.904468,
-    "hash": "76a8e05b05a4de8e14c617b65d9a8965"
+    "mtime": 1782587157.282174,
+    "hash": "9e0943ee3a4742ca477d1de2c6862484"
   },
   "/Users/vitormeyer/codigos/personalFinance/components/import/ImportHistory.tsx": {
     "mtime": 1781286237.0420854,
     "hash": "b05e79d16bb4ccd9379aff68a18c89ca"
   },
+  "/Users/vitormeyer/codigos/personalFinance/components/import/ImportHeader.tsx": {
+    "mtime": 1782247497.4193885,
+    "hash": "95722d0d84e97870e0c43224e8ce6c98"
+  },
   "/Users/vitormeyer/codigos/personalFinance/components/import/PreviewStep.tsx": {
-    "mtime": 1781622668.3342686,
-    "hash": "eda1eeb77cb7e8fc8e092f6d8a3df1e7"
+    "mtime": 1782587117.9696054,
+    "hash": "45d40fdc8ad7433936a1049ab7f76bcc"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/components/import/PdfParseDiagnosticSheet.tsx": {
+    "mtime": 1782594303.4005022,
+    "hash": "9e562d9ca9f84219bb345853ac3ebc31"
   },
   "/Users/vitormeyer/codigos/personalFinance/components/import/FileUploadStep.tsx": {
-    "mtime": 1781360956.359888,
-    "hash": "82e40f3144768355e084134e31abadf6"
+    "mtime": 1782822842.360394,
+    "hash": "bb978e59396e6230f5336cda78704b41"
   },
   "/Users/vitormeyer/codigos/personalFinance/components/import/ImportWizard.tsx": {
-    "mtime": 1781985659.057781,
-    "hash": "d90e1dbbc5b1f920670644ac4d4285fe"
+    "mtime": 1782822842.3601308,
+    "hash": "574f9600fe845bf04dff9d8850e814a6"
   },
   "/Users/vitormeyer/codigos/personalFinance/components/categories/EditCategoryClient.tsx": {
     "mtime": 1781742982.7606583,
     "hash": "c9f23325886d612c058107e255c65219"
   },
   "/Users/vitormeyer/codigos/personalFinance/components/categories/CategoryListClient.tsx": {
-    "mtime": 1781985641.7793324,
-    "hash": "2bc35c508093442cd6a0047fc1c377b3"
+    "mtime": 1782334830.7479384,
+    "hash": "2faf0484d14da0de2184abd4ec007115"
   },
   "/Users/vitormeyer/codigos/personalFinance/components/categories/NewCategoryClient.tsx": {
     "mtime": 1781742982.7604651,
     "hash": "d05e1c4bf63e28b0da83fd922ce0c860"
   },
   "/Users/vitormeyer/codigos/personalFinance/components/categories/CategoryForm.tsx": {
-    "mtime": 1781985725.3085997,
-    "hash": "3897525bb04b85231a3b995e1c3f9b1d"
+    "mtime": 1782760623.152247,
+    "hash": "358cd59a77c542fd5faeb30e40e2f922"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/hooks/useDashboardData.ts": {
+    "mtime": 1782339701.026822,
+    "hash": "321f7f7e7889ffe8a6a540a102a5c345"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/hooks/useCashflowData.ts": {
+    "mtime": 1782337390.5088751,
+    "hash": "2fc24d0452e427c16d2b737730a3b9d5"
   },
   "/Users/vitormeyer/codigos/personalFinance/hooks/use-mobile.ts": {
     "mtime": 1781275696.6971104,
     "hash": "f4fe5590ed9ba988b73b90c3b07d6923"
   },
+  "/Users/vitormeyer/codigos/personalFinance/hooks/useBudgetPlan.ts": {
+    "mtime": 1782337443.3557916,
+    "hash": "24a4814199e945ede24b62ca64e25c39"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/hooks/usePlannedVsActual.ts": {
+    "mtime": 1782482035.9194126,
+    "hash": "800d3f4712c388361a7cca7da88c0e48"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/scripts/repair-bad-nubank-import.ts": {
+    "mtime": 1782476693.4148023,
+    "hash": "b50dda5f4b98699fa76baebf7d343af5"
+  },
   "/Users/vitormeyer/codigos/personalFinance/lib/api-client.ts": {
-    "mtime": 1781742604.2700016,
-    "hash": "7a38ef30f5fa6823fcdf679cb17ef94f"
+    "mtime": 1782244839.9263513,
+    "hash": "98d8cefdc01cdd2e0e3549d20f7d0987"
   },
   "/Users/vitormeyer/codigos/personalFinance/lib/utils.ts": {
     "mtime": 1781275277.1406693,
@@ -548,8 +676,8 @@
     "hash": "676bf56f1d27b09c4ea3ce2512a5a1eb"
   },
   "/Users/vitormeyer/codigos/personalFinance/lib/auth/test-utils.ts": {
-    "mtime": 1781916136.789966,
-    "hash": "eb9e9122c31fb51f8057352e4b43dc01"
+    "mtime": 1782587465.2930048,
+    "hash": "7e4ec2c8ae688f137f3a49c8a8b15c83"
   },
   "/Users/vitormeyer/codigos/personalFinance/lib/auth/session.ts": {
     "mtime": 1781825542.9639912,
@@ -560,12 +688,12 @@
     "hash": "4f7b4fe8625fd743304fe956b147fd04"
   },
   "/Users/vitormeyer/codigos/personalFinance/lib/auth/api-routes.test.ts": {
-    "mtime": 1781775399.8792408,
-    "hash": "30068d7093649675933ab7cfd3a15a27"
+    "mtime": 1782765760.1263552,
+    "hash": "9c8aefae44c57f899514e115efc47904"
   },
   "/Users/vitormeyer/codigos/personalFinance/lib/auth/users.ts": {
-    "mtime": 1781825542.9576287,
-    "hash": "b12fc9b14763a8a8907c7af44a1c16b4"
+    "mtime": 1782243524.431119,
+    "hash": "ae586794c919122abf3f8460b383b615"
   },
   "/Users/vitormeyer/codigos/personalFinance/lib/auth/csrf.ts": {
     "mtime": 1781741669.6742132,
@@ -575,37 +703,61 @@
     "mtime": 1781909484.597189,
     "hash": "dfb5ace475b5e7a9d026efd7ade68570"
   },
+  "/Users/vitormeyer/codigos/personalFinance/lib/shared/date-utils.ts": {
+    "mtime": 1782487099.5896666,
+    "hash": "2ec1ec6ab9d90995ee4ba8528057975a"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/lib/shared/transaction-utils.ts": {
+    "mtime": 1782337389.1108015,
+    "hash": "6dada6bee6ab9382466418ce3dab3fda"
+  },
   "/Users/vitormeyer/codigos/personalFinance/lib/validations/account.ts": {
-    "mtime": 1781481278.5702095,
-    "hash": "94c26e7e258be90bd4ae92c2cc1fdb58"
+    "mtime": 1782760251.6935334,
+    "hash": "fdb6e1c5aed72de18c5124174077c25a"
   },
   "/Users/vitormeyer/codigos/personalFinance/lib/validations/tag.ts": {
-    "mtime": 1781199668.8551078,
-    "hash": "80b2c3ba02951fd74393ee82fc4063ea"
+    "mtime": 1782760251.6940954,
+    "hash": "9664ee41856d6f9ebec8d9e252e2b64b"
   },
   "/Users/vitormeyer/codigos/personalFinance/lib/validations/category.ts": {
-    "mtime": 1781199661.3021927,
-    "hash": "b1db1c30779c335029f99c9b3e16fcc9"
+    "mtime": 1782760251.6938286,
+    "hash": "38a610589eef22225217f3263e53ebb4"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/lib/validations/input-limits.test.ts": {
+    "mtime": 1782762550.6533139,
+    "hash": "1768acaa135e7b5fc6f7920fa220bad2"
   },
   "/Users/vitormeyer/codigos/personalFinance/lib/validations/monetary.test.ts": {
     "mtime": 1781481278.570731,
     "hash": "6c630602dfc7264ac63b7ca597bb0fe5"
   },
   "/Users/vitormeyer/codigos/personalFinance/lib/validations/transaction.ts": {
-    "mtime": 1781481278.5699441,
-    "hash": "f137ae5fafe90670aff1457ff65b1289"
+    "mtime": 1782760251.6943214,
+    "hash": "f251335a591075951ed4e11df6205b7a"
   },
   "/Users/vitormeyer/codigos/personalFinance/lib/validations/budget.ts": {
-    "mtime": 1781302029.9183846,
-    "hash": "b2bc07d8b7646a7dfa7cf50a28556013"
+    "mtime": 1782760251.6947322,
+    "hash": "97928ed2934edc54b57cc7cdffd5cfdb"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/lib/validations/credit-card-bill.ts": {
+    "mtime": 1782760251.6949341,
+    "hash": "e947a88de351e0335985c1f50f6b7732"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/lib/validations/limits.ts": {
+    "mtime": 1782760072.0447433,
+    "hash": "57de3be92798b319a76db20a5ddab335"
   },
   "/Users/vitormeyer/codigos/personalFinance/lib/validations/import.ts": {
-    "mtime": 1781481278.5703862,
-    "hash": "5c469754d083c3e5eecc1ae67d562c7d"
+    "mtime": 1782822899.8349748,
+    "hash": "41716967171e71a467a9f593df6283ac"
   },
   "/Users/vitormeyer/codigos/personalFinance/lib/validations/auth.ts": {
-    "mtime": 1781695450.131829,
-    "hash": "a3fdcf7b82d256aa6be7300a4d96f497"
+    "mtime": 1782760251.6928508,
+    "hash": "d3038e5941f40ca85367d88ad8b92242"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/lib/validations/obligation.ts": {
+    "mtime": 1782760251.6945488,
+    "hash": "b5fe2aad3f6b3c1e82e19668b46adeea"
   },
   "/Users/vitormeyer/codigos/personalFinance/lib/budgets/calculations.ts": {
     "mtime": 1781377213.8924587,
@@ -616,28 +768,36 @@
     "hash": "680f9ec95740221953471f40dce8fca5"
   },
   "/Users/vitormeyer/codigos/personalFinance/lib/db/schema.ts": {
-    "mtime": 1781825165.46532,
-    "hash": "ea0b9c516dd57baedae1c41a99300110"
+    "mtime": 1782566944.0385187,
+    "hash": "a63c7dcfa1f1df0e2fbbb06b296f304d"
   },
   "/Users/vitormeyer/codigos/personalFinance/lib/db/converters.ts": {
-    "mtime": 1781302162.8885503,
-    "hash": "d9406fd87a5e7a5f8a0906d0e0aa2fc2"
+    "mtime": 1782427218.9124825,
+    "hash": "ef208d0cdbee6a46bb22ead6991b5056"
   },
   "/Users/vitormeyer/codigos/personalFinance/lib/db/data-access.ts": {
-    "mtime": 1781915795.9577396,
-    "hash": "9243c5611c40f157da97f76ace54e1d5"
+    "mtime": 1782822842.359969,
+    "hash": "8bdbd76bf3daaf0787f0cae23aded2a5"
   },
   "/Users/vitormeyer/codigos/personalFinance/lib/db/seed.ts": {
-    "mtime": 1781902543.619358,
-    "hash": "203645df624f5ec3b971fd8c719ae20a"
+    "mtime": 1782228261.6769009,
+    "hash": "13589aefff2e3f85e493663838ed12c4"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/lib/db/credit-card-bills.ts": {
+    "mtime": 1782338984.3775792,
+    "hash": "0cc971373085a55339cb30b7bc2ba107"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/lib/db/obligations.ts": {
+    "mtime": 1782158158.6995878,
+    "hash": "5db8ba58fee5bb01fc1829a2a90ac910"
   },
   "/Users/vitormeyer/codigos/personalFinance/lib/db/client.ts": {
-    "mtime": 1782047973.2373393,
-    "hash": "9269ee13c747f42c08c679809695ba8c"
+    "mtime": 1782428104.7764182,
+    "hash": "834119f5e2adbd105cef264c7c472b79"
   },
   "/Users/vitormeyer/codigos/personalFinance/lib/db/client.test.ts": {
-    "mtime": 1782047973.23784,
-    "hash": "133d4dab8a9af24e45e411eb61de92c3"
+    "mtime": 1782428137.128522,
+    "hash": "ec21df6b2c00b181b688c04910f3ae8d"
   },
   "/Users/vitormeyer/codigos/personalFinance/lib/db/migrations/0001_monetary_to_cents.sql": {
     "mtime": 1781481086.9114873,
@@ -659,13 +819,33 @@
     "mtime": 1781481800.247016,
     "hash": "4782a8f2086c2839d34576bd6bd80953"
   },
+  "/Users/vitormeyer/codigos/personalFinance/lib/finance/cashflow.test.ts": {
+    "mtime": 1782401786.699162,
+    "hash": "2839b372dde9283e260965e0006fb837"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/lib/finance/obligations.test.ts": {
+    "mtime": 1782156379.613483,
+    "hash": "77e68d56fce2af9990f36a67b596bb99"
+  },
   "/Users/vitormeyer/codigos/personalFinance/lib/finance/dashboard-charts.ts": {
-    "mtime": 1781531001.7651908,
-    "hash": "06438e312ef45f34e56e368689e0fee7"
+    "mtime": 1782767318.1947422,
+    "hash": "c5e4a3c74ae312229a49fc41d5b8fa4c"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/lib/finance/cashflow.ts": {
+    "mtime": 1782401717.006571,
+    "hash": "0925d92f07c8eb331d0d34ef7bf74d7f"
   },
   "/Users/vitormeyer/codigos/personalFinance/lib/finance/currency.ts": {
     "mtime": 1781480985.8549626,
     "hash": "ed6d8403561b38859a3d08c02b496ef2"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/lib/finance/dates.ts": {
+    "mtime": 1782155933.957673,
+    "hash": "d240615d134f0274dd1e3c4fbbd9614b"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/lib/finance/budget-impact.test.ts": {
+    "mtime": 1782401073.2411187,
+    "hash": "3b02dc041964ac6d94a46eb00304efc1"
   },
   "/Users/vitormeyer/codigos/personalFinance/lib/finance/context.ts": {
     "mtime": 1781988502.4518056,
@@ -675,49 +855,145 @@
     "mtime": 1781480985.8555698,
     "hash": "be3f1373c2f394c23f2e92dbdb4472b7"
   },
+  "/Users/vitormeyer/codigos/personalFinance/lib/finance/credit-card-pipeline.test.ts": {
+    "mtime": 1782406256.5075188,
+    "hash": "c790f6e3451cf517c54b2ae6087681fb"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/lib/finance/dates.test.ts": {
+    "mtime": 1782155954.23108,
+    "hash": "79fcc868a59876b158332c99d0d59cb3"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/lib/finance/credit-card-bills.ts": {
+    "mtime": 1782429795.505194,
+    "hash": "d8e602b516760266e39495e0836bd472"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/lib/finance/budget-impact.ts": {
+    "mtime": 1782401008.7425983,
+    "hash": "74620d067b9df86e000208afed759b00"
+  },
   "/Users/vitormeyer/codigos/personalFinance/lib/finance/context.test.ts": {
     "mtime": 1781988502.453297,
     "hash": "c2d54a4acf0ac3ed8aa98b177ae6748b"
   },
+  "/Users/vitormeyer/codigos/personalFinance/lib/finance/obligations.ts": {
+    "mtime": 1782156312.1982112,
+    "hash": "0862a4a26f9bbc0414ee8e91b710795b"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/lib/finance/credit-card-pipeline.ts": {
+    "mtime": 1782430547.9143791,
+    "hash": "68ec3a6864baf48a29d3b7e0caad1cc9"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/lib/finance/dashboard-charts.test.ts": {
+    "mtime": 1782767346.9709208,
+    "hash": "04eabacbf8729dac996459a6f0cd0596"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/lib/finance/integration.test.ts": {
+    "mtime": 1782407771.6427584,
+    "hash": "fd161bc085086094f3778852d5702c5f"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/lib/finance/credit-card-bills.test.ts": {
+    "mtime": 1782156516.5954404,
+    "hash": "d44f79fd27531b3ebd131a7423c94a57"
+  },
   "/Users/vitormeyer/codigos/personalFinance/lib/import/sources.test.ts": {
-    "mtime": 1781481437.560374,
-    "hash": "2947516c381a990f32576d0b8edb95b4"
+    "mtime": 1782429795.5058427,
+    "hash": "b51efbb8de0489aa76daa01231183cc7"
   },
   "/Users/vitormeyer/codigos/personalFinance/lib/import/normalizer.ts": {
-    "mtime": 1781360867.4040296,
-    "hash": "a2bff06dea6f519b83e5db664b2d9a81"
+    "mtime": 1782429815.3676617,
+    "hash": "37b1100270860844e9e93095504c67b4"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/lib/import/confirm-request.ts": {
+    "mtime": 1782568528.5813897,
+    "hash": "621bd47d7bf575c12139b3d85d383a93"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/lib/import/pdf-extractor.test.ts": {
+    "mtime": 1782762550.6530995,
+    "hash": "4aedc27491e3c2335e70f586288771f1"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/lib/import/confirm-service.ts": {
+    "mtime": 1782822842.3596854,
+    "hash": "0316d03e555948ef4c6f6f5748250b95"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/lib/import/document-mode.ts": {
+    "mtime": 1782428610.312116,
+    "hash": "4b8e27dee316fb7213241d89a41a4cc3"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/lib/import/confirm-request.test.ts": {
+    "mtime": 1782484222.5734262,
+    "hash": "38359953663d6874e14f7f75ab5f6641"
   },
   "/Users/vitormeyer/codigos/personalFinance/lib/import/csv-parser.ts": {
     "mtime": 1781202068.9938457,
     "hash": "5349da9d232be1dfde08c8d42474910f"
   },
+  "/Users/vitormeyer/codigos/personalFinance/lib/import/pdf-extractor.ts": {
+    "mtime": 1782762550.6525772,
+    "hash": "975f75ad00c552b8197867ce23d44774"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/lib/import/regression.test.ts": {
+    "mtime": 1782588368.6313798,
+    "hash": "1fe62240d5b34cbc36b244e9a10a1978"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/lib/import/document-mode.test.ts": {
+    "mtime": 1782428610.3128655,
+    "hash": "d1b2e3c931bbd0a117a2ae12255da359"
+  },
   "/Users/vitormeyer/codigos/personalFinance/lib/import/matcher.ts": {
-    "mtime": 1781202126.6668253,
-    "hash": "38503d2f595ec209bae80c8fe8f503f2"
+    "mtime": 1782341452.2708194,
+    "hash": "2029984c48dc432cace382e18e3fa8d4"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/lib/import/sources/ofx.ts": {
+    "mtime": 1782822739.8822527,
+    "hash": "5dc2efd55444b570be99d0318ddeb02c"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/lib/import/sources/ofx.test.ts": {
+    "mtime": 1782825125.8984394,
+    "hash": "84cc5478a199fb83c56bbb1ea20ff07b"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/lib/import/sources/nubank-pdf.ts": {
+    "mtime": 1782756646.1731465,
+    "hash": "dbf75a073f4752c070b917daa5119a22"
   },
   "/Users/vitormeyer/codigos/personalFinance/lib/import/sources/index.ts": {
-    "mtime": 1781481663.9249876,
-    "hash": "bd9260c1558031f3b0c810c81cfc71a0"
+    "mtime": 1782822739.8825128,
+    "hash": "6bb44f76efa060972912137e03f47b14"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/lib/import/sources/nubank-pdf.test.ts": {
+    "mtime": 1782756943.0708103,
+    "hash": "089ce2d6b84a4f4cb8d5968d32163757"
   },
   "/Users/vitormeyer/codigos/personalFinance/data/mock-finance.ts": {
-    "mtime": 1781481737.3837898,
-    "hash": "6b06c5b927f1f945241e477c87da6de8"
+    "mtime": 1782228269.1510844,
+    "hash": "da0bfc5529bc0e33c0122abc6ef3a79d"
   },
   "/Users/vitormeyer/codigos/personalFinance/drizzle/0001_create_users_sessions.sql": {
-    "mtime": 1781695450.1299946,
-    "hash": "0752be05ebdf4993d1a5dff9790e0efb"
+    "mtime": 1782423452.0614033,
+    "hash": "ecb4c74ebde0096dfa0907fe3cfae7b3"
   },
   "/Users/vitormeyer/codigos/personalFinance/drizzle/0002_add_user_id_to_tables.sql": {
-    "mtime": 1781699839.1914933,
-    "hash": "23eaded1c1151762156d22f5b87a5caf"
+    "mtime": 1782423452.062086,
+    "hash": "c2df79d667ad6c1c087ec42a86067aaa"
   },
   "/Users/vitormeyer/codigos/personalFinance/drizzle/0005_create_audit_logs.sql": {
-    "mtime": 1781776288.5990467,
-    "hash": "bdb2348570764c55a74d546baf4817b4"
+    "mtime": 1782423452.06271,
+    "hash": "1fbf0b137851b65b907d3b01f37f8282"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/drizzle/0006_add_financial_domain.sql": {
+    "mtime": 1782228070.3859372,
+    "hash": "c1b190952222b73a9aedd74f57b437dd"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/drizzle/0008_add_import_statement_metadata.sql": {
+    "mtime": 1782566944.0471911,
+    "hash": "a34cf7b05cdd68016d111602683c8dae"
   },
   "/Users/vitormeyer/codigos/personalFinance/drizzle/0004_add_user_indexes.sql": {
-    "mtime": 1781707291.511912,
-    "hash": "0b9ed5f7b9dbe40408eff947a00641b4"
+    "mtime": 1782423452.0624332,
+    "hash": "6388bce6b657562ee573bdc733661c2e"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/drizzle/0007_add_account_payment_account.sql": {
+    "mtime": 1782427218.914554,
+    "hash": "57fa487882922a2e15647107c2b42223"
   },
   "/Users/vitormeyer/codigos/personalFinance/docker-compose.yml": {
     "mtime": 1781891528.7113824,
@@ -739,12 +1015,40 @@
     "mtime": 1781871786.3199341,
     "hash": "da79aa9343cd2b362206f03762160abc"
   },
+  "/Users/vitormeyer/codigos/personalFinance/specs/README.md": {
+    "mtime": 1782768434.6713529,
+    "hash": "e3318a126201e2bc63319d216a5577b6"
+  },
   "/Users/vitormeyer/codigos/personalFinance/exemplosPlataforma/diagram_plataforma.md": {
-    "mtime": 1782143116.9037642,
-    "hash": "96600c8bc8994f2621d5c265bdd907ee"
+    "mtime": 1782588740.354432,
+    "hash": "8abd9644c6eeca6d202c219917ea1a82"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/docs/prd-nubank-pdf-import.md": {
+    "mtime": 1782588672.5727966,
+    "hash": "6d8b5602faa0e6f90ebe689150578aee"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/docs/prd-security-input-and-file-validation.md": {
+    "mtime": 1782758876.4967692,
+    "hash": "176bcd47a78cbff75e7004a4db2b8c08"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/docs/repair-bad-nubank-import.md": {
+    "mtime": 1782476622.5637867,
+    "hash": "851192dbb548f675e2f24084632a86ee"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/lib/import/sources/nubank-pdf-snapshot.txt": {
+    "mtime": 1782569313.0227165,
+    "hash": "2da15401b57e1a230e11d66cd87fb373"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/arquivosExemplo/import_wizard_redesign.html": {
+    "mtime": 1782766734.119576,
+    "hash": "371451c45151b5fe7aa6318b62029e68"
   },
   "/Users/vitormeyer/codigos/personalFinance/drizzle/0003_migrate_legacy_data.md": {
     "mtime": 1781705220.1320376,
     "hash": "49d307f3e8f40f7de3d66c62abdc404e"
+  },
+  "/Users/vitormeyer/codigos/personalFinance/arquivosExemplo/NU_122603331_01MAI2026_31MAI2026.pdf": {
+    "mtime": 1782501853.4191883,
+    "hash": "2c67918a932e3d58d85a248a5db95849"
   }
 }

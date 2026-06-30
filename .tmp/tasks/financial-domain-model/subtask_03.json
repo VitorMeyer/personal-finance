@@ -1,0 +1,33 @@
+{
+  "id": "financial-domain-model-03",
+  "seq": "03",
+  "title": "Criar e atualizar validações Zod",
+  "status": "completed",
+  "depends_on": ["02"],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md"
+  ],
+  "reference_files": [
+    "lib/validations/transaction.ts",
+    "lib/validations/account.ts",
+    "lib/validations/budget.ts",
+    "types/finance.ts"
+  ],
+  "acceptance_criteria": [
+    "lib/validations/obligation.ts criado com schemas para create, update, filters",
+    "lib/validations/credit-card-bill.ts criado com schemas para create, update, close, pay, filters",
+    "lib/validations/transaction.ts atualizado com creditCardBillId opcional",
+    "lib/validations/account.ts atualizado com campos de cartão de crédito",
+    "Validações incluem coerção de tipos para datas",
+    "Validações rejeitam dados inválidos com mensagens claras",
+    "Todos os schemas exportados e reutilizáveis"
+  ],
+  "deliverables": [
+    "lib/validations/obligation.ts",
+    "lib/validations/credit-card-bill.ts",
+    "lib/validations/transaction.ts",
+    "lib/validations/account.ts"
+  ]
+}

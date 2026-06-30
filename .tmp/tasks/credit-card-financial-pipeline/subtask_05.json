@@ -1,0 +1,37 @@
+{
+  "id": "credit-card-financial-pipeline-05",
+  "seq": "05",
+  "title": "Implement createInstallmentPlan + generateInstallmentTransactions",
+  "status": "completed",
+  "depends_on": ["04"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/project-intelligence/financial-domain-model.md",
+    ".opencode/context/project-intelligence/decisions-log.md",
+    ".opencode/context/project-intelligence/technical-domain.md"
+  ],
+  "reference_files": [
+    "lib/finance/credit-card-pipeline.ts",
+    "lib/finance/credit-card-bills.ts",
+    "lib/db/credit-card-bills.ts",
+    "lib/db/data-access.ts",
+    "lib/db/schema.ts"
+  ],
+  "acceptance_criteria": [
+    "createInstallmentPlan(userId, input) persists installment_plans row",
+    "generateInstallmentTransactions(plan) creates N transactions",
+    "Each transaction has correct date = bill expectedPaymentDate",
+    "Each transaction has correct creditCardBillId",
+    "Each transaction has installmentNumber from 1 to N",
+    "Each transaction has installmentCount = N",
+    "Each transaction has projectionStatus = projected",
+    "Each transaction preserves purchaseDate from input",
+    "Transaction amount = totalAmount / installmentCount (integer cents)",
+    "Future bills auto-created via getOrCreateBillForDate",
+    "Returns InstallmentPlanResult with plan and all transactions"
+  ],
+  "deliverables": [
+    "lib/finance/credit-card-pipeline.ts"
+  ]
+}

@@ -20,6 +20,10 @@ export const accounts: Account[] = [
     currency: "BRL",
     institution: "Banco Aurora",
     isActive: true,
+    creditCardOpeningDay: 21,
+    creditCardDueDay: 28,
+    creditCardPaymentDay: 28,
+    creditLimit: 500000,
   },
   {
     id: "acc-personal-checking",

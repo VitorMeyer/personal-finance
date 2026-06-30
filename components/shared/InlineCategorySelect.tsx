@@ -92,12 +92,14 @@ export function InlineCategorySelect({
               Crie uma finalidade para {kind === "income" ? "entradas" : "saídas"} em {context === "business" ? "Empresa" : "Pessoal"}.
             </SheetDescription>
           </SheetHeader>
-          <CategoryForm
-            defaultContext={context}
-            defaultKind={kind}
-            onCancel={() => setIsCreateOpen(false)}
-            onSubmit={handleCreateCategory}
-          />
+          <div className="px-4">
+            <CategoryForm
+              defaultContext={context}
+              defaultKind={kind}
+              onCancel={() => setIsCreateOpen(false)}
+              onSubmit={handleCreateCategory}
+            />
+          </div>
         </SheetContent>
       </Sheet>
     </>

@@ -1,0 +1,44 @@
+{
+  "id": "credit-card-invoice-import-reimplementation-02",
+  "seq": "02",
+  "title": "Validate linked payment account ownership and type",
+  "description": "Enforce create/update rules so a credit card payment account belongs to the same user/context and is a bank/checking account, not another credit card.",
+  "status": "completed",
+  "depends_on": [
+    "01"
+  ],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": "2026-06-25T22:51:39.690Z",
+  "completion_summary": "Validated paymentAccountId on create/update with same-user/context checking-savings requirement and API 400 errors; typecheck/tests pass.",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/test-coverage.md"
+  ],
+  "reference_files": [
+    "lib/validations/import.ts",
+    "lib/db/data-access.ts",
+    "lib/db/schema.ts"
+  ],
+  "files": [
+    "lib/db/data-access.ts",
+    "lib/validations/import.ts"
+  ],
+  "acceptance_criteria": [
+    "Create account rejects paymentAccountId for non-credit-card accounts unless explicitly allowed as null.",
+    "Create/update credit card rejects missing, foreign-user, wrong-context, or credit-card payment accounts.",
+    "Valid owned checking/bank payment account is accepted for credit cards.",
+    "Validation failures return actionable error messages."
+  ],
+  "deliverables": [
+    "Account create/update validation",
+    "Ownership/type/context checks",
+    "Validation tests"
+  ],
+  "validation_commands": [
+    "npm run tsc -- --noEmit",
+    "npm test"
+  ]
+}

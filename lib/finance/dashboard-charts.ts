@@ -1,6 +1,6 @@
 import type { BudgetPlanResult } from "@/lib/budgets/types";
 import type { CategoryBudgetRow } from "@/lib/budgets/calculations";
-import type { FinanceContext, Transaction } from "@/types/finance";
+import type { Account, FinanceContext, Transaction, CreditCardBill } from "@/types/finance";
 
 export type MonthlyCashflowPoint = {
   monthKey: string;
@@ -8,6 +8,21 @@ export type MonthlyCashflowPoint = {
   income: number;
   expenses: number;
   savings: number;
+};
+
+export type PlannedVsActualPoint = {
+  monthKey: string;
+  label: string;
+  actualIncome: number;
+  plannedIncome: number;
+  actualExpenses: number;
+  plannedExpenses: number;
+  budgetedExpenses: number;
+  spentWithinBudgetExpenses: number;
+  remainingBudgetExpenses: number;
+  overBudgetExpenses: number;
+  actualSavings: number;
+  plannedSavings: number;
 };
 
 export type BudgetPiePoint = {
@@ -81,9 +96,14 @@ const getActualMonthlyTotals = (transactions: readonly Transaction[], month: Dat
 
 const getProjectedMonthlyTotals = (transactions: readonly Transaction[], month: Date) =>
   transactions
-    .filter((transaction) => transaction.type === "expense")
     .filter((transaction) => isRecurringInMonth(transaction, month))
-    .reduce((total, transaction) => total + transaction.amount, 0);
+    .reduce(
+      (totals, transaction) => ({
+        income: totals.income + (transaction.type === "income" ? transaction.amount : 0),
+        expenses: totals.expenses + (transaction.type === "expense" ? transaction.amount : 0),
+      }),
+      { income: 0, expenses: 0 },
+    );
 
 export const buildMonthlyCashflowSeries = ({
   transactions,
@@ -106,14 +126,163 @@ export const buildMonthlyCashflowSeries = ({
     const offset = index - pastMonths;
     const month = addMonths(anchorDate, offset);
     const actual = getActualMonthlyTotals(contextTransactions, month);
-    const expenses = offset > 0 ? getProjectedMonthlyTotals(contextTransactions, month) : actual.expenses;
+    const projected = getProjectedMonthlyTotals(contextTransactions, month);
 
     return {
       monthKey: toMonthKey(month),
       label: formatMonthLabel(month),
-      income: offset > 0 ? 0 : actual.income,
-      expenses,
+      income: offset > 0 ? projected.income : actual.income,
+      expenses: offset > 0 ? projected.expenses : actual.expenses,
       savings: offset === 0 ? plannedSavings : 0,
+    };
+  });
+};
+
+const isDateStrInMonth = (dateStr: string | null | undefined, month: Date) => {
+  if (!dateStr) return false;
+  const date = new Date(`${dateStr}T00:00:00.000Z`);
+  if (Number.isNaN(date.getTime())) return false;
+
+  return (
+    date.getUTCFullYear() === month.getUTCFullYear() &&
+    date.getUTCMonth() === month.getUTCMonth()
+  );
+};
+
+const isProjectedTransaction = (transaction: Transaction) =>
+  transaction.projectionStatus === "projected";
+
+const isCreditCardTransaction = (transaction: Transaction, creditCardAccountIds: ReadonlySet<string>) =>
+  Boolean(transaction.accountId && creditCardAccountIds.has(transaction.accountId));
+
+const shouldUseTransactionDirectly = (transaction: Transaction, creditCardAccountIds: ReadonlySet<string>) =>
+  !transaction.creditCardBillId &&
+  !isCreditCardTransaction(transaction, creditCardAccountIds) &&
+  transaction.projectionStatus !== "canceled";
+
+const getCreditCardAccountIds = (accounts: readonly Account[]) =>
+  new Set(accounts.filter((account) => account.type === "credit_card").map((account) => account.id));
+
+const getSavingsForMonth = (budgetPlan: BudgetPlanResult, month: Date) =>
+  budgetPlan.savingsContributions
+    .filter((contribution) => {
+      const contributionDate = new Date(Date.UTC(contribution.year, contribution.month - 1, 1));
+
+      return isSameMonth(contributionDate, month);
+    })
+    .reduce(
+      (totals, contribution) => {
+        const actualAmount = contribution.actualAmount ?? 0;
+
+        return {
+          actualSavings: totals.actualSavings + actualAmount,
+          plannedSavings:
+            totals.plannedSavings + Math.max(0, contribution.plannedAmount - actualAmount),
+        };
+      },
+      { actualSavings: 0, plannedSavings: 0 },
+    );
+
+const getIncomeForMonth = (
+  transactions: readonly Transaction[],
+  month: Date,
+  creditCardAccountIds: ReadonlySet<string>,
+) =>
+  transactions
+    .filter((transaction) => shouldUseTransactionDirectly(transaction, creditCardAccountIds))
+    .filter((transaction) => transaction.type === "income")
+    .filter((transaction) => isDateStrInMonth(transaction.date, month))
+    .filter((transaction) => !isProjectedTransaction(transaction))
+    .reduce((total, transaction) => total + transaction.amount, 0);
+
+const getBudgetedIncomeForMonth = (budgetPlan: BudgetPlanResult, month: Date) =>
+  budgetPlan.incomeSources
+    .filter((source) => source.budget)
+    .filter((source) => {
+      const budget = source.budget;
+      if (!budget) return false;
+      const budgetDate = new Date(Date.UTC(budget.year, budget.month - 1, 1));
+
+      return isSameMonth(budgetDate, month);
+    })
+    .reduce((total, source) => total + (source.budget?.plannedAmount ?? 0), 0);
+
+const getExpenseImpactForMonth = (
+  transactions: readonly Transaction[],
+  creditCardBills: readonly CreditCardBill[],
+  month: Date,
+  creditCardAccountIds: ReadonlySet<string>,
+) => {
+  const nonCardTotal = transactions
+    .filter((t) => shouldUseTransactionDirectly(t, creditCardAccountIds))
+    .filter((t) => !isProjectedTransaction(t))
+    .filter((t) => t.type === "expense" && isDateStrInMonth(t.date, month))
+    .reduce((total, t) => total + t.amount, 0);
+
+  const cardTotal = creditCardBills
+    .filter((bill) => ["paid", "open", "closed", "pending"].includes(bill.status))
+    .filter((bill) => isDateStrInMonth(bill.paidAt ?? bill.expectedPaymentDate ?? bill.dueDate, month))
+    .reduce((total, bill) => total + bill.totalAmount, 0);
+
+  return nonCardTotal + cardTotal;
+};
+
+const getBudgetedExpensesForMonth = (budgetPlan: BudgetPlanResult, month: Date) =>
+  budgetPlan.categoryBudgets
+    .filter((budget) => Boolean(budget.categoryId))
+    .filter((budget) => {
+      const budgetDate = new Date(Date.UTC(budget.year, budget.month - 1, 1));
+
+      return isSameMonth(budgetDate, month);
+    })
+    .reduce((total, budget) => total + budget.plannedAmount, 0);
+
+export const buildPlannedVsActualSeries = ({
+  transactions,
+  creditCardBills,
+  accounts = [],
+  budgetPlan,
+  context,
+  anchorDate,
+  pastMonths,
+  futureMonths,
+}: {
+  transactions: readonly Transaction[];
+  creditCardBills: readonly CreditCardBill[];
+  accounts?: readonly Account[];
+  budgetPlan: BudgetPlanResult;
+  context: FinanceContext;
+  anchorDate: Date;
+  pastMonths: number;
+  futureMonths: number;
+}): PlannedVsActualPoint[] => {
+  const contextTransactions = transactions.filter(
+    (t) => !t.context || t.context === context,
+  );
+  const creditCardAccountIds = getCreditCardAccountIds(accounts);
+
+  return Array.from({ length: pastMonths + futureMonths + 1 }, (_, index) => {
+    const offset = index - pastMonths;
+    const month = addMonths(anchorDate, offset);
+    const actualIncome = getIncomeForMonth(contextTransactions, month, creditCardAccountIds);
+    const budgetedIncome = getBudgetedIncomeForMonth(budgetPlan, month);
+    const expenseImpact = getExpenseImpactForMonth(contextTransactions, creditCardBills, month, creditCardAccountIds);
+    const budgetedExpenses = getBudgetedExpensesForMonth(budgetPlan, month);
+    const savings = getSavingsForMonth(budgetPlan, month);
+
+    return {
+      monthKey: toMonthKey(month),
+      label: formatMonthLabel(month),
+      actualIncome,
+      plannedIncome: Math.max(0, budgetedIncome - actualIncome),
+      actualExpenses: expenseImpact,
+      plannedExpenses: budgetedExpenses,
+      budgetedExpenses,
+      spentWithinBudgetExpenses: budgetedExpenses > 0 ? Math.min(expenseImpact, budgetedExpenses) : expenseImpact,
+      remainingBudgetExpenses: Math.max(0, budgetedExpenses - expenseImpact),
+      overBudgetExpenses: budgetedExpenses > 0 ? Math.max(0, expenseImpact - budgetedExpenses) : 0,
+      actualSavings: savings.actualSavings,
+      plannedSavings: savings.plannedSavings,
     };
   });
 };

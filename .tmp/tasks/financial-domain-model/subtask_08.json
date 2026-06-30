@@ -1,0 +1,31 @@
+{
+  "id": "financial-domain-model-08",
+  "seq": "08",
+  "title": "Criar lib/finance/budget-impact.ts com funções de domínio",
+  "status": "completed",
+  "depends_on": ["05", "06"],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/project-intelligence/financial-domain-model.md"
+  ],
+  "reference_files": [
+    "types/finance.ts",
+    "lib/finance/dates.ts",
+    ".planning/PRD-financial-domain-model.md"
+  ],
+  "acceptance_criteria": [
+    "getBudgetImpactMonthForTransaction(transaction, account) retorna mês de impacto financeiro",
+    "Para PIX/transação imediata: mês de paidAt ou date",
+    "Para cartão: mês de expectedPaymentDate da fatura",
+    "Para boleto pendente: mês de dueDate",
+    "getBudgetImpactItems(userId, year, month) retorna itens que impactam orçamento do mês",
+    "Canceladas são ignoradas",
+    "Testes unitários cobrindo cenários CA01, CA02, CA03"
+  ],
+  "deliverables": [
+    "lib/finance/budget-impact.ts",
+    "lib/finance/budget-impact.test.ts"
+  ]
+}

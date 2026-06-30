@@ -1,0 +1,32 @@
+{
+  "id": "financial-domain-model-09",
+  "seq": "09",
+  "title": "Criar módulos de data access para novas entidades",
+  "status": "completed",
+  "depends_on": ["01", "02", "03"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md"
+  ],
+  "reference_files": [
+    "lib/db/data-access.ts",
+    "lib/db/schema.ts",
+    "types/finance.ts",
+    "lib/validations/obligation.ts",
+    "lib/validations/credit-card-bill.ts"
+  ],
+  "acceptance_criteria": [
+    "lib/db/obligations.ts criado com: getObligations, getObligationById, createObligation, updateObligation",
+    "lib/db/credit-card-bills.ts criado com: getCreditCardBills, getCreditCardBillById, createCreditCardBill, updateCreditCardBill",
+    "lib/db/data-access.ts atualizado com: getTransactionsByConsumptionPeriod, getBudgetImpactByMonth, getCashflowByMonth",
+    "Todas as funções são user-scoped (filtram por userId)",
+    "Queries usam Drizzle ORM com prepared statements",
+    "Funções retornam tipos tipados corretamente"
+  ],
+  "deliverables": [
+    "lib/db/obligations.ts",
+    "lib/db/credit-card-bills.ts",
+    "lib/db/data-access.ts"
+  ]
+}

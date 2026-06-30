@@ -1,0 +1,31 @@
+{
+  "id": "financial-domain-model-17",
+  "seq": "17",
+  "title": "Atualizar AccountForm com campos de cartão de crédito",
+  "status": "completed",
+  "depends_on": ["03"],
+  "parallel": true,
+  "suggested_agent": "OpenFrontendSpecialist",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/ui/web/ui-styling-standards.md"
+  ],
+  "reference_files": [
+    "DESIGN.md",
+    "components/accounts/AccountForm.tsx",
+    "lib/validations/account.ts",
+    "app/api/accounts/route.ts"
+  ],
+  "acceptance_criteria": [
+    "Campos de cartão aparecem quando tipo de conta é 'credit_card'",
+    "creditCardOpeningDay: input numérico (1-31)",
+    "creditCardDueDay: input numérico (1-31)",
+    "creditCardPaymentDay: input numérico (1-31)",
+    "creditLimit: input monetário",
+    "Validação Zod aplicada",
+    "Responsive at all breakpoints"
+  ],
+  "deliverables": [
+    "components/accounts/AccountForm.tsx"
+  ]
+}

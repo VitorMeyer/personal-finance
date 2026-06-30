@@ -1,0 +1,35 @@
+{
+  "id": "financial-domain-model-10",
+  "seq": "10",
+  "title": "Criar API /api/obligations com CRUD e ações",
+  "status": "completed",
+  "depends_on": ["05", "09"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md"
+  ],
+  "reference_files": [
+    "app/api/transactions/route.ts",
+    "lib/db/obligations.ts",
+    "lib/finance/obligations.ts",
+    "lib/validations/obligation.ts"
+  ],
+  "acceptance_criteria": [
+    "GET /api/obligations lista obrigações com filtros (status, type, year, month)",
+    "POST /api/obligations cria obrigação",
+    "GET /api/obligations/[id] retorna obrigação específica",
+    "PATCH /api/obligations/[id] atualiza obrigação",
+    "POST /api/obligations/[id/pay marca como paga com paidAt",
+    "POST /api/obligations/[id/cancel marca como cancelada",
+    "Todas as rotas protegidas por requireAuth",
+    "Validação Zod em todas as entradas",
+    "overdue derivado nas respostas"
+  ],
+  "deliverables": [
+    "app/api/obligations/route.ts",
+    "app/api/obligations/[id]/route.ts",
+    "app/api/obligations/[id]/pay/route.ts",
+    "app/api/obligations/[id]/cancel/route.ts"
+  ]
+}

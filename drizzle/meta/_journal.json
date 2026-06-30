@@ -1,1 +1,48 @@
-{"version":"7","dialect":"sqlite","entries":[]}
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1782228039108,
+      "tag": "0001_create_users_sessions",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1782228039200,
+      "tag": "0002_add_user_id_to_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1782228039400,
+      "tag": "0004_add_user_indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1782228039500,
+      "tag": "0005_create_audit_logs",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1782228039600,
+      "tag": "0006_add_financial_domain",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1782374400000,
+      "tag": "0007_add_account_payment_account",
+      "breakpoints": true
+    }
+  ]
+}

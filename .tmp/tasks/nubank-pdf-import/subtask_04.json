@@ -1,0 +1,42 @@
+{
+  "id": "nubank-pdf-import-04",
+  "seq": "04",
+  "title": "Create pdfjs-dist text extraction module with password errors",
+  "status": "completed",
+  "depends_on": [
+    "01",
+    "02"
+  ],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    "AGENTS.md"
+  ],
+  "reference_files": [
+    "docs/prd-nubank-pdf-import.md",
+    "NU_122603331_01MAI2026_31MAI2026.pdf",
+    "package.json"
+  ],
+  "acceptance_criteria": [
+    "pdfjs-dist dependency is added according to subtask 01 decision",
+    "extractPdfText accepts base64 or bytes plus optional password and returns normalized page text with page separators",
+    "PDF input larger than 5 MB is rejected before pdfjs-dist parsing with a clear validation error",
+    "Missing password and invalid password map to distinct domain errors with PRD messages",
+    "Empty text PDF returns explicit unsupported/empty text error and does not attempt OCR",
+    "Module has no database or UI dependencies and is testable in isolation"
+  ],
+  "deliverables": [
+    "package.json",
+    "package-lock.json or lockfile if present",
+    "lib/import/pdf-extractor.ts"
+  ],
+  "validation_steps": [
+    "npm run lint",
+    "npm run build"
+  ],
+  "agent_id": "coder-agent",
+  "started_at": "2026-06-26T00:00:00-03:00",
+  "completed_at": "2026-06-26T20:46:02.955Z",
+  "completion_summary": "Added pdfjs-dist extractor with 5 MB limit, password errors, and normalized page text"
+}

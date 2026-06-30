@@ -1,0 +1,45 @@
+{
+  "id": "credit-card-invoice-import-reimplementation-03",
+  "seq": "03",
+  "title": "Add payment account select to credit card account form",
+  "description": "Expose linked payment account selection in account create/edit UI only when account type is credit card.",
+  "status": "completed",
+  "depends_on": [
+    "01"
+  ],
+  "parallel": true,
+  "suggested_agent": "OpenFrontendSpecialist",
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": "2026-06-25T23:09:24.257Z",
+  "completion_summary": "Added payment account select for credit cards in account drawer with eligible same-context checking/savings options; typecheck/tests pass.",
+  "context_files": [
+    ".opencode/context/core/workflows/component-planning.md",
+    ".opencode/context/ui/web/ui-styling-standards.md",
+    "DESIGN.md"
+  ],
+  "reference_files": [
+    "components/import/FileUploadStep.tsx",
+    "lib/db/data-access.ts"
+  ],
+  "files": [
+    "account form UI files",
+    "account create/edit client files"
+  ],
+  "acceptance_criteria": [
+    "Credit card account form shows linked payment account select populated with eligible checking/bank accounts.",
+    "Non-credit-card account forms do not show or submit paymentAccountId.",
+    "Edit form displays existing linked payment account.",
+    "Follows 4-stage design workflow.",
+    "Responsive at all breakpoints."
+  ],
+  "deliverables": [
+    "Updated account form UI",
+    "Updated create/edit account clients",
+    "UI tests if available"
+  ],
+  "validation_commands": [
+    "npm run tsc -- --noEmit",
+    "npm test"
+  ]
+}

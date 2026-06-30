@@ -1,0 +1,385 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+
+.page { padding: 2rem 0; max-width: 680px; }
+
+.page-header { margin-bottom: 2rem; }
+.page-title { font-size: 28px; font-weight: 500; color: var(--text-primary); letter-spacing: -0.5px; }
+.page-sub { font-size: 14px; color: var(--text-muted); margin-top: 4px; }
+
+.wizard { background: var(--surface-2); border: 0.5px solid var(--border); border-radius: 16px; overflow: hidden; }
+
+/* Step indicator */
+.steps-bar { display: flex; align-items: center; padding: 1.25rem 1.5rem; border-bottom: 0.5px solid var(--border); gap: 0; }
+.step-item { display: flex; align-items: center; gap: 8px; flex: 1; }
+.step-item:last-child { flex: 0; }
+.step-num {
+  width: 24px; height: 24px; border-radius: 50%;
+  font-size: 11px; font-weight: 500;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; transition: all 0.2s;
+}
+.step-num.done { background: var(--fill-success); color: var(--on-success); }
+.step-num.active { background: var(--text-primary); color: var(--surface-2); }
+.step-num.pending { background: var(--surface-1); border: 0.5px solid var(--border-strong); color: var(--text-muted); }
+.step-label { font-size: 12px; color: var(--text-secondary); font-weight: 500; white-space: nowrap; }
+.step-label.active { color: var(--text-primary); }
+.step-label.pending { color: var(--text-muted); }
+.step-line { flex: 1; height: 0.5px; background: var(--border); margin: 0 12px; }
+.step-line.done { background: var(--border-success); }
+
+/* Panel */
+.panel { padding: 1.75rem 1.5rem; min-height: 260px; }
+.panel-title { font-size: 15px; font-weight: 500; color: var(--text-primary); margin-bottom: 4px; }
+.panel-hint { font-size: 13px; color: var(--text-muted); margin-bottom: 1.25rem; }
+
+/* Option cards grid */
+.options-grid { display: grid; gap: 10px; }
+.options-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.options-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+
+.opt-card {
+  border: 0.5px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  cursor: pointer;
+  background: var(--surface-1);
+  transition: border-color 0.15s, background 0.15s;
+  display: flex; align-items: center; gap: 12px;
+}
+.opt-card:hover { border-color: var(--border-strong); background: var(--surface-2); }
+.opt-card.selected { border-color: var(--text-primary); border-width: 1.5px; background: var(--surface-2); }
+
+.opt-icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+  background: var(--surface-0);
+}
+.opt-icon i { font-size: 18px; color: var(--text-secondary); }
+.opt-card.selected .opt-icon i { color: var(--text-primary); }
+
+.opt-info { flex: 1; min-width: 0; }
+.opt-name { font-size: 13px; font-weight: 500; color: var(--text-primary); }
+.opt-desc { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+
+.check-dot {
+  width: 16px; height: 16px; border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+  flex-shrink: 0; transition: all 0.15s;
+  display: flex; align-items: center; justify-content: center;
+}
+.opt-card.selected .check-dot {
+  background: var(--text-primary); border-color: var(--text-primary);
+}
+.opt-card.selected .check-dot::after {
+  content: ''; display: block;
+  width: 6px; height: 6px; border-radius: 50%; background: var(--surface-2);
+}
+
+/* Upload area */
+.upload-area {
+  border: 1px dashed var(--border-strong);
+  border-radius: 12px; padding: 2rem;
+  text-align: center; cursor: pointer;
+  background: var(--surface-1);
+  transition: border-color 0.15s, background 0.15s;
+  margin-bottom: 1rem;
+}
+.upload-area:hover { border-color: var(--text-muted); background: var(--surface-2); }
+.upload-icon { font-size: 28px; color: var(--text-muted); margin-bottom: 8px; }
+.upload-label { font-size: 13px; font-weight: 500; color: var(--text-primary); }
+.upload-hint { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+.format-tags { display: flex; gap: 6px; justify-content: center; margin-top: 10px; }
+.tag {
+  font-size: 11px; padding: 2px 8px; border-radius: 20px;
+  background: var(--surface-0); border: 0.5px solid var(--border);
+  color: var(--text-secondary);
+}
+
+/* Footer nav */
+.panel-footer {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 1rem 1.5rem;
+  border-top: 0.5px solid var(--border);
+  background: var(--surface-1);
+}
+.btn-back {
+  font-size: 13px; color: var(--text-secondary); cursor: pointer;
+  padding: 7px 14px; border-radius: 8px;
+  border: 0.5px solid var(--border); background: none;
+  font-family: var(--font-sans);
+  transition: background 0.15s;
+}
+.btn-back:hover { background: var(--surface-0); }
+.btn-back:disabled { opacity: 0.4; cursor: default; }
+.btn-next {
+  font-size: 13px; font-weight: 500; cursor: pointer;
+  padding: 7px 18px; border-radius: 8px;
+  background: var(--text-primary); color: var(--surface-2);
+  border: none; font-family: var(--font-sans);
+  transition: opacity 0.15s;
+  display: flex; align-items: center; gap: 6px;
+}
+.btn-next:hover { opacity: 0.85; }
+.btn-next:disabled { opacity: 0.3; cursor: default; }
+
+.progress-text { font-size: 12px; color: var(--text-muted); }
+
+/* Card type conditional */
+.card-select-wrapper { margin-top: 1rem; }
+.label-sm { font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; font-weight: 500; }
+.card-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  font-size: 12px; padding: 5px 14px; border-radius: 20px;
+  border: 0.5px solid var(--border); cursor: pointer;
+  background: var(--surface-1); color: var(--text-secondary);
+  transition: all 0.15s; font-family: var(--font-sans);
+}
+.chip:hover { border-color: var(--border-strong); color: var(--text-primary); }
+.chip.selected { background: var(--text-primary); color: var(--surface-2); border-color: var(--text-primary); }
+
+.hidden { display: none; }
+
+/* History */
+.history-label { font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 1.5rem; }
+</style>
+
+<div class="page">
+  <div class="page-header">
+    <div class="page-title">Importações · Pessoal</div>
+    <div class="page-sub">Importe faturas e extratos por contexto, revise e confirme antes de salvar.</div>
+  </div>
+
+  <div class="wizard">
+    <!-- Step indicator -->
+    <div class="steps-bar">
+      <div class="step-item">
+        <div class="step-num active" id="sn1">1</div>
+        <span class="step-label active" id="sl1">Conta</span>
+      </div>
+      <div class="step-line" id="line1"></div>
+      <div class="step-item">
+        <div class="step-num pending" id="sn2">2</div>
+        <span class="step-label pending" id="sl2">Tipo</span>
+      </div>
+      <div class="step-line" id="line2"></div>
+      <div class="step-item">
+        <div class="step-num pending" id="sn3">3</div>
+        <span class="step-label pending" id="sl3">Arquivo</span>
+      </div>
+    </div>
+
+    <!-- STEP 1: Conta -->
+    <div class="panel" id="step1">
+      <div class="panel-title">Qual conta você quer importar?</div>
+      <div class="panel-hint">Selecione a conta do extrato ou fatura.</div>
+      <div class="options-grid cols-3">
+        <div class="opt-card" data-val="nubank-conta" onclick="selectOpt(this, 'conta')">
+          <div class="opt-icon"><i class="ti ti-building-bank" aria-hidden="true"></i></div>
+          <div class="opt-info">
+            <div class="opt-name">Nubank conta</div>
+            <div class="opt-desc">Conta corrente</div>
+          </div>
+          <div class="check-dot"></div>
+        </div>
+        <div class="opt-card" data-val="nubank-card" onclick="selectOpt(this, 'conta')">
+          <div class="opt-icon"><i class="ti ti-credit-card" aria-hidden="true"></i></div>
+          <div class="opt-info">
+            <div class="opt-name">Nubank cartão</div>
+            <div class="opt-desc">Cartão de crédito</div>
+          </div>
+          <div class="check-dot"></div>
+        </div>
+        <div class="opt-card" data-val="inter" onclick="selectOpt(this, 'conta')">
+          <div class="opt-icon"><i class="ti ti-building-bank" aria-hidden="true"></i></div>
+          <div class="opt-info">
+            <div class="opt-name">Inter</div>
+            <div class="opt-desc">Conta corrente</div>
+          </div>
+          <div class="check-dot"></div>
+        </div>
+        <div class="opt-card" data-val="itau" onclick="selectOpt(this, 'conta')">
+          <div class="opt-icon"><i class="ti ti-building-bank" aria-hidden="true"></i></div>
+          <div class="opt-info">
+            <div class="opt-name">Itaú</div>
+            <div class="opt-desc">Conta corrente</div>
+          </div>
+          <div class="check-dot"></div>
+        </div>
+        <div class="opt-card" data-val="xp" onclick="selectOpt(this, 'conta')">
+          <div class="opt-icon"><i class="ti ti-chart-candle" aria-hidden="true"></i></div>
+          <div class="opt-info">
+            <div class="opt-name">XP Investimentos</div>
+            <div class="opt-desc">Carteira</div>
+          </div>
+          <div class="check-dot"></div>
+        </div>
+        <div class="opt-card" data-val="outra" onclick="selectOpt(this, 'conta')">
+          <div class="opt-icon"><i class="ti ti-plus" aria-hidden="true"></i></div>
+          <div class="opt-info">
+            <div class="opt-name">Outra conta</div>
+            <div class="opt-desc">Configurar manualmente</div>
+          </div>
+          <div class="check-dot"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2: Tipo -->
+    <div class="panel hidden" id="step2">
+      <div class="panel-title">O que você quer importar?</div>
+      <div class="panel-hint">Escolha o tipo de documento que vai enviar.</div>
+      <div class="options-grid cols-2">
+        <div class="opt-card" data-val="extrato" onclick="selectOpt(this, 'tipo')">
+          <div class="opt-icon"><i class="ti ti-file-text" aria-hidden="true"></i></div>
+          <div class="opt-info">
+            <div class="opt-name">Extrato</div>
+            <div class="opt-desc">Movimentações da conta</div>
+          </div>
+          <div class="check-dot"></div>
+        </div>
+        <div class="opt-card" data-val="fatura" onclick="selectOpt(this, 'tipo')">
+          <div class="opt-icon"><i class="ti ti-receipt" aria-hidden="true"></i></div>
+          <div class="opt-info">
+            <div class="opt-name">Fatura</div>
+            <div class="opt-desc">Fatura do cartão de crédito</div>
+          </div>
+          <div class="check-dot"></div>
+        </div>
+      </div>
+      <div class="card-select-wrapper hidden" id="card-wrapper">
+        <div class="label-sm">Qual cartão?</div>
+        <div class="card-chips">
+          <button class="chip" onclick="selectChip(this)">Nubank Ultravioleta</button>
+          <button class="chip" onclick="selectChip(this)">Nubank Standard</button>
+          <button class="chip" onclick="selectChip(this)">Outro cartão</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3: Arquivo -->
+    <div class="panel hidden" id="step3">
+      <div class="panel-title">Envie o arquivo</div>
+      <div class="panel-hint" id="file-hint">O preview será gerado automaticamente após a seleção.</div>
+      <div class="upload-area" onclick="triggerUpload()">
+        <div class="upload-icon"><i class="ti ti-upload" aria-hidden="true"></i></div>
+        <div class="upload-label">Selecionar arquivo</div>
+        <div class="upload-hint">Arraste aqui ou clique para escolher</div>
+        <div class="format-tags">
+          <span class="tag">CSV</span>
+          <span class="tag">TXT</span>
+          <span class="tag">PDF</span>
+        </div>
+      </div>
+      <div style="font-size: 12px; color: var(--text-muted); text-align: center;">
+        <i class="ti ti-lock" aria-hidden="true" style="font-size:12px; vertical-align:-1px; margin-right:4px;"></i>Arquivos CSV/TXT até 5 MB · PDF até 20 MB
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="panel-footer">
+      <button class="btn-back" id="btn-back" onclick="prevStep()" disabled>
+        ← Voltar
+      </button>
+      <span class="progress-text" id="progress-text">Etapa 1 de 3</span>
+      <button class="btn-next" id="btn-next" onclick="nextStep()" disabled>
+        Continuar <i class="ti ti-arrow-right" aria-hidden="true" style="font-size:13px;"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="history-label">Nenhuma importação realizada ainda.</div>
+</div>
+
+<script>
+let currentStep = 1;
+const selections = { conta: null, tipo: null, card: null };
+
+function selectOpt(el, group) {
+  const parent = el.closest('.options-grid');
+  parent.querySelectorAll('.opt-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selections[group] = el.dataset.val;
+
+  if (group === 'tipo') {
+    const wrapper = document.getElementById('card-wrapper');
+    if (el.dataset.val === 'fatura') {
+      wrapper.classList.remove('hidden');
+    } else {
+      wrapper.classList.add('hidden');
+      selections.card = null;
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+    }
+  }
+  updateNav();
+}
+
+function selectChip(el) {
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selections.card = el.textContent;
+  updateNav();
+}
+
+function canProceed() {
+  if (currentStep === 1) return !!selections.conta;
+  if (currentStep === 2) {
+    if (!selections.tipo) return false;
+    if (selections.tipo === 'fatura' && !selections.card) return false;
+    return true;
+  }
+  if (currentStep === 3) return false;
+  return false;
+}
+
+function updateNav() {
+  document.getElementById('btn-next').disabled = !canProceed();
+  document.getElementById('btn-back').disabled = currentStep === 1;
+  document.getElementById('progress-text').textContent = 'Etapa ' + currentStep + ' de 3';
+}
+
+function showStep(n) {
+  [1,2,3].forEach(i => {
+    document.getElementById('step'+i).classList.toggle('hidden', i !== n);
+  });
+  updateStepBar();
+  updateNav();
+}
+
+function updateStepBar() {
+  [1,2,3].forEach(i => {
+    const num = document.getElementById('sn'+i);
+    const label = document.getElementById('sl'+i);
+    num.className = 'step-num ' + (i < currentStep ? 'done' : i === currentStep ? 'active' : 'pending');
+    label.className = 'step-label ' + (i === currentStep ? 'active' : 'pending');
+    if (i < currentStep) num.innerHTML = '<i class="ti ti-check" style="font-size:12px" aria-hidden="true"></i>';
+    else num.textContent = i;
+    if (i < 3) {
+      const line = document.getElementById('line'+i);
+      line.className = 'step-line' + (i < currentStep ? ' done' : '');
+    }
+  });
+}
+
+function nextStep() {
+  if (!canProceed()) return;
+  currentStep++;
+  showStep(currentStep);
+}
+
+function prevStep() {
+  if (currentStep === 1) return;
+  currentStep--;
+  showStep(currentStep);
+}
+
+function triggerUpload() {
+  alert('Seletor de arquivo seria aberto aqui.');
+}
+
+updateNav();
+</script>

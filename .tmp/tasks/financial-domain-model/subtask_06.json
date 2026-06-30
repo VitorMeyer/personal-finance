@@ -1,0 +1,31 @@
+{
+  "id": "financial-domain-model-06",
+  "seq": "06",
+  "title": "Criar lib/finance/credit-card-bills.ts com funções de domínio",
+  "status": "completed",
+  "depends_on": ["02", "04"],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/project-intelligence/financial-domain-model.md"
+  ],
+  "reference_files": [
+    "types/finance.ts",
+    "lib/finance/dates.ts",
+    ".planning/PRD-financial-domain-model.md"
+  ],
+  "acceptance_criteria": [
+    "calculateBillPeriod(account, referenceYear, referenceMonth) retorna {openingDate, closingDate, dueDate, expectedPaymentDate}",
+    "getBillReference(transactionDate, account) identifica fatura correta para uma compra",
+    "getOrCreateCreditCardBill(accountId, referenceYear, referenceMonth) busca ou cria fatura",
+    "recalculateCreditCardBillTotal(billId) soma transações vinculadas",
+    "payCreditCardBill(billId, paidAt, transactionId?) marca como paga",
+    "Lógica de período considera creditCardOpeningDay do account",
+    "Testes unitários criados e passando"
+  ],
+  "deliverables": [
+    "lib/finance/credit-card-bills.ts",
+    "lib/finance/credit-card-bills.test.ts"
+  ]
+}

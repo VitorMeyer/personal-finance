@@ -1,0 +1,29 @@
+{
+  "id": "credit-card-financial-pipeline-06",
+  "seq": "06",
+  "title": "Implement recalculateBillsForTransactions",
+  "status": "completed",
+  "depends_on": ["05"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/project-intelligence/financial-domain-model.md",
+    ".opencode/context/project-intelligence/technical-domain.md"
+  ],
+  "reference_files": [
+    "lib/finance/credit-card-pipeline.ts",
+    "lib/finance/credit-card-bills.ts",
+    "lib/db/credit-card-bills.ts"
+  ],
+  "acceptance_criteria": [
+    "recalculateBillsForTransactions(userId, transactionIds) updates affected bills",
+    "Queries all transactions by ids to find billIds",
+    "For each billId, sums linked transaction amounts",
+    "Updates bill totalAmount via db.update",
+    "Returns array of updated CreditCardBill",
+    "Handles empty transactionIds gracefully"
+  ],
+  "deliverables": [
+    "lib/finance/credit-card-pipeline.ts"
+  ]
+}

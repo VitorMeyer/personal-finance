@@ -1,5 +1,9 @@
 import { logAuditEvent } from "../audit.ts";
+import { getBudgetImpactItems, type BudgetImpactItem } from "../finance/budget-impact.ts";
+import { getProjectedCashflow, getRealizedCashflow, type CashflowSummary } from "../finance/cashflow.ts";
+import { isDateInMonth } from "../finance/dates.ts";
 import { db } from "./client.ts";
+import { getCreditCardBills } from "./credit-card-bills.ts";
 import {
   accounts,
   categories,
@@ -11,6 +15,7 @@ import {
   savingsGoals,
   savingsGoalContributions,
 } from "./schema.ts";
+import { getObligations } from "./obligations.ts";
 import {
   toAccount,
   toCategory,
@@ -21,6 +26,7 @@ import {
   toSavingsGoalContribution,
 } from "./converters.ts";
 import type { Account, Category, FinanceContext, MonthlyBudget, SavingsGoal, SavingsGoalContribution, Tag, Transaction } from "@/types/finance";
+import type { StatementBalanceUpdateEligibility, StatementMetadata } from "@/types/import";
 import type {
   BudgetMonthParamsInput,
   CategoryBudgetInput,
@@ -30,12 +36,34 @@ import type {
   UpdateSavingsGoalInput,
 } from "@/lib/validations/budget";
 import type { BudgetPlanResult, CopyMonthResult } from "@/lib/budgets/types";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
+
+export {
+  createObligation,
+  getObligationById,
+  getObligations,
+  updateObligation,
+} from "./obligations.ts";
+
+export {
+  createCreditCardBill,
+  getCreditCardBillById,
+  getCreditCardBills,
+  getCreditCardBillWithTransactions,
+  updateCreditCardBill,
+} from "./credit-card-bills.ts";
 
 const createId = (prefix: string) => `${prefix}-${randomUUID()}`;
 
 const nowIso = () => new Date().toISOString();
+
+export class AccountValidationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "AccountValidationError";
+  }
+}
 
 const logDataMutation = async (
   userId: string,
@@ -60,34 +88,117 @@ export async function getAllCategories(userId: string): Promise<Category[]> {
   return rows.map(toCategory);
 }
 
+export async function ensureUncategorizedCategory(userId: string): Promise<Category> {
+  const rows = await db
+    .select()
+    .from(categories)
+    .where(and(eq(categories.userId, userId), eq(categories.name, "Não classificado")))
+    .limit(1);
+
+  if (rows.length > 0) return toCategory(rows[0]);
+
+  const id = createId("cat");
+  const timestamp = nowIso();
+  await db.insert(categories).values({
+    id,
+    userId,
+    name: "Não classificado",
+    kind: "expense",
+    context: null,
+    parentId: null,
+    color: null,
+    icon: null,
+  });
+  const [created] = await db
+    .select()
+    .from(categories)
+    .where(eq(categories.id, id))
+    .limit(1);
+
+  return toCategory(created);
+}
+
 export async function getAllTags(userId: string): Promise<Tag[]> {
   const rows = await db.select().from(tags).where(eq(tags.userId, userId));
   return rows.map(toTag);
 }
 
+type TransactionRow = typeof transactions.$inferSelect;
+
+const groupTransactionTags = (rows: { transaction: TransactionRow; tagId: string | null }[]) => {
+  const txnMap = new Map<string, { row: TransactionRow; tagIds: string[] }>();
+
+  for (const { transaction: txn, tagId } of rows) {
+    const entry = txnMap.get(txn.id);
+    if (entry) {
+      if (tagId) entry.tagIds.push(tagId);
+    } else {
+      txnMap.set(txn.id, { row: txn, tagIds: tagId ? [tagId] : [] });
+    }
+  }
+
+  return Array.from(txnMap.values()).map(({ row, tagIds }) =>
+    toTransaction(row, tagIds),
+  );
+};
+
 export async function getAllTransactions(userId: string): Promise<Transaction[]> {
-  const rows = await db.select().from(transactions).where(eq(transactions.userId, userId));
-  return Promise.all(rows.map(async (row) => {
-    const tagRows = await db
-      .select()
-      .from(transactionTags)
-      .where(eq(transactionTags.transactionId, row.id));
-    return toTransaction(row, tagRows.map((t) => t.tagId));
-  }));
+  const rows = await db
+    .select({ transaction: transactions, tagId: transactionTags.tagId })
+    .from(transactions)
+    .leftJoin(transactionTags, eq(transactions.id, transactionTags.transactionId))
+    .where(eq(transactions.userId, userId));
+
+  return groupTransactionTags(rows);
+}
+
+export async function getTransactionsPaginated(
+  userId: string,
+  limit: number,
+  offset: number,
+): Promise<{ transactions: Transaction[]; total: number }> {
+  const [countResult] = await db
+    .select({ count: sql<number>`count(*)` })
+    .from(transactions)
+    .where(eq(transactions.userId, userId));
+
+  const total = Number(countResult?.count ?? 0);
+
+  const txnIds = await db
+    .select({ id: transactions.id })
+    .from(transactions)
+    .where(eq(transactions.userId, userId))
+    .orderBy(sql`${transactions.date} DESC`)
+    .limit(limit)
+    .offset(offset);
+
+  if (!txnIds.length) return { transactions: [], total };
+
+  const idSet = txnIds.map((r) => r.id);
+
+  const rows = await db
+    .select({ transaction: transactions, tagId: transactionTags.tagId })
+    .from(transactions)
+    .leftJoin(transactionTags, eq(transactions.id, transactionTags.transactionId))
+    .where(and(eq(transactions.userId, userId), inArray(transactions.id, idSet)));
+
+  const txns = groupTransactionTags(rows).sort(
+    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
+  );
+
+  return { transactions: txns, total };
 }
 
 export async function getTransactionById(userId: string, id: string): Promise<Transaction | null> {
-  const [row] = await db
-    .select()
+  const rows = await db
+    .select({ transaction: transactions, tagId: transactionTags.tagId })
     .from(transactions)
-    .where(and(eq(transactions.id, id), eq(transactions.userId, userId)))
-    .limit(1);
-  if (!row) return null;
-  const tagRows = await db
-    .select()
-    .from(transactionTags)
-    .where(eq(transactionTags.transactionId, row.id));
-  return toTransaction(row, tagRows.map((t) => t.tagId));
+    .leftJoin(transactionTags, eq(transactions.id, transactionTags.transactionId))
+    .where(and(eq(transactions.id, id), eq(transactions.userId, userId)));
+
+  const grouped = groupTransactionTags(rows);
+
+  return grouped[0] ?? null;
 }
 
 type CreateTransactionData = {
@@ -100,6 +211,7 @@ type CreateTransactionData = {
   date: string;
   context?: "personal" | "business";
   accountId?: string;
+  creditCardBillId?: string;
   tagIds?: string[];
   importBatchId?: string;
   importSource?: string;
@@ -125,6 +237,7 @@ export async function createTransaction(userId: string, data: CreateTransactionD
     accountId: data.accountId ?? null,
     importBatchId: data.importBatchId ?? null,
     importSource: data.importSource ?? null,
+    creditCardBillId: data.creditCardBillId ?? null,
     recurrenceJson: data.recurrenceJson ?? null,
     installmentJson: data.installmentJson ?? null,
     reimbursementJson: data.reimbursementJson ?? null,
@@ -140,6 +253,59 @@ export async function createTransaction(userId: string, data: CreateTransactionD
 
   const transaction = await getTransactionById(userId, id);
   if (!transaction) throw new Error("Created transaction not found");
+
+  if (data.installmentJson) {
+    try {
+      const installment: { current: number; total: number; groupId?: string } =
+        JSON.parse(data.installmentJson);
+
+      if (installment.total > 1 && installment.current < installment.total) {
+        let categoryId = data.categoryId;
+
+        // Fallback: try to find category by name if no categoryId
+        if (!categoryId) {
+          const userCategories = await getAllCategories(userId);
+          const matched = userCategories.find(
+            (c) => c.name.toLowerCase() === data.category.toLowerCase(),
+          );
+          categoryId = matched?.id;
+        }
+
+        if (categoryId) {
+          const context = data.context ?? "personal";
+
+          const baseMonth = (() => {
+            const d = new Date(`${data.date}T00:00:00.000Z`);
+            return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1 };
+          })();
+
+          // First installment is the base month itself, future ones follow
+          for (let i = 1; i <= installment.total; i++) {
+            // Skip if this is the current installment (already handled by the base month's transaction)
+            // We only create budgets for future installments (i > current)
+            if (i <= installment.current) continue;
+
+            const offset = i - installment.current;
+            const futureDate = new Date(Date.UTC(baseMonth.year, baseMonth.month - 1 + offset, 1));
+            const futureYear = futureDate.getUTCFullYear();
+            const futureMonth = futureDate.getUTCMonth() + 1;
+
+            await ensureCategoryBudgetForMonth(
+              userId,
+              context,
+              futureYear,
+              futureMonth,
+              categoryId,
+              data.amount,
+            );
+          }
+        }
+      }
+    } catch {
+      // Ignore invalid JSON
+    }
+  }
+
   return transaction;
 }
 
@@ -153,6 +319,7 @@ type UpdateTransactionData = {
   date?: string;
   context?: "personal" | "business";
   accountId?: string;
+  creditCardBillId?: string;
   tagIds?: string[];
   recurrenceJson?: string;
   installmentJson?: string;
@@ -177,6 +344,7 @@ export async function updateTransaction(
   if (data.date !== undefined) updates.date = data.date;
   if (data.context !== undefined) updates.context = data.context;
   if (data.accountId !== undefined) updates.accountId = data.accountId;
+  if (data.creditCardBillId !== undefined) updates.creditCardBillId = data.creditCardBillId;
   if (data.recurrenceJson !== undefined) updates.recurrenceJson = data.recurrenceJson;
   if (data.installmentJson !== undefined) updates.installmentJson = data.installmentJson;
   if (data.reimbursementJson !== undefined) updates.reimbursementJson = data.reimbursementJson;
@@ -196,7 +364,56 @@ export async function updateTransaction(
 
   await logDataMutation(userId, "UPDATE", "transaction", id, { fields: Object.keys(updates) });
 
-  return getTransactionById(userId, id);
+  const updated = await getTransactionById(userId, id);
+
+  if (data.installmentJson && updated) {
+    try {
+      const installment: { current: number; total: number; groupId?: string } =
+        JSON.parse(data.installmentJson);
+
+      if (installment.total > 1 && installment.current < installment.total) {
+        let categoryId = data.categoryId ?? existing.categoryId;
+
+        if (!categoryId) {
+          const userCategories = await getAllCategories(userId);
+          const categoryName = data.category ?? existing.category;
+          const matched = userCategories.find(
+            (c) => c.name.toLowerCase() === categoryName.toLowerCase(),
+          );
+          categoryId = matched?.id;
+        }
+
+        if (categoryId) {
+          const context = data.context ?? existing.context ?? "personal";
+          const baseMonth = (() => {
+            const d = new Date(`${updated.date}T00:00:00.000Z`);
+            return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1 };
+          })();
+
+          for (let i = 1; i <= installment.total; i++) {
+            if (i <= installment.current) continue;
+            const offset = i - installment.current;
+            const futureDate = new Date(Date.UTC(baseMonth.year, baseMonth.month - 1 + offset, 1));
+            const futureYear = futureDate.getUTCFullYear();
+            const futureMonth = futureDate.getUTCMonth() + 1;
+
+            await ensureCategoryBudgetForMonth(
+              userId,
+              context,
+              futureYear,
+              futureMonth,
+              categoryId,
+              data.amount ?? updated.amount,
+            );
+          }
+        }
+      }
+    } catch {
+      // Ignore invalid JSON
+    }
+  }
+
+  return updated;
 }
 
 export async function deleteTransaction(userId: string, id: string): Promise<boolean> {
@@ -226,10 +443,50 @@ type CreateAccountData = {
   balance?: number;
   currency?: string;
   institution?: string;
+  creditCardOpeningDay?: number;
+  creditCardDueDay?: number;
+  creditCardPaymentDay?: number;
+  paymentAccountId?: string | null;
+  creditLimit?: number;
   isActive?: boolean;
 };
 
+const paymentAccountTypes = new Set<Account["type"]>(["checking", "savings"]);
+
+async function validatePaymentAccountLink(
+  userId: string,
+  accountType: Account["type"],
+  context: Account["context"],
+  paymentAccountId: string | null | undefined,
+): Promise<void> {
+  if (accountType !== "credit_card") {
+    if (paymentAccountId) {
+      throw new AccountValidationError("Conta de pagamento só pode ser vinculada a cartões de crédito");
+    }
+    return;
+  }
+
+  if (!paymentAccountId) {
+    throw new AccountValidationError("Cartão de crédito exige uma conta corrente/poupança para pagamento");
+  }
+
+  const paymentAccount = await getAccountById(userId, paymentAccountId);
+  if (!paymentAccount) {
+    throw new AccountValidationError("Conta de pagamento não encontrada para este usuário");
+  }
+
+  if (paymentAccount.context !== context) {
+    throw new AccountValidationError("Conta de pagamento deve pertencer ao mesmo contexto do cartão");
+  }
+
+  if (!paymentAccountTypes.has(paymentAccount.type)) {
+    throw new AccountValidationError("Conta de pagamento deve ser conta corrente ou poupança");
+  }
+}
+
 export async function createAccount(userId: string, data: CreateAccountData): Promise<Account> {
+  await validatePaymentAccountLink(userId, data.type, data.context, data.paymentAccountId);
+
   const id = createId("acc");
   await db.insert(accounts).values({
     id,
@@ -240,6 +497,11 @@ export async function createAccount(userId: string, data: CreateAccountData): Pr
     balance: data.balance ?? 0,
     currency: data.currency ?? "BRL",
     institution: data.institution ?? null,
+    creditCardOpeningDay: data.creditCardOpeningDay ?? null,
+    creditCardDueDay: data.creditCardDueDay ?? null,
+    creditCardPaymentDay: data.creditCardPaymentDay ?? null,
+    paymentAccountId: data.paymentAccountId ?? null,
+    creditLimit: data.creditLimit ?? null,
     isActive: data.isActive ?? true,
   });
   await logDataMutation(userId, "CREATE", "account", id);
@@ -255,6 +517,11 @@ type UpdateAccountData = {
   balance?: number;
   currency?: string;
   institution?: string;
+  creditCardOpeningDay?: number;
+  creditCardDueDay?: number;
+  creditCardPaymentDay?: number;
+  paymentAccountId?: string | null;
+  creditLimit?: number;
   isActive?: boolean;
 };
 
@@ -266,6 +533,14 @@ export async function updateAccount(
   const existing = await getAccountById(userId, id);
   if (!existing) return null;
 
+  const nextType = data.type ?? existing.type;
+  const nextContext = data.context ?? existing.context;
+  const nextPaymentAccountId = data.paymentAccountId !== undefined
+    ? data.paymentAccountId
+    : existing.paymentAccountId;
+
+  await validatePaymentAccountLink(userId, nextType, nextContext, nextPaymentAccountId);
+
   const updates: Record<string, unknown> = {};
   if (data.name !== undefined) updates.name = data.name;
   if (data.type !== undefined) updates.type = data.type;
@@ -273,6 +548,11 @@ export async function updateAccount(
   if (data.balance !== undefined) updates.balance = data.balance;
   if (data.currency !== undefined) updates.currency = data.currency;
   if (data.institution !== undefined) updates.institution = data.institution;
+  if (data.creditCardOpeningDay !== undefined) updates.creditCardOpeningDay = data.creditCardOpeningDay;
+  if (data.creditCardDueDay !== undefined) updates.creditCardDueDay = data.creditCardDueDay;
+  if (data.creditCardPaymentDay !== undefined) updates.creditCardPaymentDay = data.creditCardPaymentDay;
+  if (data.paymentAccountId !== undefined) updates.paymentAccountId = data.paymentAccountId;
+  if (data.creditLimit !== undefined) updates.creditLimit = data.creditLimit;
   if (data.isActive !== undefined) updates.isActive = data.isActive;
 
   if (Object.keys(updates).length > 0) {
@@ -443,6 +723,7 @@ type CreateImportBatchData = {
   fileName: string;
   source: string;
   rowCount: number;
+  statementMetadata?: StatementMetadata;
 };
 
 export async function createImportBatch(userId: string, data: CreateImportBatchData): Promise<string> {
@@ -453,6 +734,7 @@ export async function createImportBatch(userId: string, data: CreateImportBatchD
     fileName: data.fileName,
     source: data.source,
     rowCount: data.rowCount,
+    statementMetadataJson: data.statementMetadata ? JSON.stringify(data.statementMetadata) : null,
     importedAt: new Date().toISOString(),
   });
   await logDataMutation(userId, "CREATE", "import_batch", id, { source: data.source, rowCount: data.rowCount });
@@ -463,9 +745,174 @@ export async function getAllImportBatches(userId: string) {
   return db.select().from(importBatches).where(eq(importBatches.userId, userId));
 }
 
+export async function updateAccountBalance(
+  userId: string,
+  accountId: string,
+  balance: number,
+): Promise<Account | null> {
+  const account = await getAccountById(userId, accountId);
+  if (!account) return null;
+
+  await db
+    .update(accounts)
+    .set({ balance })
+    .where(and(eq(accounts.id, accountId), eq(accounts.userId, userId)));
+  await logDataMutation(userId, "UPDATE", "account", accountId, { fields: ["balance"] });
+
+  return getAccountById(userId, accountId);
+}
+
+export type ConfirmedNubankStatementPeriod = Pick<
+  StatementMetadata,
+  "periodStart" | "periodEnd" | "closingBalanceCents"
+>;
+
+export type StatementPeriodClassification = {
+  balanceUpdateEligibility: StatementBalanceUpdateEligibility;
+  balanceWillBeUpdated: boolean;
+  warningReason?: string;
+  blockReason?: string;
+};
+
+export async function getConfirmedNubankStatementPeriods(
+  userId: string,
+  accountId: string,
+): Promise<ConfirmedNubankStatementPeriod[]> {
+  const rows = await db
+    .select({ statementMetadataJson: importBatches.statementMetadataJson })
+    .from(importBatches)
+    .leftJoin(transactions, eq(importBatches.id, transactions.importBatchId))
+    .where(
+      and(
+        eq(importBatches.userId, userId),
+        inArray(importBatches.source, ["nubank-pdf", "ofx"]),
+        eq(transactions.accountId, accountId),
+      ),
+    );
+
+  const periods = rows.flatMap(({ statementMetadataJson }) => parseStatementMetadata(statementMetadataJson));
+  const deduped = new Map(periods.map((period) => [`${period.periodStart}:${period.periodEnd}`, period]));
+
+  return Array.from(deduped.values()).sort((a, b) => a.periodEnd.localeCompare(b.periodEnd));
+}
+
+export async function classifyNubankStatementPeriod(input: {
+  userId: string;
+  accountId: string;
+  periodStart: string;
+  periodEnd: string;
+  today?: string;
+}): Promise<StatementPeriodClassification> {
+  const periods = await getConfirmedNubankStatementPeriods(input.userId, input.accountId);
+  return classifyStatementPeriod({ ...input, confirmedPeriods: periods });
+}
+
+export function classifyStatementPeriod(input: {
+  periodStart: string;
+  periodEnd: string;
+  confirmedPeriods: readonly ConfirmedNubankStatementPeriod[];
+  today?: string;
+}): StatementPeriodClassification {
+  const today = input.today ?? new Date().toISOString().slice(0, 10);
+  const latestPeriod = input.confirmedPeriods.at(-1);
+
+  if (input.periodStart > today) {
+    return blockBalanceUpdate("future", "future_statement");
+  }
+
+  if (!latestPeriod) return { balanceUpdateEligibility: "current", balanceWillBeUpdated: true };
+
+  if (input.periodEnd <= latestPeriod.periodEnd) {
+    return {
+      balanceUpdateEligibility: "older",
+      balanceWillBeUpdated: false,
+      warningReason: "older_statement",
+    };
+  }
+
+  if (input.periodStart <= latestPeriod.periodEnd) {
+    return blockBalanceUpdate("out_of_order", "out_of_order_statement");
+  }
+
+  return { balanceUpdateEligibility: "current", balanceWillBeUpdated: true };
+}
+
+function blockBalanceUpdate(
+  balanceUpdateEligibility: Exclude<StatementBalanceUpdateEligibility, "current" | "older">,
+  blockReason: string,
+): StatementPeriodClassification {
+  return { balanceUpdateEligibility, balanceWillBeUpdated: false, blockReason };
+}
+
+function parseStatementMetadata(statementMetadataJson: string | null): ConfirmedNubankStatementPeriod[] {
+  if (!statementMetadataJson) return [];
+  try {
+    const metadata = JSON.parse(statementMetadataJson) as Partial<StatementMetadata>;
+    if (!metadata.periodStart || !metadata.periodEnd || metadata.closingBalanceCents === undefined) return [];
+
+    return [{
+      periodStart: metadata.periodStart,
+      periodEnd: metadata.periodEnd,
+      closingBalanceCents: metadata.closingBalanceCents,
+    }];
+  } catch {
+    return [];
+  }
+}
+
 export async function getImportedTransactionsBySource(userId: string, source: string): Promise<Transaction[]> {
   const transactions = await getAllTransactions(userId);
   return transactions.filter((transaction) => transaction.importSource === source);
+}
+
+export async function getTransactionsByConsumptionPeriod(
+  userId: string,
+  year: number,
+  month: number,
+): Promise<Transaction[]> {
+  const userTransactions = await getAllTransactions(userId);
+
+  return userTransactions.filter((transaction) => isDateInMonth(transaction.date, year, month));
+}
+
+export async function getBudgetImpactByMonth(userId: string, year: number, month: number): Promise<BudgetImpactItem[]> {
+  const [userTransactions, userObligations, userCreditCardBills] = await Promise.all([
+    getAllTransactions(userId),
+    getObligations(userId),
+    getCreditCardBills(userId),
+  ]);
+
+  return getBudgetImpactItems(
+    {
+      transactions: userTransactions,
+      obligations: userObligations,
+      creditCardBills: userCreditCardBills,
+    },
+    year,
+    month,
+  );
+}
+
+export async function getCashflowByMonth(
+  userId: string,
+  year: number,
+  month: number,
+  mode: "realized" | "projected" = "realized",
+): Promise<CashflowSummary> {
+  const [userTransactions, userObligations, userCreditCardBills] = await Promise.all([
+    getAllTransactions(userId),
+    getObligations(userId),
+    getCreditCardBills(userId),
+  ]);
+  const input = {
+    transactions: userTransactions,
+    obligations: userObligations,
+    creditCardBills: userCreditCardBills,
+  };
+
+  return mode === "projected"
+    ? getProjectedCashflow(input, year, month)
+    : getRealizedCashflow(input, year, month);
 }
 
 // Budget planning functions
@@ -487,10 +934,16 @@ export async function getMonthlyBudgetPlan(userId: string, params: BudgetMonthPa
   const categoryBudgets = budgetRows.filter((budget) => Boolean(budget.categoryId));
   const savingsGoalsForContext = await getAllSavingsGoals(userId, params.context);
   const savingsContributions = await getSavingsGoalContributions(userId, params);
-  const allTransactions = await getAllTransactions(userId);
-  const monthTransactions = allTransactions.filter(
-    (transaction) => transaction.context === params.context && isTransactionInMonth(transaction, params.year, params.month),
+  const [allTransactions, creditCardBillsForBudget] = await Promise.all([
+    getAllTransactions(userId),
+    getCreditCardBills(userId),
+  ]);
+  const budgetTransactionIds = new Set(
+    getBudgetImpactItems({ transactions: allTransactions, creditCardBills: creditCardBillsForBudget }, params.year, params.month)
+      .filter((item) => item.source === "transaction" && item.context === params.context)
+      .map((item) => item.id),
   );
+  const monthTransactions = allTransactions.filter((transaction) => budgetTransactionIds.has(transaction.id));
 
   return {
     header,
@@ -559,6 +1012,7 @@ export async function upsertCategoryBudget(userId: string, data: CategoryBudgetI
     await logDataMutation(userId, "UPDATE", "monthly_budget", existing.id, { scope: "category" });
     const budget = await getMonthlyBudgetById(userId, existing.id);
     if (!budget) throw new Error("Updated category budget not found");
+    await ensureHeaderBudget(userId, data.context, data.year, data.month);
     return budget;
   }
 
@@ -579,6 +1033,7 @@ export async function upsertCategoryBudget(userId: string, data: CategoryBudgetI
   await logDataMutation(userId, "CREATE", "monthly_budget", id, { scope: "category" });
   const budget = await getMonthlyBudgetById(userId, id);
   if (!budget) throw new Error("Created category budget not found");
+  await ensureHeaderBudget(userId, data.context, data.year, data.month);
   return budget;
 }
 
@@ -789,6 +1244,82 @@ async function findCategoryBudget(
   return row ? toMonthlyBudget(row) : null;
 }
 
+async function ensureHeaderBudget(
+  userId: string,
+  context: string,
+  year: number,
+  month: number,
+): Promise<MonthlyBudget | null> {
+  const allBudgets = await getMonthBudgets(userId, context as FinanceContext, year, month);
+  const totalFromCategories = allBudgets
+    .filter((b) => Boolean(b.categoryId))
+    .reduce((sum, b) => sum + b.plannedAmount, 0);
+
+  if (totalFromCategories === 0) return null;
+
+  const existing = await findBudgetHeader(userId, context as FinanceContext, year, month);
+
+  if (existing) {
+    await db
+      .update(monthlyBudgets)
+      .set({ totalBudgetAmount: totalFromCategories, updatedAt: nowIso() })
+      .where(and(eq(monthlyBudgets.id, existing.id), eq(monthlyBudgets.userId, userId)));
+    const updated = await getMonthlyBudgetById(userId, existing.id);
+    return updated ?? existing;
+  }
+
+  return upsertTotalBudget(userId, {
+    context: context as FinanceContext,
+    year,
+    month,
+    totalBudgetAmount: totalFromCategories,
+  });
+}
+
+async function ensureCategoryBudgetForMonth(
+  userId: string,
+  context: string,
+  year: number,
+  month: number,
+  categoryId: string,
+  amount: number,
+): Promise<void> {
+  const existing = await findCategoryBudget(
+    userId,
+    context as FinanceContext,
+    year,
+    month,
+    categoryId,
+  );
+
+  if (existing) {
+    await db
+      .update(monthlyBudgets)
+      .set({
+        plannedAmount: existing.plannedAmount + amount,
+        updatedAt: nowIso(),
+      })
+      .where(and(eq(monthlyBudgets.id, existing.id), eq(monthlyBudgets.userId, userId)));
+  } else {
+    const id = createId("budget");
+    const timestamp = nowIso();
+    await db.insert(monthlyBudgets).values({
+      id,
+      userId,
+      context: context as FinanceContext,
+      year,
+      month,
+      totalBudgetAmount: 0,
+      categoryId,
+      plannedAmount: amount,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    });
+  }
+
+  await ensureHeaderBudget(userId, context, year, month);
+}
+
 async function getSavingsGoalContributions(userId: string, params: BudgetMonthParamsInput): Promise<SavingsGoalContribution[]> {
   const goalIds = new Set(
     (await db
@@ -883,9 +1414,4 @@ function isTransactionForCategory(transaction: Transaction, category: Category) 
 
 function normalizeCategoryName(value: string) {
   return value.trim().toLocaleLowerCase("pt-BR");
-}
-
-function isTransactionInMonth(transaction: Transaction, year: number, month: number) {
-  const date = new Date(`${transaction.date}T00:00:00.000Z`);
-  return date.getUTCFullYear() === year && date.getUTCMonth() + 1 === month;
 }

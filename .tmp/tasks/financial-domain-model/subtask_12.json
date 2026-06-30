@@ -1,0 +1,31 @@
+{
+  "id": "financial-domain-model-12",
+  "seq": "12",
+  "title": "Atualizar API /api/transactions com novos filtros",
+  "status": "completed",
+  "depends_on": ["07", "08", "09"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md"
+  ],
+  "reference_files": [
+    "app/api/transactions/route.ts",
+    "app/api/transactions/[id]/route.ts",
+    "lib/db/data-access.ts",
+    "lib/validations/transaction.ts"
+  ],
+  "acceptance_criteria": [
+    "Filtro view=consumption usa transaction.date para agrupamento mensal",
+    "Filtro view=budget usa budget-impact para mês de impacto financeiro",
+    "Filtro view=cashflow usa paidAt/dueDate para fluxo de caixa",
+    "Filtro status (pending, paid, canceled) funcional",
+    "Filtro creditCardBillId para transações de cartão",
+    "Filtros year e month funcionam com cada view",
+    "Resposta inclui metadados de qual view foi usada"
+  ],
+  "deliverables": [
+    "app/api/transactions/route.ts",
+    "app/api/transactions/[id]/route.ts"
+  ]
+}

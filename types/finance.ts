@@ -1,28 +1,43 @@
+import type { accounts, creditCardBills, obligations, transactions } from "@/lib/db/schema";
+
 export type Trend = "positive" | "negative" | "neutral";
 
-export type TransactionType = "income" | "expense";
+type DbAccount = typeof accounts.$inferSelect;
+type DbTransaction = typeof transactions.$inferSelect;
 
-export type FinanceContext = "personal" | "business";
+export type DbObligation = typeof obligations.$inferSelect;
+export type NewDbObligation = typeof obligations.$inferInsert;
+export type DbCreditCardBill = typeof creditCardBills.$inferSelect;
+export type NewDbCreditCardBill = typeof creditCardBills.$inferInsert;
 
-export type AccountType =
-  | "checking"
-  | "savings"
-  | "credit_card"
-  | "cash"
-  | "investment"
-  | "loan"
-  | "other";
+export type TransactionType = DbTransaction["type"];
+
+export type FinanceContext = NonNullable<DbTransaction["context"]>;
+
+export type AccountType = DbAccount["type"];
+
+export type ObligationType = DbObligation["type"];
+
+export type ObligationStatus = DbObligation["status"];
+
+export type CreditCardBillStatus = DbCreditCardBill["status"];
 
 export type Account = {
-  id: string;
-  name: string;
-  type: AccountType;
-  context: FinanceContext;
+  id: DbAccount["id"];
+  name: DbAccount["name"];
+  type: DbAccount["type"];
+  context: DbAccount["context"];
   /** Monetary amount stored as integer cents. */
-  balance: number;
-  currency: string;
-  institution?: string;
-  isActive?: boolean;
+  balance: DbAccount["balance"];
+  currency: DbAccount["currency"];
+  institution?: NonNullable<DbAccount["institution"]>;
+  creditCardOpeningDay?: NonNullable<DbAccount["creditCardOpeningDay"]>;
+  creditCardDueDay?: NonNullable<DbAccount["creditCardDueDay"]>;
+  creditCardPaymentDay?: NonNullable<DbAccount["creditCardPaymentDay"]>;
+  paymentAccountId?: NonNullable<DbAccount["paymentAccountId"]>;
+  /** Monetary amount stored as integer cents. */
+  creditLimit?: NonNullable<DbAccount["creditLimit"]>;
+  isActive?: DbAccount["isActive"];
 };
 
 export type CategoryKind = TransactionType | "transfer";
@@ -74,24 +89,39 @@ export type Reimbursement = {
 };
 
 export type Transaction = {
-  id: string;
-  title: string;
-  description?: string;
-  category: string;
-  categoryId?: string;
+  id: DbTransaction["id"];
+  title: DbTransaction["title"];
+  description?: NonNullable<DbTransaction["description"]>;
+  category: DbTransaction["category"];
+  categoryId?: NonNullable<DbTransaction["categoryId"]>;
   /** Monetary amount stored as integer cents. */
-  amount: number;
-  type: TransactionType;
-  date: string;
-  context?: FinanceContext;
-  accountId?: string;
+  amount: DbTransaction["amount"];
+  type: DbTransaction["type"];
+  date: DbTransaction["date"];
+  context?: NonNullable<DbTransaction["context"]>;
+  accountId?: NonNullable<DbTransaction["accountId"]>;
   tagIds?: string[];
-  importBatchId?: string;
-  importSource?: string;
+  importBatchId?: NonNullable<DbTransaction["importBatchId"]>;
+  importSource?: NonNullable<DbTransaction["importSource"]>;
+  creditCardBillId?: NonNullable<DbTransaction["creditCardBillId"]>;
+  installmentPlanId?: NonNullable<DbTransaction["installmentPlanId"]>;
+  installmentNumber?: NonNullable<DbTransaction["installmentNumber"]>;
+  installmentCount?: NonNullable<DbTransaction["installmentCount"]>;
+  sourceTransactionId?: NonNullable<DbTransaction["sourceTransactionId"]>;
+  projectionStatus?: NonNullable<DbTransaction["projectionStatus"]>;
+  purchaseDate?: NonNullable<DbTransaction["purchaseDate"]>;
   recurrence?: Recurrence;
   installment?: Installment;
   reimbursement?: Reimbursement;
 };
+
+export type Obligation = DbObligation;
+
+export type NewObligation = NewDbObligation;
+
+export type CreditCardBill = DbCreditCardBill;
+
+export type NewCreditCardBill = NewDbCreditCardBill;
 
 export type FinancialMetric = {
   id: string;

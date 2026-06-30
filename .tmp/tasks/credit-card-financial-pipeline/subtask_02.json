@@ -1,0 +1,30 @@
+{
+  "id": "credit-card-financial-pipeline-02",
+  "seq": "02",
+  "title": "Expand transactions table with installment fields",
+  "status": "completed",
+  "depends_on": ["01"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/project-intelligence/technical-domain.md",
+    ".opencode/context/project-intelligence/financial-domain-model.md"
+  ],
+  "reference_files": [
+    "lib/db/schema.ts"
+  ],
+  "acceptance_criteria": [
+    "transactions table has installmentPlanId FK to installment_plans",
+    "transactions table has installmentNumber integer",
+    "transactions table has installmentCount integer",
+    "transactions table has sourceTransactionId optional FK to transactions",
+    "transactions table has projectionStatus enum: projected, confirmed, reconciled, canceled",
+    "transactions table has purchaseDate optional text for real purchase date",
+    "Index on (userId, installmentPlanId)",
+    "Index on (userId, projectionStatus)",
+    "npx drizzle-kit push succeeds"
+  ],
+  "deliverables": [
+    "lib/db/schema.ts"
+  ]
+}

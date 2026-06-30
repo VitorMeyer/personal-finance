@@ -1,0 +1,48 @@
+{
+  "id": "nubank-pdf-import-06",
+  "seq": "06",
+  "title": "Integrate PDF parsing into import parse API",
+  "status": "completed",
+  "agent_id": "coder-agent",
+  "started_at": "2026-06-27T00:00:00Z",
+  "depends_on": [
+    "02",
+    "04",
+    "05"
+  ],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    "AGENTS.md"
+  ],
+  "reference_files": [
+    "docs/prd-nubank-pdf-import.md",
+    "app/api/import/parse/route.ts",
+    "lib/import/pdf-extractor.ts",
+    "lib/import/sources/nubank-pdf.ts",
+    "lib/import/normalizer.ts",
+    "lib/import/document-mode.ts",
+    "lib/db/data-access.ts",
+    "lib/validations/import.ts"
+  ],
+  "acceptance_criteria": [
+    "POST /api/import/parse accepts PDF/base64 payload up to 5 MB and optional password for nubank-pdf",
+    "PDF route always resolves documentType statement and rejects credit_card_invoice for PDF statements",
+    "Response includes rows, total, source nubank-pdf, documentType statement, statementMetadata, current account balance, balance difference, and balance eligibility flags for current, older, future, or out-of-order statements",
+    "Older statements are marked eligible to import movements but ineligible to update balance; future or out-of-order statements return warning/block metadata according to the current-statement-only rule",
+    "Password errors return clear 400 responses matching PRD messages",
+    "Existing CSV parse flow remains unchanged"
+  ],
+  "deliverables": [
+    "app/api/import/parse/route.ts",
+    "lib/validations/import.ts"
+  ],
+  "validation_steps": [
+    "npm run lint",
+    "npm run test",
+    "npm run build"
+  ],
+  "completed_at": "2026-06-27T14:11:33.655Z",
+  "completion_summary": "Integrated Nubank PDF parse API with statement metadata and balance eligibility"
+}

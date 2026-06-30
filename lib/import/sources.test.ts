@@ -16,9 +16,11 @@ test("mapNubankCsv parses root fixture and detects installments", () => {
   assert.ok(rows.length > 0);
   assert.equal(rows[0]?.description, "Dl*99 Ride");
   assert.equal(rows[0]?.type, "expense");
+  assert.equal(rows[0]?.rowKind, "invoice_purchase");
 
   const installmentRow = rows.find((row) => row.description.includes("Parcela 1/3"));
   assert.ok(installmentRow);
+  assert.equal(installmentRow?.rowKind, "invoice_installment");
   assert.deepEqual(installmentRow?.installment, {
     current: 1,
     total: 3,
@@ -26,13 +28,23 @@ test("mapNubankCsv parses root fixture and detects installments", () => {
   });
 });
 
-test("mapNubankCsv treats payment received row as income", () => {
+test("mapNubankCsv classifies payment received row as invoice payment", () => {
   const rows = mapNubankCsv(
     parseCsv('date,title,amount\n2026-06-28,Pagamento recebido,"- 5.632,26"'),
   );
 
   assert.equal(rows[0]?.type, "income");
+  assert.equal(rows[0]?.rowKind, "invoice_payment");
   assert.equal(rows[0]?.amount, 563226);
+});
+
+test("mapNubankCsv classifies credits and fees distinctly", () => {
+  const rows = mapNubankCsv(
+    parseCsv('date,title,amount\n2026-06-20,Estorno de compra,"- 25,00"\n2026-06-21,IOF de compra internacional,"12,34"'),
+  );
+
+  assert.equal(rows[0]?.rowKind, "invoice_refund");
+  assert.equal(rows[1]?.rowKind, "invoice_fee");
 });
 
 test("mapNubankCsv converts comma decimal amounts to integer cents", () => {
@@ -82,7 +94,7 @@ test("getDuplicateReason deduplicates prior imported rows by date title and amou
   );
 
   assert.equal(sameInstallmentReason, "Já cadastrada em importação anterior");
-  assert.equal(differentInstallmentReason, "Já cadastrada em importação anterior");
+  assert.equal(differentInstallmentReason, undefined);
 });
 
 test("getDuplicateReason respects selected account when checking duplicates", () => {

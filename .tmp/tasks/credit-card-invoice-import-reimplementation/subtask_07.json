@@ -1,0 +1,44 @@
+{
+  "id": "credit-card-invoice-import-reimplementation-07",
+  "seq": "07",
+  "title": "Classify Nubank invoice row kinds",
+  "description": "Teach the Nubank source/normalizer to classify invoice payments, purchases, refunds/credits, fees, and installments while preserving installment detection.",
+  "status": "completed",
+  "depends_on": [
+    "04"
+  ],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": "2026-06-25T22:53:11.507Z",
+  "completion_summary": "Added Nubank rowKind classification for payments, purchases, refunds, fees, and installments with regression tests; typecheck/tests pass.",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/test-coverage.md"
+  ],
+  "reference_files": [
+    "lib/import/sources/index.ts",
+    "lib/import/normalizer.ts",
+    "types/import.ts",
+    "Nubank_2026-06-28.csv"
+  ],
+  "files": [
+    "lib/import/sources/index.ts",
+    "lib/import/normalizer.ts"
+  ],
+  "acceptance_criteria": [
+    "Pagamento recebido rows classify as invoice_payment, not income/purchase.",
+    "Nubank purchases classify as invoice_purchase or equivalent purchase kind.",
+    "Refund/credit and fee rows classify distinctly when source data indicates them.",
+    "Existing installment count/number detection still works for Nubank rows."
+  ],
+  "deliverables": [
+    "Updated Nubank classification",
+    "Unit tests using representative CSV rows"
+  ],
+  "validation_commands": [
+    "npm run tsc -- --noEmit",
+    "npm test"
+  ]
+}

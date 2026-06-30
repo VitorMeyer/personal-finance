@@ -1,0 +1,43 @@
+{
+  "id": "credit-card-invoice-import-reimplementation-09",
+  "seq": "09",
+  "title": "Wrap import confirmation in DB transaction",
+  "description": "Make confirm import atomic so partial transaction, bill, installment, or projection writes roll back on failure.",
+  "status": "completed",
+  "depends_on": [
+    "04"
+  ],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": "2026-06-25T22:56:14.738Z",
+  "completion_summary": "Wrapped confirm writes in ALS-backed DB transaction and added rollback regression test; typecheck/tests pass.",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/test-coverage.md"
+  ],
+  "reference_files": [
+    "app/api/import/confirm/route.ts",
+    "lib/db/data-access.ts",
+    "lib/db/schema.ts"
+  ],
+  "files": [
+    "app/api/import/confirm/route.ts",
+    "lib/db/data-access.ts"
+  ],
+  "acceptance_criteria": [
+    "Confirm route performs all DB writes for one import inside a single transaction.",
+    "Thrown errors roll back inserted transactions, bills, installment plans, and projected rows.",
+    "Successful import behavior and response shape remain compatible with updated contract.",
+    "A regression test proves rollback on mid-import failure."
+  ],
+  "deliverables": [
+    "Transactional confirm wrapper",
+    "Rollback regression test"
+  ],
+  "validation_commands": [
+    "npm run tsc -- --noEmit",
+    "npm test"
+  ]
+}

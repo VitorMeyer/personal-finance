@@ -1,0 +1,47 @@
+{
+  "id": "credit-card-invoice-import-reimplementation-11",
+  "seq": "11",
+  "title": "Create/link bills and persist non-installment invoice transactions",
+  "description": "For invoice purchase/fee/refund rows, create or link the credit card bill and persist rows with creditCardBillId.",
+  "status": "completed",
+  "depends_on": [
+    "10"
+  ],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": "2026-06-25T23:24:15.192Z",
+  "completion_summary": "Linked invoice purchases, fees, refunds, and installments to card bills; refunds reduce bill totals; typecheck/tests pass.",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/test-coverage.md"
+  ],
+  "reference_files": [
+    "app/api/import/confirm/route.ts",
+    "lib/finance/credit-card-bills.ts",
+    "lib/db/schema.ts",
+    "lib/db/data-access.ts",
+    "types/import.ts"
+  ],
+  "files": [
+    "invoice confirm service",
+    "lib/finance/credit-card-bills.ts",
+    "lib/db/data-access.ts"
+  ],
+  "acceptance_criteria": [
+    "Invoice purchase rows create or reuse the correct credit_card_bills record for card/account/reference month.",
+    "Non-installment invoice transactions persist with accountId = credit card id and creditCardBillId set.",
+    "Refund/credit rows reduce bill total according to existing transaction amount conventions.",
+    "Checking account is not used for invoice transaction accountId."
+  ],
+  "deliverables": [
+    "Bill create/link logic",
+    "Non-installment invoice persistence",
+    "Invoice bill tests"
+  ],
+  "validation_commands": [
+    "npm run tsc -- --noEmit",
+    "npm test"
+  ]
+}

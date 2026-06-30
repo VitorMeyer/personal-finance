@@ -1,0 +1,27 @@
+{
+  "id": "credit-card-financial-pipeline-01",
+  "seq": "01",
+  "title": "Create installment_plans table in schema",
+  "status": "completed",
+  "depends_on": [],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/project-intelligence/technical-domain.md"
+  ],
+  "reference_files": [
+    "lib/db/schema.ts"
+  ],
+  "acceptance_criteria": [
+    "installment_plans table exists in schema.ts with all fields",
+    "Fields: id, userId, accountId, categoryId, context, description, purchaseDate, totalAmount, installmentAmount, installmentCount, firstInstallmentNumber, importSource, importGroupKey, status, createdAt, updatedAt",
+    "Foreign keys to users, accounts, categories",
+    "Index on (userId, status)",
+    "Index on (userId, importGroupKey)",
+    "Type exports: DbInstallmentPlan, NewDbInstallmentPlan",
+    "npx drizzle-kit push succeeds"
+  ],
+  "deliverables": [
+    "lib/db/schema.ts"
+  ]
+}

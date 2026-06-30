@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getAccountById, updateAccount, deleteAccount } from "@/lib/db/data-access";
+import { AccountValidationError, getAccountById, updateAccount, deleteAccount } from "@/lib/db/data-access";
 import { updateAccountSchema } from "@/lib/validations/account";
 import { AuthError, requireAuth, unauthorizedResponse } from "@/lib/auth/middleware";
 
@@ -48,7 +48,15 @@ export async function PATCH(
     );
   }
 
-  const account = await updateAccount(user.id, id, parsed.data);
+  let account;
+  try {
+    account = await updateAccount(user.id, id, parsed.data);
+  } catch (error) {
+    if (error instanceof AccountValidationError) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+    throw error;
+  }
 
   if (!account) {
     return NextResponse.json({ error: "Conta não encontrada" }, { status: 404 });

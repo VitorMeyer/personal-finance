@@ -1,0 +1,32 @@
+{
+  "id": "financial-domain-model-18",
+  "seq": "18",
+  "title": "Criar página /obligations com lista de obrigações",
+  "status": "completed",
+  "depends_on": ["10"],
+  "parallel": true,
+  "suggested_agent": "OpenFrontendSpecialist",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/ui/web/ui-styling-standards.md",
+    ".opencode/context/core/workflows/design-iteration-overview.md"
+  ],
+  "reference_files": [
+    "DESIGN.md",
+    "app/api/obligations/route.ts",
+    "components/transactions/TransactionListClient.tsx"
+  ],
+  "acceptance_criteria": [
+    "Página server-side com requireServerUser",
+    "Lista de obrigações pendentes, pagas e canceladas",
+    "Filtros por tipo (payable, receivable), status, período",
+    "Indicador visual de overdue (derivado)",
+    "Ações: marcar como paga, cancelar",
+    "Follows 4-stage design workflow",
+    "Responsive at all breakpoints"
+  ],
+  "deliverables": [
+    "app/obligations/page.tsx",
+    "components/obligations/ObligationsPageClient.tsx"
+  ]
+}

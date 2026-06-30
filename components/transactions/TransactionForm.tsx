@@ -7,6 +7,7 @@ import type { CreateTransactionInput } from "@/lib/validations/transaction";
 import { InlineCategorySelect } from "@/components/shared/InlineCategorySelect";
 import { MoneyInput } from "@/components/shared/MoneyInput";
 import { TagPicker } from "@/components/shared/TagPicker";
+import { TEXT_LIMITS } from "@/lib/validations/limits";
 import { Button } from "@/components/ui/button";
 
 type TransactionFormProps = {
@@ -36,22 +37,60 @@ export function TransactionForm({
   const [categoryId, setCategoryId] = useState(transaction?.categoryId ?? "");
   const [accountId, setAccountId] = useState(transaction?.accountId ?? "");
   const [selectedTagIds, setSelectedTagIds] = useState<string[]>(transaction?.tagIds ?? []);
+  const [isRecurringIncome, setIsRecurringIncome] = useState(
+    transaction?.type === "income" && Boolean(transaction.recurrence),
+  );
   const [availableCategories, setAvailableCategories] = useState(categories);
   const [availableTags, setAvailableTags] = useState(tags);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
 
+  const [status, setStatus] = useState<"pending" | "paid" | "canceled">("paid");
+  const [dueDate, setDueDate] = useState("");
+  const [paidAt, setPaidAt] = useState("");
+  const [creditCardBillId, setCreditCardBillId] = useState(transaction?.creditCardBillId ?? "");
+
   const contextAccounts = accounts.filter((account) => account.context === context);
+  const selectedAccount = contextAccounts.find((account) => account.id === accountId);
+  const isCreditCardAccount = selectedAccount?.type === "credit_card";
 
   const handleTypeChange = (nextType: "income" | "expense") => {
     setType(nextType);
     setCategoryId("");
+    if (nextType !== "income") {
+      setIsRecurringIncome(false);
+    }
   };
 
   const handleContextChange = (nextContext: "personal" | "business") => {
     setContext(nextContext);
     setCategoryId("");
     setAccountId("");
+    setCreditCardBillId("");
+  };
+
+  const handleAccountChange = (id: string) => {
+    setAccountId(id);
+    if (id) {
+      const account = accounts.find((acc) => acc.id === id);
+      if (account?.type !== "credit_card") {
+        setCreditCardBillId("");
+      }
+    }
+  };
+
+  const handleStatusChange = (nextStatus: "pending" | "paid" | "canceled") => {
+    setStatus(nextStatus);
+    if (nextStatus === "pending") {
+      setPaidAt("");
+    }
+    if (nextStatus === "paid") {
+      setDueDate("");
+    }
+    if (nextStatus === "canceled") {
+      setPaidAt("");
+      setDueDate("");
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -62,7 +101,7 @@ export function TransactionForm({
     try {
       const selectedCategory = availableCategories.find((c) => c.id === categoryId);
       await onSubmit({
-        title,
+        title: title.trim(),
         description: description.trim() || undefined,
         amount,
         type,
@@ -71,7 +110,15 @@ export function TransactionForm({
         categoryId: categoryId || undefined,
         category: selectedCategory?.name ?? title,
         accountId: accountId || undefined,
+        creditCardBillId: creditCardBillId || undefined,
+        status: status !== "paid" ? status : undefined,
+        dueDate: status === "pending" ? dueDate || undefined : undefined,
+        paidAt: status === "paid" ? paidAt || undefined : undefined,
         tagIds: selectedTagIds.length > 0 ? selectedTagIds : undefined,
+        recurrence:
+          type === "income" && isRecurringIncome
+            ? { frequency: "monthly", interval: 1, startsAt: date }
+            : undefined,
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erro ao salvar transação");
@@ -90,6 +137,7 @@ export function TransactionForm({
           id="title"
           type="text"
           value={title}
+          maxLength={TEXT_LIMITS.TRANSACTION_TITLE_MAX_LENGTH}
           onChange={(e) => setTitle(e.target.value)}
           required
           placeholder="Descrição da transação"
@@ -101,11 +149,36 @@ export function TransactionForm({
         <textarea
           id="description"
           value={description}
+          maxLength={TEXT_LIMITS.MANUAL_DESCRIPTION_MAX_LENGTH}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="Observações, detalhes da fatura ou descrição completa"
           rows={3}
         />
+        <p className="text-xs text-muted-foreground">
+          {description.length}/{TEXT_LIMITS.MANUAL_DESCRIPTION_MAX_LENGTH} caracteres
+        </p>
       </div>
+
+      {type === "income" ? (
+        <div className="formGroup rounded-md border border-border bg-card p-4">
+          <label htmlFor="recurringIncome" className="flex min-h-11 items-center justify-between gap-4">
+            <span>
+              <span className="block text-sm font-medium">Renda recorrente</span>
+              <span className="block text-sm text-muted-foreground">
+                Repete este valor como previsão nos próximos meses.
+              </span>
+            </span>
+            <input
+              id="recurringIncome"
+              type="checkbox"
+              role="switch"
+              checked={isRecurringIncome}
+              onChange={(event) => setIsRecurringIncome(event.target.checked)}
+              className="h-5 w-10 cursor-pointer accent-primary"
+            />
+          </label>
+        </div>
+      ) : null}
 
       <div className="formRow">
         <div className="formGroup">
@@ -163,7 +236,7 @@ export function TransactionForm({
 
         <div className="formGroup">
           <label htmlFor="account">Conta</label>
-          <select id="account" value={accountId} onChange={(e) => setAccountId(e.target.value)}>
+          <select id="account" value={accountId} onChange={(e) => handleAccountChange(e.target.value)}>
             <option value="">Selecionar...</option>
             {contextAccounts.map((acc) => (
               <option key={acc.id} value={acc.id}>{acc.name}</option>
@@ -171,6 +244,56 @@ export function TransactionForm({
           </select>
         </div>
       </div>
+
+      <div className="formRow">
+        <div className="formGroup">
+          <label htmlFor="status">Status</label>
+          <select id="status" value={status} onChange={(e) => handleStatusChange(e.target.value as "pending" | "paid" | "canceled")}>
+            <option value="paid">Pago — dinheiro já saiu</option>
+            <option value="pending">Pendente — aguardando pagamento</option>
+            <option value="canceled">Cancelado — não impacta</option>
+          </select>
+        </div>
+
+        {status === "pending" ? (
+          <div className="formGroup">
+            <label htmlFor="dueDate">Vencimento</label>
+            <input
+              id="dueDate"
+              type="date"
+              value={dueDate}
+              onChange={(e) => setDueDate(e.target.value)}
+            />
+          </div>
+        ) : null}
+
+        {status === "paid" ? (
+          <div className="formGroup">
+            <label htmlFor="paidAt">Data de pagamento</label>
+            <input
+              id="paidAt"
+              type="date"
+              value={paidAt}
+              onChange={(e) => setPaidAt(e.target.value)}
+            />
+          </div>
+        ) : null}
+      </div>
+
+      {isCreditCardAccount ? (
+        <div className="formGroup">
+          <label htmlFor="creditCardBillId">Fatura do cartão</label>
+          <input
+            id="creditCardBillId"
+            type="text"
+            value={creditCardBillId}
+            maxLength={TEXT_LIMITS.TEXTUAL_ID_MAX_LENGTH}
+            onChange={(e) => setCreditCardBillId(e.target.value)}
+            placeholder="ID da fatura (preenchido automaticamente)"
+          />
+          <p className="text-sm text-muted-foreground mt-1">Compra no cartão será vinculada à fatura. O consumo usa a data da compra; o orçamento usa o mês de pagamento da fatura.</p>
+        </div>
+      ) : null}
 
       <div className="formGroup">
         <label>Tags</label>

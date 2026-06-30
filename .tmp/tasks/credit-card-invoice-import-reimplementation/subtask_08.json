@@ -1,0 +1,47 @@
+{
+  "id": "credit-card-invoice-import-reimplementation-08",
+  "seq": "08",
+  "title": "Make parser and enrichment mode-aware",
+  "description": "Ensure parse/enrich uses creditCardAccountId as row.accountId for invoice imports and emits typed invoiceMeta instead of ghost fields.",
+  "status": "completed",
+  "depends_on": [
+    "04",
+    "07"
+  ],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": "2026-06-25T23:04:03.178Z",
+  "completion_summary": "Added mode-aware import account selection with parser rejection for missing/wrong account and invoiceMeta enrichment tests; typecheck/tests pass.",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/test-coverage.md"
+  ],
+  "reference_files": [
+    "app/api/import/parse/route.ts",
+    "lib/import/normalizer.ts",
+    "lib/import/sources/index.ts",
+    "lib/validations/import.ts",
+    "types/import.ts"
+  ],
+  "files": [
+    "app/api/import/parse/route.ts",
+    "lib/import/normalizer.ts"
+  ],
+  "acceptance_criteria": [
+    "Statement parsing enriches rows with defaultAccountId only.",
+    "Credit card invoice parsing enriches rows with creditCardAccountId as accountId.",
+    "Typed invoiceMeta contains bill reference data used by confirm.",
+    "Parser rejects missing account id for selected mode before enrichment."
+  ],
+  "deliverables": [
+    "Mode-aware parse route",
+    "Mode-aware enrichment",
+    "Parser tests for statement and invoice modes"
+  ],
+  "validation_commands": [
+    "npm run tsc -- --noEmit",
+    "npm test"
+  ]
+}

@@ -112,6 +112,7 @@ erDiagram
         text source
         int row_count
         text imported_at
+        text statement_metadata_json
     }
 
     MONTHLY_BUDGETS {
@@ -270,6 +271,54 @@ flowchart TD
     class Installment,Enrich,MatchCategory,MatchTags,Duplicate,Review logic
     class Batch,CreateTransactions,TransactionTags,Audit,Done db
     class Cancel stop
+```
+
+## Fluxo de importação PDF Nubank
+
+```mermaid
+flowchart TD
+    Start([Upload PDF Nubank]) --> ClientValidate{Arquivo .pdf e até 5 MB?}
+    ClientValidate -->|Não| ClientBlock[Mostra erro antes do upload]
+    ClientValidate -->|Sim| Password[Senha opcional em memória]
+
+    Password --> ParseApi[POST /api/import/parse]
+    ParseApi --> ServerValidate{Validação server-side}
+    ServerValidate -->|Inválido| ParseError[Erro claro: tamanho, senha, texto vazio ou fonte]
+    ServerValidate -->|Válido| Pdfjs[pdfjs-dist legacy extract text]
+
+    Pdfjs --> NubankParser[parseNubankStatementPdf]
+    NubankParser --> Metadata[StatementMetadata: período e saldos]
+    NubankParser --> Rows[ParsedRow[] source nubank-pdf]
+
+    Rows --> Enrich[enrichRows + deduplicação]
+    Metadata --> Classify{Extrato atual da conta?}
+    Enrich --> Preview[Preview de movimentações]
+    Classify --> PreviewBalance[Preview de saldo: atual, final, diferença]
+    Preview --> UserConfirm{Usuário confirma?}
+    PreviewBalance --> UserConfirm
+
+    UserConfirm -->|Não| Cancel[Cancela importação]
+    UserConfirm -->|Sim| ConfirmApi[POST /api/import/confirm]
+    ConfirmApi --> Reclassify[Reavalia regra de extrato atual no servidor]
+    Reclassify --> Batch[Cria import_batch com statement_metadata_json sanitizado]
+    Batch --> CreateTransactions[Cria transações não duplicadas]
+    CreateTransactions --> BalanceDecision{Atualizar saldo?}
+    BalanceDecision -->|Atual e opt-in| UpdateBalance[accounts.balance = closingBalanceCents]
+    BalanceDecision -->|Antigo, futuro ou fora de ordem| KeepBalance[Saldo permanece; status/warning persistido]
+    UpdateBalance --> Done([Importação concluída])
+    KeepBalance --> Done
+
+    classDef input fill:#f8fafc,stroke:#64748b
+    classDef validate fill:#fef9c3,stroke:#ca8a04
+    classDef parse fill:#ecfeff,stroke:#0891b2
+    classDef db fill:#f0fdf4,stroke:#16a34a
+    classDef stop fill:#fee2e2,stroke:#dc2626
+
+    class Start,Password input
+    class ClientValidate,ServerValidate,Classify,Reclassify,BalanceDecision validate
+    class ParseApi,Pdfjs,NubankParser,Metadata,Rows,Enrich,Preview,PreviewBalance,ConfirmApi parse
+    class Batch,CreateTransactions,UpdateBalance,KeepBalance,Done db
+    class ClientBlock,ParseError,Cancel stop
 ```
 
 ## Fluxo de orçamento mensal

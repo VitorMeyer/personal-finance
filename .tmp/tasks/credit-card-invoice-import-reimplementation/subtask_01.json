@@ -1,0 +1,42 @@
+{
+  "id": "credit-card-invoice-import-reimplementation-01",
+  "seq": "01",
+  "title": "Add credit card payment account link to account domain",
+  "description": "Add payment_account_id to account persistence/domain models so credit cards can reference the checking/bank account used for payments.",
+  "status": "completed",
+  "depends_on": [],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": "2026-06-25T22:43:51.133Z",
+  "completion_summary": "Added nullable paymentAccountId to account schema/domain/data access, migration, and auth test DB setup; typecheck and tests pass.",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/test-coverage.md"
+  ],
+  "reference_files": [
+    "lib/db/schema.ts",
+    "lib/db/data-access.ts",
+    "types/import.ts"
+  ],
+  "files": [
+    "lib/db/schema.ts",
+    "lib/db/data-access.ts"
+  ],
+  "acceptance_criteria": [
+    "accounts schema includes nullable payment_account_id column for credit card accounts.",
+    "Domain/data-access account mapping exposes paymentAccountId consistently.",
+    "Existing non-credit-card account behavior remains unchanged.",
+    "Migration/backfill path preserves existing account rows."
+  ],
+  "deliverables": [
+    "Updated account schema/migration",
+    "Updated account data-access mapping",
+    "Focused tests if migration/data-access tests exist"
+  ],
+  "validation_commands": [
+    "npm run tsc -- --noEmit",
+    "npm test"
+  ]
+}

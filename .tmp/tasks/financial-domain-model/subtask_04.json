@@ -1,0 +1,29 @@
+{
+  "id": "financial-domain-model-04",
+  "seq": "04",
+  "title": "Criar lib/finance/dates.ts com helpers de data",
+  "status": "completed",
+  "depends_on": ["01"],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/project-intelligence/financial-domain-model.md"
+  ],
+  "reference_files": [
+    ".planning/PRD-financial-domain-model.md"
+  ],
+  "acceptance_criteria": [
+    "getMonthKey(date) retorna string 'YYYY-MM' para agrupamento mensal",
+    "isDateInMonth(date, year, month) verifica se data pertence ao mês",
+    "isPastDue(dueDate) retorna true se dueDate < hoje e status é pending",
+    "calculateBillPeriod(openingDate) retorna {start, end} do período da fatura",
+    "getBillReference(date) retorna {year, month} de referência da fatura",
+    "Todas as funções são puras (sem side effects)",
+    "Testes unitários criados e passando"
+  ],
+  "deliverables": [
+    "lib/finance/dates.ts",
+    "lib/finance/dates.test.ts"
+  ]
+}

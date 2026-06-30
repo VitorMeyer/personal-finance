@@ -1,0 +1,47 @@
+{
+  "id": "credit-card-financial-pipeline",
+  "name": "Credit Card Financial Pipeline",
+  "status": "completed",
+  "objective": "Transform credit card into real financial pipeline: installment plans, projected/reconciled installments, future bills, budget impact per installment",
+  "context_files": [
+    ".opencode/context/project-intelligence/financial-domain-model.md",
+    ".opencode/context/project-intelligence/business-domain.md",
+    ".opencode/context/project-intelligence/business-tech-bridge.md",
+    ".opencode/context/project-intelligence/decisions-log.md",
+    ".opencode/context/project-intelligence/technical-domain.md"
+  ],
+  "reference_files": [
+    "lib/db/schema.ts",
+    "lib/db/data-access.ts",
+    "lib/db/credit-card-bills.ts",
+    "lib/finance/credit-card-bills.ts",
+    "lib/finance/budget-impact.ts",
+    "lib/finance/cashflow.ts",
+    "lib/import/sources/index.ts",
+    "lib/import/normalizer.ts",
+    "types/finance.ts",
+    "lib/validations/transaction.ts",
+    "lib/validations/import.ts",
+    "app/api/transactions/route.ts",
+    "app/api/credit-card-bills/route.ts",
+    "app/api/credit-card-bills/[id]/close/route.ts",
+    "app/api/credit-card-bills/[id]/pay/route.ts",
+    "app/api/credit-card-bills/[id]/recalculate/route.ts"
+  ],
+  "exit_criteria": [
+    "installment_plans table exists with all required fields",
+    "transactions table has installmentPlanId, installmentNumber, projectionStatus, purchaseDate",
+    "credit_card_bills has unique index on (userId, accountId, referenceYear, referenceMonth)",
+    "Credit card purchase creates/finds correct bill automatically",
+    "Installment purchase creates plan + N transactions in future bills",
+    "Each installment has own amount, category, creditCardBillId, installment number",
+    "Future bills auto-created when needed",
+    "Bill totals auto-recalculate when transactions change",
+    "Budget/cashflow uses each installment in its bill month",
+    "Import reconciles projected transactions with real lines without duplicating",
+    "monthly_budgets stays as manual user plan, not auto-projection sink"
+  ],
+  "subtask_count": 14,
+  "completed_count": 14,
+  "created_at": "2026-06-24T10:00:00Z"
+}

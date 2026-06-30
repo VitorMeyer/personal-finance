@@ -1,0 +1,46 @@
+{
+  "id": "credit-card-invoice-import-reimplementation-10",
+  "seq": "10",
+  "title": "Split confirm into statement and invoice flows",
+  "description": "Refactor confirm route/service into separate statement import and credit card invoice import paths keyed by the new document contract.",
+  "status": "completed",
+  "depends_on": [
+    "08",
+    "09"
+  ],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": "2026-06-25T23:16:50.981Z",
+  "completion_summary": "Split confirm into statement and invoice service flows with mode-specific response counts; typecheck/tests pass.",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/test-coverage.md"
+  ],
+  "reference_files": [
+    "app/api/import/confirm/route.ts",
+    "lib/validations/import.ts",
+    "types/import.ts",
+    "lib/finance/credit-card-pipeline.ts"
+  ],
+  "files": [
+    "app/api/import/confirm/route.ts",
+    "new import confirm service modules if useful"
+  ],
+  "acceptance_criteria": [
+    "Statement imports keep existing bank account transaction behavior.",
+    "Credit card invoice imports route to a dedicated invoice flow only for credit_card accounts.",
+    "Shared validation and duplicate detection hooks remain reusable.",
+    "Confirm responses expose mode-specific counts without breaking the wizard."
+  ],
+  "deliverables": [
+    "Refactored confirm route/service",
+    "Statement flow tests",
+    "Invoice flow skeleton tests"
+  ],
+  "validation_commands": [
+    "npm run tsc -- --noEmit",
+    "npm test"
+  ]
+}

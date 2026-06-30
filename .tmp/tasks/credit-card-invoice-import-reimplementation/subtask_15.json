@@ -1,0 +1,44 @@
+{
+  "id": "credit-card-invoice-import-reimplementation-15",
+  "seq": "15",
+  "title": "Fix duplicate detection keys for imports",
+  "description": "Strengthen duplicate detection across statement and invoice imports, especially installments and account/source scoping.",
+  "status": "completed",
+  "depends_on": [
+    "10"
+  ],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": "2026-06-25T23:24:17.456Z",
+  "completion_summary": "Strengthened duplicate detection with account and installment number/count scoping; typecheck/tests pass.",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/test-coverage.md"
+  ],
+  "reference_files": [
+    "app/api/import/confirm/route.ts",
+    "lib/db/data-access.ts",
+    "types/import.ts",
+    "lib/finance/credit-card-pipeline.ts"
+  ],
+  "files": [
+    "import duplicate detection helpers",
+    "app/api/import/confirm/route.ts"
+  ],
+  "acceptance_criteria": [
+    "Duplicate keys include user/account/source/document mode scope as appropriate.",
+    "Installment duplicate detection distinguishes plan/installment number/reference month.",
+    "Same invoice reimport does not duplicate bills, transactions, plans, or projections.",
+    "Different accounts or sources do not incorrectly suppress valid rows."
+  ],
+  "deliverables": [
+    "Updated duplicate key builder",
+    "Duplicate detection tests for statements and invoices"
+  ],
+  "validation_commands": [
+    "npm run tsc -- --noEmit",
+    "npm test"
+  ]
+}

@@ -1,4 +1,4 @@
-import { boolean, index, integer, pgTable, text, uniqueIndex } from "drizzle-orm/pg-core";
+import { boolean, index, integer, pgTable, text, uniqueIndex, type AnyPgColumn } from "drizzle-orm/pg-core";
 
 export const users = pgTable(
   "users",
@@ -73,6 +73,11 @@ export const accounts = pgTable(
     balance: integer("balance").notNull().default(0),
     currency: text("currency").notNull().default("BRL"),
     institution: text("institution"),
+    creditCardOpeningDay: integer("credit_card_opening_day"),
+    creditCardDueDay: integer("credit_card_due_day"),
+    creditCardPaymentDay: integer("credit_card_payment_day"),
+    paymentAccountId: text("payment_account_id").references((): AnyPgColumn => accounts.id, { onDelete: "set null" }),
+    creditLimit: integer("credit_limit"),
     isActive: boolean("is_active").notNull().default(true),
   },
   (table) => ({
@@ -110,6 +115,91 @@ export const tags = pgTable(
   }),
 );
 
+export const creditCardBills = pgTable(
+  "credit_card_bills",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    accountId: text("account_id")
+      .notNull()
+      .references(() => accounts.id, { onDelete: "cascade" }),
+    referenceYear: integer("reference_year").notNull(),
+    referenceMonth: integer("reference_month").notNull(),
+    openingDate: text("opening_date").notNull(),
+    closingDate: text("closing_date").notNull(),
+    dueDate: text("due_date").notNull(),
+    expectedPaymentDate: text("expected_payment_date").notNull(),
+    paidAt: text("paid_at"),
+    status: text("status", { enum: ["open", "closed", "pending", "paid", "canceled"] })
+      .notNull()
+      .default("open"),
+    totalAmount: integer("total_amount").notNull().default(0),
+    paymentTransactionId: text("payment_transaction_id"),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => ({
+    creditCardBillsUserAccountReferenceIdx: uniqueIndex("credit_card_bills_user_account_reference_idx").on(
+      table.userId,
+      table.accountId,
+      table.referenceYear,
+      table.referenceMonth,
+    ),
+    creditCardBillsUserPeriodIdx: index("credit_card_bills_user_id_period_idx").on(
+      table.userId,
+      table.referenceYear,
+      table.referenceMonth,
+    ),
+    creditCardBillsUserStatusDueDateIdx: index("credit_card_bills_user_id_status_due_date_idx").on(
+      table.userId,
+      table.status,
+      table.dueDate,
+    ),
+  }),
+);
+
+export const installmentPlans = pgTable(
+  "installment_plans",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    accountId: text("account_id")
+      .notNull()
+      .references(() => accounts.id, { onDelete: "cascade" }),
+    categoryId: text("category_id")
+      .notNull()
+      .references(() => categories.id, { onDelete: "restrict" }),
+    context: text("context", { enum: ["personal", "business"] }).notNull(),
+    description: text("description").notNull(),
+    purchaseDate: text("purchase_date").notNull(),
+    totalAmount: integer("total_amount").notNull(),
+    installmentAmount: integer("installment_amount").notNull(),
+    installmentCount: integer("installment_count").notNull(),
+    firstInstallmentNumber: integer("first_installment_number").notNull().default(1),
+    importSource: text("import_source"),
+    importGroupKey: text("import_group_key"),
+    status: text("status", { enum: ["active", "partial", "completed", "canceled"] })
+      .notNull()
+      .default("active"),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => ({
+    installmentPlansUserStatusIdx: index("installment_plans_user_id_status_idx").on(table.userId, table.status),
+    installmentPlansUserImportGroupKeyIdx: index("installment_plans_user_id_import_group_key_idx").on(
+      table.userId,
+      table.importGroupKey,
+    ),
+  }),
+);
+
+export type DbInstallmentPlan = typeof installmentPlans.$inferSelect;
+export type NewDbInstallmentPlan = typeof installmentPlans.$inferInsert;
+
 export const transactions = pgTable(
   "transactions",
   {
@@ -126,6 +216,17 @@ export const transactions = pgTable(
     accountId: text("account_id"),
     importBatchId: text("import_batch_id"),
     importSource: text("import_source"),
+    creditCardBillId: text("credit_card_bill_id").references(() => creditCardBills.id, { onDelete: "set null" }),
+    installmentPlanId: text("installment_plan_id").references(() => installmentPlans.id, { onDelete: "set null" }),
+    installmentNumber: integer("installment_number"),
+    installmentCount: integer("installment_count"),
+    sourceTransactionId: text("source_transaction_id").references((): AnyPgColumn => transactions.id, {
+      onDelete: "set null",
+    }),
+    projectionStatus: text("projection_status", {
+      enum: ["projected", "confirmed", "reconciled", "canceled"],
+    }),
+    purchaseDate: text("purchase_date"),
     recurrenceJson: text("recurrence_json"),
     installmentJson: text("installment_json"),
     reimbursementJson: text("reimbursement_json"),
@@ -136,6 +237,44 @@ export const transactions = pgTable(
       table.userId,
       table.context,
       table.date,
+    ),
+    transactionsCreditCardBillIdx: index("transactions_credit_card_bill_id_idx").on(table.creditCardBillId),
+    transactionsUserInstallmentPlanIdx: index("transactions_user_id_installment_plan_id_idx").on(
+      table.userId,
+      table.installmentPlanId,
+    ),
+    transactionsUserProjectionStatusIdx: index("transactions_user_id_projection_status_idx").on(
+      table.userId,
+      table.projectionStatus,
+    ),
+  }),
+);
+
+export const obligations = pgTable(
+  "obligations",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    transactionId: text("transaction_id").references(() => transactions.id, { onDelete: "set null" }),
+    creditCardBillId: text("credit_card_bill_id").references(() => creditCardBills.id, { onDelete: "set null" }),
+    type: text("type", { enum: ["payable", "receivable"] }).notNull(),
+    status: text("status", { enum: ["pending", "paid", "canceled"] })
+      .notNull()
+      .default("pending"),
+    amount: integer("amount").notNull(),
+    dueDate: text("due_date").notNull(),
+    paidAt: text("paid_at"),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => ({
+    obligationsUserDueDateIdx: index("obligations_user_id_due_date_idx").on(table.userId, table.dueDate),
+    obligationsUserStatusDueDateIdx: index("obligations_user_id_status_due_date_idx").on(
+      table.userId,
+      table.status,
+      table.dueDate,
     ),
   }),
 );
@@ -153,6 +292,7 @@ export const importBatches = pgTable(
     fileName: text("file_name").notNull(),
     source: text("source").notNull(),
     rowCount: integer("row_count").notNull(),
+    statementMetadataJson: text("statement_metadata_json"),
     importedAt: text("imported_at").notNull(),
   },
   (table) => ({

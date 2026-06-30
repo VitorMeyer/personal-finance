@@ -1,10 +1,25 @@
 import { z } from "zod";
+import { TEXT_LIMITS } from "./limits.ts";
 
 export const financeContextSchema = z.enum(["personal", "business"]);
 
 export const savingsGoalStatusSchema = z.enum(["active", "paused", "completed", "archived"]);
 
 const moneyInCentsSchema = z.number().int("Valor deve estar em centavos").min(0, "Valor não pode ser negativo");
+const textualIdSchema = z
+  .string()
+  .trim()
+  .min(1, "ID é obrigatório")
+  .max(TEXT_LIMITS.TEXTUAL_ID_MAX_LENGTH, `ID deve ter no máximo ${TEXT_LIMITS.TEXTUAL_ID_MAX_LENGTH} caracteres`);
+const savingsGoalNameSchema = z
+  .string()
+  .trim()
+  .min(1, "Nome é obrigatório")
+  .max(TEXT_LIMITS.MANUAL_DESCRIPTION_MAX_LENGTH, `Nome deve ter no máximo ${TEXT_LIMITS.MANUAL_DESCRIPTION_MAX_LENGTH} caracteres`);
+const optionalIsoDateStringSchema = z
+  .string()
+  .trim()
+  .max(TEXT_LIMITS.ISO_DATE_STRING_MAX_LENGTH, `Data deve ter no máximo ${TEXT_LIMITS.ISO_DATE_STRING_MAX_LENGTH} caracteres`);
 
 export const budgetMonthParamsSchema = z.object({
   context: financeContextSchema,
@@ -13,7 +28,7 @@ export const budgetMonthParamsSchema = z.object({
 });
 
 export const categoryBudgetSchema = budgetMonthParamsSchema.extend({
-  categoryId: z.string().min(1, "Categoria é obrigatória"),
+  categoryId: textualIdSchema,
   plannedAmount: moneyInCentsSchema,
 });
 
@@ -23,18 +38,18 @@ export const totalBudgetSchema = budgetMonthParamsSchema.extend({
 
 export const savingsGoalSchema = z.object({
   context: financeContextSchema,
-  name: z.string().min(1, "Nome é obrigatório"),
+  name: savingsGoalNameSchema,
   targetAmount: moneyInCentsSchema,
   currentSavedAmount: moneyInCentsSchema.default(0),
-  dueDate: z.string().optional(),
-  linkedAccountId: z.string().optional(),
+  dueDate: optionalIsoDateStringSchema.optional(),
+  linkedAccountId: textualIdSchema.optional(),
   status: savingsGoalStatusSchema.default("active"),
 });
 
 export const updateSavingsGoalSchema = savingsGoalSchema.partial();
 
 export const savingsGoalContributionSchema = budgetMonthParamsSchema.extend({
-  goalId: z.string().min(1, "Meta é obrigatória"),
+  goalId: textualIdSchema,
   plannedAmount: moneyInCentsSchema,
   actualAmount: moneyInCentsSchema.optional(),
 });

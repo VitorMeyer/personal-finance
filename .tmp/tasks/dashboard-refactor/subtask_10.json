@@ -1,0 +1,35 @@
+{
+  "id": "dashboard-refactor-10",
+  "seq": "10",
+  "title": "Create hooks/usePlannedVsActual.ts",
+  "status": "pending",
+  "depends_on": ["01"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/development/principles/clean-code.md",
+    ".opencode/context/project-intelligence/financial-domain-model.md"
+  ],
+  "reference_files": [
+    "lib/shared/date-utils.ts",
+    "lib/finance/cashflow.ts",
+    "lib/finance/credit-card-bills.ts",
+    "lib/budgets/calculations.ts",
+    "types/finance.ts"
+  ],
+  "acceptance_criteria": [
+    "hooks/usePlannedVsActual.ts exists",
+    "Input: transactions, creditCardBills, budgetPlan, context, anchorDate, pastMonths, futureMonths",
+    "Returns array of { monthKey, label, actualIncome, plannedIncome, actualExpenses, plannedExpenses, actualSavings, plannedSavings }",
+    "Credit card expenses appear in payment month (dueDate/expectedPaymentDate), not purchase month",
+    "Credit card bills aggregated by bill.totalAmount, not individual transactions",
+    "Non-credit-card transactions use transaction.date",
+    "Budget planned values from budgetPlan (planned spending by category, planned savings)",
+    "Hook < 80 lines",
+    "Type-check passes"
+  ],
+  "deliverables": [
+    "hooks/usePlannedVsActual.ts"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "nubank-pdf-import-10",
+  "seq": "10",
+  "title": "Add PDF extractor and parser unit tests",
+  "status": "completed",
+  "depends_on": ["04", "05"],
+  "parallel": true,
+  "suggested_agent": "TestEngineer",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    "AGENTS.md"
+  ],
+  "reference_files": [
+    "docs/prd-nubank-pdf-import.md",
+    "NU_122603331_01MAI2026_31MAI2026.pdf",
+    "lib/import/sources.test.ts",
+    "lib/import/regression.test.ts",
+    "lib/import/pdf-extractor.ts",
+    "lib/import/sources/nubank-pdf.ts",
+    "package.json"
+  ],
+  "acceptance_criteria": [
+    "Tests extract text from sample PDF fixture or a committed text snapshot derived from it",
+    "Extractor tests cover 5 MB max-size rejection before pdfjs parsing",
+    "Parser tests assert periodStart, periodEnd, closingBalanceCents, rows length > 0, date format, amount cents, and no balance transaction",
+    "Password error tests cover missing password and invalid password behavior using feasible fixtures/mocks based on subtask 01 findings",
+    "Existing Nubank CSV parser tests still pass",
+    "Tests are deterministic under node --test command used by package.json"
+  ],
+  "deliverables": [
+    "lib/import/pdf-extractor.test.ts",
+    "lib/import/sources/nubank-pdf.test.ts",
+    "fixture or snapshot file if needed"
+  ],
+  "validation_steps": [
+    "npm run test",
+    "npm run lint"
+  ],
+  "agent_id": null,
+  "started_at": "2026-06-27T00:00:00-03:00",
+  "completed_at": "2026-06-27T00:00:00-03:00",
+  "completion_summary": "Added deterministic node --test coverage for PDF extractor size/text/password/empty-text paths and Nubank PDF parser snapshot/metadata/row/error paths. npm run test passed (149 passed, 0 failed). npm run lint and graphify update were blocked by tool permissions."
+}

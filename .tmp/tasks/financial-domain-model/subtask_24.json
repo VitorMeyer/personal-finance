@@ -1,0 +1,29 @@
+{
+  "id": "financial-domain-model-24",
+  "seq": "24",
+  "title": "Atualizar seed e converters para novos modelos",
+  "status": "completed",
+  "depends_on": ["01", "02"],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md"
+  ],
+  "reference_files": [
+    "lib/db/seed.ts",
+    "lib/db/converters.ts",
+    "lib/db/schema.ts",
+    "types/finance.ts"
+  ],
+  "acceptance_criteria": [
+    "seed.ts gera dados de exemplo com obligations e credit_card_bills",
+    "Seed inclui cenários variados: PIX, boleto, cartão, fatura paga",
+    "converters.ts atualizado com funções para novos modelos",
+    "Conversores mantêm compatibilidade com dados existentes",
+    "Seed roda sem erros"
+  ],
+  "deliverables": [
+    "lib/db/seed.ts",
+    "lib/db/converters.ts"
+  ]
+}

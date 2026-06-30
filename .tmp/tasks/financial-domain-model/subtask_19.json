@@ -1,0 +1,31 @@
+{
+  "id": "financial-domain-model-19",
+  "seq": "19",
+  "title": "Criar página /credit-card-bills com lista de faturas",
+  "status": "completed",
+  "depends_on": ["11"],
+  "parallel": true,
+  "suggested_agent": "OpenFrontendSpecialist",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/ui/web/ui-styling-standards.md",
+    ".opencode/context/core/workflows/design-iteration-overview.md"
+  ],
+  "reference_files": [
+    "DESIGN.md",
+    "app/api/credit-card-bills/route.ts"
+  ],
+  "acceptance_criteria": [
+    "Página server-side com requireServerUser",
+    "Lista de faturas agrupadas por conta/cartão",
+    "Filtros por status, período, conta",
+    "Cards mostram: período, total, status, vencimento",
+    "Ações: fechar fatura, pagar, recalcular",
+    "Follows 4-stage design workflow",
+    "Responsive at all breakpoints"
+  ],
+  "deliverables": [
+    "app/credit-card-bills/page.tsx",
+    "components/credit-card-bills/CreditCardBillsPageClient.tsx"
+  ]
+}

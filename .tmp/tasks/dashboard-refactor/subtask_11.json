@@ -1,0 +1,29 @@
+{
+  "id": "dashboard-refactor-11",
+  "seq": "11",
+  "title": "Create hooks/useCashflowData.ts",
+  "status": "pending",
+  "depends_on": [],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/development/principles/clean-code.md",
+    ".opencode/context/ui/web/react-patterns.md"
+  ],
+  "reference_files": [
+    "components/dashboard/DashboardView.tsx",
+    "lib/finance/cashflow.ts",
+    "types/finance.ts"
+  ],
+  "acceptance_criteria": [
+    "hooks/useCashflowData.ts exists",
+    "Returns { cashflow, refreshCashflow(year, month) }",
+    "Thin wrapper for cashflow API call (currently inline in DashboardView)",
+    "Hook < 40 lines",
+    "Type-check passes"
+  ],
+  "deliverables": [
+    "hooks/useCashflowData.ts"
+  ]
+}

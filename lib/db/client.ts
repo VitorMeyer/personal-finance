@@ -1,4 +1,5 @@
 import { drizzle } from "drizzle-orm/postgres-js";
+import { AsyncLocalStorage } from "node:async_hooks";
 import postgres from "postgres";
 import * as schema from "./schema.ts";
 
@@ -46,9 +47,11 @@ type PostgresClient = ReturnType<typeof createPostgresClient>;
 const createDatabase = (client: PostgresClient) => drizzle(client, { schema });
 
 type Database = ReturnType<typeof createDatabase>;
+type TransactionClient = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
 let sql: PostgresClient | null = null;
 let database: Database | null = null;
+const transactionStorage = new AsyncLocalStorage<TransactionClient>();
 
 const getSql = () => {
   sql ??= createPostgresClient();
@@ -62,10 +65,17 @@ const getDatabase = () => {
 
 export const db = new Proxy({} as Database, {
   get(_target, property, receiver) {
-    const value = Reflect.get(getDatabase(), property, receiver);
-    return typeof value === "function" ? value.bind(getDatabase()) : value;
+    const activeDb = transactionStorage.getStore() ?? getDatabase();
+    const value = Reflect.get(activeDb, property, receiver);
+    return typeof value === "function" ? value.bind(activeDb) : value;
   },
 });
+
+export const withDatabaseTransaction = async <T>(callback: () => Promise<T>): Promise<T> => {
+  if (transactionStorage.getStore()) return callback();
+
+  return getDatabase().transaction((transaction) => transactionStorage.run(transaction, callback));
+};
 
 export const closeDatabaseConnection = async () => {
   await sql?.end();

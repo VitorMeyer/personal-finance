@@ -1,0 +1,29 @@
+{
+  "id": "financial-domain-model-01",
+  "seq": "01",
+  "title": "Expandir schema Drizzle com novas tabelas e campos",
+  "status": "completed",
+  "depends_on": [],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/project-intelligence/financial-domain-model.md"
+  ],
+  "reference_files": [
+    "lib/db/schema.ts",
+    ".planning/PRD-financial-domain-model.md"
+  ],
+  "acceptance_criteria": [
+    "Tabela obligations criada com colunas: id, userId, transactionId?, creditCardBillId?, type (payable|receivable), status (pending|paid|canceled), amount, dueDate, paidAt?, createdAt, updatedAt",
+    "Tabela credit_card_bills criada com colunas: id, userId, accountId, referenceYear, referenceMonth, openingDate, closingDate, dueDate, expectedPaymentDate, paidAt?, status (open|closed|pending|paid|canceled), totalAmount, paymentTransactionId?, createdAt, updatedAt",
+    "accounts expandido com: creditCardOpeningDay?, creditCardDueDay?, creditCardPaymentDay?, creditLimit?",
+    "transactions expandido com: creditCardBillId? (FK para credit_card_bills)",
+    "Índices criados: obligations por user/dueDate e user/status/dueDate",
+    "Foreign keys configuradas corretamente",
+    "Schema compila sem erros TypeScript"
+  ],
+  "deliverables": [
+    "lib/db/schema.ts"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "nubank-pdf-import-01",
+  "seq": "01",
+  "title": "Research pdfjs-dist docs and lock dependency approach",
+  "status": "completed",
+  "depends_on": [],
+  "parallel": false,
+  "suggested_agent": "ExternalScout",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    "AGENTS.md"
+  ],
+  "reference_files": [
+    "docs/prd-nubank-pdf-import.md",
+    "package.json"
+  ],
+  "acceptance_criteria": [
+    "Current pdfjs-dist docs are fetched before package install or usage",
+    "Findings cover Node/Next.js loading, worker setup or worker-disable strategy, ArrayBuffer/base64 input, password callback, PasswordResponses, and typed error handling",
+    "Dependency version and import path recommendation are explicit",
+    "Decision states how password is used only in memory and never persisted"
+  ],
+  "deliverables": [
+    "ExternalScout findings summary for pdfjs-dist usage",
+    "Dependency decision for package.json"
+  ],
+  "validation_steps": [
+    "Verify summary cites current upstream docs or package documentation",
+    "Verify no application code is changed before research is complete"
+  ],
+  "agent_id": null,
+  "started_at": "2026-06-26T00:00:00-03:00",
+  "completed_at": "2026-06-26T00:00:00-03:00",
+  "completion_summary": "ExternalScout fetched current pdfjs-dist guidance into .tmp/external-context/pdfjs-dist/nodejs-nextjs-server-usage.md. Use dependency pdfjs-dist (current npm v6.x; install with npm install pdfjs-dist) and import getDocument from pdfjs-dist/legacy/build/pdf.mjs for Node/Next.js server parsing. Feed Uint8Array decoded from base64/file buffer, enforce 5 MB before parsing, pass password only in getDocument options/callback memory, extract text page-by-page via getTextContent, and map password/error cases without persisting password or raw text."
+}

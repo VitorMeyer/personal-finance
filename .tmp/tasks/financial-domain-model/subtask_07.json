@@ -1,0 +1,31 @@
+{
+  "id": "financial-domain-model-07",
+  "seq": "07",
+  "title": "Criar lib/finance/cashflow.ts com funções de domínio",
+  "status": "completed",
+  "depends_on": ["05", "06"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/project-intelligence/financial-domain-model.md"
+  ],
+  "reference_files": [
+    "types/finance.ts",
+    "lib/finance/obligations.ts",
+    "lib/finance/credit-card-bills.ts",
+    ".planning/PRD-financial-domain-model.md"
+  ],
+  "acceptance_criteria": [
+    "getRealizedCashflow(userId, year, month) retorna movimentações com paidAt no mês",
+    "getProjectedCashflow(userId, year, month) retorna movimentações com dueDate no mês",
+    "Cashflow inclui: obligations pagas, faturas pagas, transações imediatas",
+    "Cashflow NÃO inclui compras individuais de cartão (apenas pagamento da fatura)",
+    "Entradas e saídas separadas por tipo",
+    "Testes unitários cobrindo cenário CA05 (fatura paga não duplica)"
+  ],
+  "deliverables": [
+    "lib/finance/cashflow.ts",
+    "lib/finance/cashflow.test.ts"
+  ]
+}

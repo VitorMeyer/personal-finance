@@ -1,0 +1,45 @@
+{
+  "id": "credit-card-invoice-import-reimplementation-13",
+  "seq": "13",
+  "title": "Recalculate affected bills including future installments",
+  "description": "After invoice import, recalculate totals/status for all bills touched by direct purchases and projected installment rows.",
+  "status": "completed",
+  "depends_on": [
+    "11",
+    "12"
+  ],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": "2026-06-25T23:36:23.042Z",
+  "completion_summary": "Recalculated bills for all transactions in affected installment plans, including future projected installments; typecheck/tests pass.",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/test-coverage.md"
+  ],
+  "reference_files": [
+    "lib/finance/credit-card-bills.ts",
+    "lib/finance/credit-card-pipeline.ts",
+    "app/api/import/confirm/route.ts",
+    "lib/db/schema.ts"
+  ],
+  "files": [
+    "lib/finance/credit-card-bills.ts",
+    "invoice confirm service"
+  ],
+  "acceptance_criteria": [
+    "Import collects every affected bill reference, including future projected installment bills.",
+    "Each affected bill total is recalculated after all rows are persisted.",
+    "Future planned/dashboard values reflect projected installment bills after import.",
+    "Recalculation is idempotent for re-run/duplicate scenarios."
+  ],
+  "deliverables": [
+    "Affected-bill recalculation integration",
+    "Future bill total tests"
+  ],
+  "validation_commands": [
+    "npm run tsc -- --noEmit",
+    "npm test"
+  ]
+}

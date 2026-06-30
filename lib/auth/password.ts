@@ -25,7 +25,8 @@ export async function verifyPassword(password: string, hash: string): Promise<bo
 
   try {
     return await argon2.verify(hash, password);
-  } catch {
+  } catch (error) {
+    console.error("verifyPassword: argon2.verify threw unexpectedly", error instanceof Error ? error.message : error);
     return false;
   }
 }

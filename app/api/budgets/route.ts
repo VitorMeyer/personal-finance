@@ -1,5 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getMonthlyBudgetPlan, upsertCategoryBudget, upsertTotalBudget } from "@/lib/db/data-access";
+
+import {
+  getBudgetImpactByMonth,
+  getMonthlyBudgetPlan,
+  upsertCategoryBudget,
+  upsertTotalBudget,
+} from "@/lib/db/data-access";
 import { budgetMonthParamsSchema, categoryBudgetSchema, totalBudgetSchema } from "@/lib/validations/budget";
 import { AuthError, requireAuth, unauthorizedResponse } from "@/lib/auth/middleware";
 
@@ -30,7 +36,40 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  return NextResponse.json(await getMonthlyBudgetPlan(user.id, parsed.data));
+  const { context, year, month } = parsed.data;
+  const [plan, budgetImpact] = await Promise.all([
+    getMonthlyBudgetPlan(user.id, parsed.data),
+    getBudgetImpactByMonth(user.id, year, month),
+  ]);
+
+  const budgetImpactExpense = budgetImpact
+    .filter((item) => item.direction === "expense")
+    .reduce((total, item) => total + item.amount, 0);
+  const budgetImpactIncome = budgetImpact
+    .filter((item) => item.direction === "income")
+    .reduce((total, item) => total + item.amount, 0);
+
+  const budgetImpactBySource = Object.fromEntries(
+    ["credit_card_bill", "obligation", "transaction"].map((source) => [
+      source,
+      budgetImpact.filter((item) => item.source === source),
+    ]),
+  ) as Record<string, typeof budgetImpact>;
+
+  return NextResponse.json({
+    ...plan,
+    budgetImpactSummary: {
+      context,
+      year,
+      month,
+      expense: budgetImpactExpense,
+      income: budgetImpactIncome,
+      net: budgetImpactIncome - budgetImpactExpense,
+      itemCount: budgetImpact.length,
+      bySource: budgetImpactBySource,
+      label: "Impacto financeiro real do mês (mês de pagamento)",
+    },
+  });
 }
 
 export async function POST(request: NextRequest) {

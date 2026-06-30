@@ -2,14 +2,30 @@ import type { ParsedRow, EnrichedRow } from "@/types/import";
 import type { Category, FinanceContext, Tag, Transaction } from "@/types/finance";
 import { matchCategory, matchTags } from "./matcher.ts";
 
+type EnrichRowsOptions = {
+  defaultAccountId?: string;
+  defaultCreditCardBillId?: string;
+  invoiceMeta?: EnrichedRow["invoiceMeta"];
+};
+
 export function enrichRows(
   rows: ParsedRow[],
   categories: Category[],
   tags: Tag[],
   existingTransactions: Transaction[],
   context: FinanceContext,
-  defaultAccountId?: string,
+  optionsOrDefaultAccountId?: EnrichRowsOptions | string,
+  defaultCreditCardBillId?: string,
+  billReferenceMonth?: { year: number; month: number },
 ): EnrichedRow[] {
+  const options = typeof optionsOrDefaultAccountId === "object"
+    ? optionsOrDefaultAccountId
+    : {
+        defaultAccountId: optionsOrDefaultAccountId,
+        defaultCreditCardBillId,
+        invoiceMeta: billReferenceMonth ? { billReference: billReferenceMonth } : undefined,
+      };
+
   return rows.map((row) => {
     const categoryId = matchCategory(row.description, categories);
     const category = categories.find((c) => c.id === categoryId);
@@ -23,7 +39,9 @@ export function enrichRows(
       categoryId,
       categoryName: category?.name,
       tagIds,
-      accountId: defaultAccountId,
+      accountId: options.defaultAccountId,
+      creditCardBillId: options.defaultCreditCardBillId,
+      invoiceMeta: options.invoiceMeta,
       isDuplicate: Boolean(duplicateReason),
       duplicateReason,
       reviewMessage,
@@ -50,13 +68,30 @@ export function rowsToTransactions(
 }
 
 export function getDuplicateReason(
-  row: ParsedRow,
+  row: ParsedRow & { accountId?: string },
   importedTransactions: Transaction[],
 ): string | undefined {
   const normalizedImported = normalizeImportedDescription(row.description);
 
   const duplicate = importedTransactions.find((transaction) => {
     const normalizedExisting = normalizeImportedDescription(transaction.title);
+
+    if (row.accountId && transaction.accountId && row.accountId !== transaction.accountId) {
+      return false;
+    }
+
+    if (row.installment) {
+      const existingInstallmentNumber = transaction.installmentNumber ?? transaction.installment?.current;
+      const existingInstallmentCount = transaction.installmentCount ?? transaction.installment?.total;
+
+      if (
+        existingInstallmentNumber !== undefined &&
+        existingInstallmentCount !== undefined &&
+        (existingInstallmentNumber !== row.installment.current || existingInstallmentCount !== row.installment.total)
+      ) {
+        return false;
+      }
+    }
 
     return (
       transaction.date === row.date &&

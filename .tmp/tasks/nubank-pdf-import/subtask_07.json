@@ -1,0 +1,49 @@
+{
+  "id": "nubank-pdf-import-07",
+  "seq": "07",
+  "title": "Update confirmation service for balance update and stale protection",
+  "status": "completed",
+  "agent_id": "coder-agent",
+  "started_at": "2026-06-27T00:00:00Z",
+  "depends_on": [
+    "02",
+    "03"
+  ],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    "AGENTS.md"
+  ],
+  "reference_files": [
+    "docs/prd-nubank-pdf-import.md",
+    "lib/import/confirm-service.ts",
+    "app/api/import/confirm/route.ts",
+    "lib/import/confirm-request.ts",
+    "lib/db/data-access.ts",
+    "lib/db/schema.ts",
+    "lib/import/normalizer.ts",
+    "lib/validations/import.ts"
+  ],
+  "acceptance_criteria": [
+    "confirmStatementImport accepts statementMetadata for nubank-pdf and creates normal deduplicated transactions",
+    "Only a current statement for the account may update account.balance to closingBalanceCents in the same database transaction",
+    "Older statements may import allowed rows but must not update account.balance",
+    "Future or out-of-order statements are warned or blocked from balance update according to the current-statement-only rule, with deterministic reason codes",
+    "Import batch stores statement metadata including balanceWillBeUpdated result and balance eligibility reason without password or full PDF text",
+    "API response reports imported count, batchId, balanceUpdated, previousBalanceCents, closingBalanceCents, and current/older/future/out-of-order status"
+  ],
+  "deliverables": [
+    "lib/import/confirm-service.ts",
+    "app/api/import/confirm/route.ts",
+    "lib/import/confirm-request.ts",
+    "lib/db/data-access.ts"
+  ],
+  "validation_steps": [
+    "npm run lint",
+    "npm run test",
+    "npm run build"
+  ],
+  "completed_at": "2026-06-27T13:58:10.646Z",
+  "completion_summary": "Updated Nubank PDF confirm flow balance metadata and API response"
+}

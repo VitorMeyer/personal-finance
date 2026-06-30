@@ -1,0 +1,29 @@
+{
+  "id": "dashboard-refactor-02",
+  "seq": "02",
+  "title": "Create lib/shared/transaction-utils.ts",
+  "status": "pending",
+  "depends_on": [],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/development/principles/clean-code.md"
+  ],
+  "reference_files": [
+    "components/dashboard/DashboardView.tsx",
+    "types/finance.ts"
+  ],
+  "acceptance_criteria": [
+    "lib/shared/transaction-utils.ts exists with sumTransactions(), sumAccountBalances()",
+    "Both functions accept readonly arrays as input",
+    "sumTransactions returns number (sum of transaction amounts)",
+    "sumAccountBalances returns number (sum of account balances)",
+    "Functions are pure with no side effects",
+    "DashboardView.tsx imports from lib/shared/transaction-utils.ts",
+    "Type-check passes with no errors"
+  ],
+  "deliverables": [
+    "lib/shared/transaction-utils.ts"
+  ]
+}

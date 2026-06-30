@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, Home, Settings, Upload, WalletCards } from "lucide-react";
+import { BarChart3, Home, PiggyBank, Settings, Upload, WalletCards } from "lucide-react";
 import { UserMenu } from "@/components/auth/UserMenu";
 import {
   Sidebar,
@@ -21,12 +21,16 @@ import type { AuthUser } from "@/lib/auth/users";
 const navigationItems = [
   { href: "/", label: "Dashboard", icon: Home },
   { href: "/transactions", label: "Transações", icon: WalletCards },
+  { href: "/settings/budgets", label: "Orçamento e metas", icon: PiggyBank },
   { href: "/import", label: "Importação", icon: Upload },
-  { href: "/settings", label: "Configurações", icon: Settings },
+  { href: "/settings", label: "Configurações", icon: Settings, exact: true },
 ];
 
-const isActivePath = (pathname: string, href: string) =>
-  href === "/" ? pathname === href : pathname.startsWith(href);
+const isActivePath = (pathname: string, item: { href: string; exact?: boolean }) => {
+  if (item.href === "/") return pathname === "/";
+  if (item.exact) return pathname === item.href;
+  return pathname.startsWith(item.href);
+};
 
 export function AppSidebar({ user }: { user: AuthUser | null }) {
   const pathname = usePathname();
@@ -54,7 +58,7 @@ export function AppSidebar({ user }: { user: AuthUser | null }) {
 
                 return (
                   <SidebarMenuItem key={item.href}>
-                    <SidebarMenuButton asChild isActive={isActivePath(pathname, item.href)}>
+                    <SidebarMenuButton asChild isActive={isActivePath(pathname, item)}>
                       <Link href={item.href}>
                         <Icon aria-hidden="true" />
                         <span>{item.label}</span>

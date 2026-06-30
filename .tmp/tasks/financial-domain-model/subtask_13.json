@@ -1,0 +1,29 @@
+{
+  "id": "financial-domain-model-13",
+  "seq": "13",
+  "title": "Atualizar API /api/budgets para usar budget impact",
+  "status": "completed",
+  "depends_on": ["08", "09"],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md"
+  ],
+  "reference_files": [
+    "app/api/budgets/route.ts",
+    "app/api/budgets/copy-previous/route.ts",
+    "lib/finance/budget-impact.ts",
+    "lib/validations/budget.ts"
+  ],
+  "acceptance_criteria": [
+    "GET /api/budgets usa getBudgetImpactItems para calcular gasto do mês",
+    "Orçamento considera mês de pagamento/impacto financeiro",
+    "Cartão de crédito impacta orçamento no mês de pagamento da fatura",
+    "PIX impacta orçamento no mês da transação",
+    "Boleto pendente impacta orçamento no mês do vencimento",
+    "Canceladas não impactam orçamento"
+  ],
+  "deliverables": [
+    "app/api/budgets/route.ts"
+  ]
+}
