@@ -1,0 +1,62 @@
+{
+  "id": "cybersecurity-phase-1-02",
+  "seq": "02",
+  "title": "Auditar rotas API existentes para controles de segurança",
+  "status": "completed",
+  "depends_on": [],
+  "parallel": true,
+  "suggested_agent": "SecurityReviewer",
+  "context_files": [
+    "AGENTS.md"
+  ],
+  "reference_files": [
+    "graphify-out/GRAPH_REPORT.md",
+    "docs/prd-cybersecurity.md",
+    "app/api/categories/[id]/route.ts",
+    "app/api/categories/route.ts",
+    "app/api/import/confirm/route.ts",
+    "app/api/import/parse/route.ts",
+    "app/api/tags/[id]/route.ts",
+    "app/api/tags/route.ts",
+    "app/api/obligations/[id]/route.ts",
+    "app/api/obligations/[id]/pay/route.ts",
+    "app/api/obligations/[id]/cancel/route.ts",
+    "app/api/obligations/route.ts",
+    "app/api/auth/login/route.ts",
+    "app/api/auth/me/route.ts",
+    "app/api/auth/register/route.ts",
+    "app/api/auth/logout/route.ts",
+    "app/api/credit-card-bills/[id]/route.ts",
+    "app/api/credit-card-bills/[id]/recalculate/route.ts",
+    "app/api/credit-card-bills/[id]/pay/route.ts",
+    "app/api/credit-card-bills/[id]/close/route.ts",
+    "app/api/credit-card-bills/route.ts",
+    "app/api/budgets/route.ts",
+    "app/api/budgets/copy-previous/route.ts",
+    "app/api/accounts/[id]/route.ts",
+    "app/api/accounts/route.ts",
+    "app/api/transactions/route.ts",
+    "app/api/transactions/[id]/route.ts",
+    "app/api/savings-goals/[id]/route.ts",
+    "app/api/savings-goals/route.ts",
+    "app/api/savings-goals/contributions/route.ts",
+    "lib/auth/middleware.ts",
+    "lib/auth/csrf.ts",
+    "lib/db/schema.ts"
+  ],
+  "acceptance_criteria": [
+    "Matriz de auditoria lista todas as rotas em `app/api/**/route.ts`",
+    "Cada rota tem status explícito para requireAuth, CSRF em mutações, validação de payload/query e ownership",
+    "Gaps são classificados por severidade e vinculados a arquivo/handler/método",
+    "Comando `npm run lint` conclui sem erro"
+  ],
+  "deliverables": [
+    "docs/security-route-audit.md"
+  ],
+  "validation_commands": [
+    "npm run lint"
+  ],
+  "bounded_context": "security",
+  "module": "api-routes",
+  "vertical_slice": "phase-1-baseline"
+}

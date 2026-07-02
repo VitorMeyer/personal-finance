@@ -1,0 +1,55 @@
+{
+  "id": "cybersecurity-phase-1-05",
+  "seq": "05",
+  "title": "Cobrir ownership cross-user em rotas financeiras",
+  "status": "completed",
+  "depends_on": [
+    "03"
+  ],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    "AGENTS.md"
+  ],
+  "reference_files": [
+    "graphify-out/GRAPH_REPORT.md",
+    "docs/security-route-audit.md",
+    "app/api/transactions/route.ts",
+    "app/api/transactions/[id]/route.ts",
+    "app/api/budgets/route.ts",
+    "app/api/budgets/copy-previous/route.ts",
+    "app/api/savings-goals/[id]/route.ts",
+    "app/api/savings-goals/route.ts",
+    "app/api/savings-goals/contributions/route.ts",
+    "app/api/obligations/[id]/route.ts",
+    "app/api/obligations/[id]/pay/route.ts",
+    "app/api/obligations/[id]/cancel/route.ts",
+    "app/api/obligations/route.ts",
+    "lib/db/data-access.ts",
+    "lib/db/obligations.ts",
+    "lib/db/schema.ts",
+    "lib/auth/api-routes.test.ts"
+  ],
+  "acceptance_criteria": [
+    "Testes falham se usuário A acessa ou altera transação, orçamento, meta ou obrigação do usuário B",
+    "Relações dependentes validam ownership de conta/categoria/tag/meta/obrigação quando aplicável",
+    "Falha de ownership retorna `403` ou `404` seguro sem revelar existência de recurso alheio",
+    "Comando `npm test -- lib/auth/api-routes.test.ts` conclui sem erro"
+  ],
+  "deliverables": [
+    "lib/auth/api-routes.test.ts",
+    "app/api/transactions/[id]/route.ts",
+    "app/api/budgets/route.ts",
+    "app/api/savings-goals/[id]/route.ts",
+    "app/api/obligations/[id]/route.ts",
+    "lib/db/data-access.ts",
+    "lib/db/obligations.ts"
+  ],
+  "validation_commands": [
+    "npm test -- lib/auth/api-routes.test.ts",
+    "npm run lint"
+  ],
+  "bounded_context": "security",
+  "module": "api-financial-resources",
+  "vertical_slice": "phase-1-baseline"
+}

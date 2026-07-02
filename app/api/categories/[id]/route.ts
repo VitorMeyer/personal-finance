@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getCategoryById, updateCategory, deleteCategory } from "@/lib/db/data-access";
+import { CategoryValidationError, getCategoryById, updateCategory, deleteCategory } from "@/lib/db/data-access";
 import { updateCategorySchema } from "@/lib/validations/category";
 import { AuthError, requireAuth, unauthorizedResponse } from "@/lib/auth/middleware";
 
@@ -48,7 +48,16 @@ export async function PATCH(
     );
   }
 
-  const category = await updateCategory(user.id, id, parsed.data);
+  let category;
+  try {
+    category = await updateCategory(user.id, id, parsed.data);
+  } catch (error) {
+    if (error instanceof CategoryValidationError) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+
+    throw error;
+  }
 
   if (!category) {
     return NextResponse.json({ error: "Categoria não encontrada" }, { status: 404 });

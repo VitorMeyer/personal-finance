@@ -1,0 +1,48 @@
+{
+  "id": "budget-recurring-income",
+  "name": "Budget Recurring Income",
+  "status": "completed",
+  "objective": "Allow planned budget income to recur into future months with overrides, cancellation, UI indicators, API persistence, and dashboard projection.",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/workflows/component-planning.md",
+    ".opencode/context/development/frontend/navigation.md",
+    "DESIGN.md",
+    "graphify-out/GRAPH_REPORT.md"
+  ],
+  "reference_files": [
+    "components/transactions/TransactionForm.tsx",
+    "lib/finance/dashboard-charts.ts",
+    "lib/finance/dashboard-charts.test.ts",
+    ".tmp/sessions/2026-06-29-renda-recorrente/PRD-budget-recurring-income.md",
+    "lib/budgets/types.ts",
+    "lib/budgets/calculations.ts",
+    "lib/validations/budget.ts",
+    "lib/db/schema.ts",
+    "lib/db/data-access.ts",
+    "lib/db/converters.ts",
+    "app/api/budgets/route.ts",
+    "app/api/budgets/copy-previous/route.ts",
+    "components/budgets/BudgetsPageClient.tsx",
+    "components/budgets/IncomeBudgetTable.tsx",
+    "types/finance.ts",
+    "lib/validations/transaction.ts",
+    "app/api/transactions/route.ts"
+  ],
+  "exit_criteria": [
+    "Planned income can be marked recurring and persisted on budget records",
+    "Future months inherit recurring planned income without creating future rows",
+    "Explicit monthly overrides take precedence only for that month",
+    "Deactivation stops future projections and does not alter past months",
+    "Recurring planned income has accessible visual indicator in budget income table",
+    "Dashboard planned income includes recurring planned income projections",
+    "Tests cover inheritance, override, deactivation/removal of future projections, and dashboard planned income",
+    "All validation commands pass before graphify update"
+  ],
+  "subtask_count": 10,
+  "completed_count": 10,
+  "created_at": "2026-06-30T00:00:00Z",
+  "bounded_context": "budgeting",
+  "module": "budget-recurring-income",
+  "vertical_slice": "budget-recurring-income"
+}

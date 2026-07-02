@@ -1,0 +1,53 @@
+{
+  "id": "cybersecurity-phase-1-06",
+  "seq": "06",
+  "title": "Cobrir ownership cross-user em importações e faturas",
+  "status": "pending",
+  "depends_on": [
+    "03"
+  ],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    "AGENTS.md"
+  ],
+  "reference_files": [
+    "graphify-out/GRAPH_REPORT.md",
+    "docs/security-route-audit.md",
+    "app/api/import/parse/route.ts",
+    "app/api/import/confirm/route.ts",
+    "app/api/credit-card-bills/[id]/route.ts",
+    "app/api/credit-card-bills/[id]/recalculate/route.ts",
+    "app/api/credit-card-bills/[id]/pay/route.ts",
+    "app/api/credit-card-bills/[id]/close/route.ts",
+    "app/api/credit-card-bills/route.ts",
+    "lib/import/confirm-request.test.ts",
+    "lib/import/regression.test.ts",
+    "lib/db/credit-card-bills.ts",
+    "lib/db/schema.ts",
+    "lib/auth/api-routes.test.ts"
+  ],
+  "acceptance_criteria": [
+    "Testes falham se usuário A confirma importação ou manipula fatura ligada a conta do usuário B",
+    "Import confirm revalida ownership de conta e entidades derivadas antes de persistir",
+    "Faturas e ações de fatura validam ownership por conta/cartão antes de retornar ou mutar dados",
+    "Comandos de teste de auth/importação concluem sem erro"
+  ],
+  "deliverables": [
+    "lib/auth/api-routes.test.ts",
+    "lib/import/confirm-request.test.ts",
+    "app/api/import/confirm/route.ts",
+    "app/api/credit-card-bills/[id]/route.ts",
+    "app/api/credit-card-bills/[id]/pay/route.ts",
+    "app/api/credit-card-bills/[id]/close/route.ts",
+    "app/api/credit-card-bills/[id]/recalculate/route.ts",
+    "lib/db/credit-card-bills.ts"
+  ],
+  "validation_commands": [
+    "npm test -- lib/auth/api-routes.test.ts lib/import/confirm-request.test.ts",
+    "npm run lint"
+  ],
+  "bounded_context": "security",
+  "module": "api-import-credit-card",
+  "vertical_slice": "phase-1-baseline"
+}

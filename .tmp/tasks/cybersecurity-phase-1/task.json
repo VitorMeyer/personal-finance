@@ -1,0 +1,44 @@
+{
+  "id": "cybersecurity-phase-1",
+  "name": "Cybersecurity Phase 1 — Baseline obrigatório",
+  "status": "active",
+  "objective": "Implementar baseline obrigatório do PRD de cibersegurança para rotas, ownership, backups e rotação de secrets.",
+  "context_files": [
+    "AGENTS.md",
+    "DESIGN.md"
+  ],
+  "reference_files": [
+    "graphify-out/GRAPH_REPORT.md",
+    "docs/prd-cybersecurity.md",
+    "docs/prd-security-input-and-file-validation.md",
+    "docs/deploy.md",
+    "next.config.ts",
+    "lib/auth/session.ts",
+    "lib/auth/csrf.ts",
+    "lib/auth/token.ts",
+    "lib/auth/middleware.ts",
+    "lib/rate-limit.ts",
+    "lib/audit.ts",
+    "lib/env.ts",
+    "lib/db/schema.ts",
+    "docker-compose.prod.yml",
+    ".env.production.example",
+    "Dockerfile",
+    "scripts/pg-backup.sh",
+    "app/api/**/route.ts",
+    "lib/auth/api-routes.test.ts"
+  ],
+  "exit_criteria": [
+    "Checklist de segurança para novas rotas existe e cobre auth, CSRF, validação, ownership, audit log e testes",
+    "Rotas existentes auditadas com matriz de requireAuth, CSRF, validação e ownership",
+    "Testes automatizados cobrem acesso cruzado entre usuários para recursos financeiros prioritários",
+    "Backup criptografado é obrigatório em produção e falha fechado sem chave/configuração",
+    "Documentação de deploy descreve rotação de AUTH_SECRET, POSTGRES_PASSWORD e chaves de backup"
+  ],
+  "subtask_count": 9,
+  "completed_count": 0,
+  "created_at": "2026-06-30T00:00:00-03:00",
+  "bounded_context": "security",
+  "module": "cybersecurity-baseline",
+  "vertical_slice": "phase-1-baseline"
+}

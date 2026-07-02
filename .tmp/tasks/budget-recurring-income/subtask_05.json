@@ -1,0 +1,34 @@
+{
+  "id": "budget-recurring-income-05",
+  "seq": "05",
+  "title": "Add recurrence projection unit tests",
+  "status": "completed",
+  "depends_on": ["04"],
+  "parallel": true,
+  "suggested_agent": "TestEngineer",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    "graphify-out/GRAPH_REPORT.md"
+  ],
+  "reference_files": [
+    ".tmp/sessions/2026-06-29-renda-recorrente/PRD-budget-recurring-income.md",
+    "lib/budgets/calculations.ts",
+    "lib/budgets/types.ts"
+  ],
+  "acceptance_criteria": [
+    "Tests cover recurring income inheritance from June into July and August",
+    "Tests cover one-month override returning to original recurring value next month",
+    "Tests cover deactivation/removal of future projections",
+    "Tests cover avulsa non-recurring income not projecting into future months",
+    "Tests fail before implementation if projection rules regress"
+  ],
+  "deliverables": [
+    "lib/budgets/calculations.test.ts or existing budget calculation test file"
+  ],
+  "validation_commands": [
+    "npm test -- lib/budgets/calculations",
+    "npm run typecheck"
+  ],
+  "bounded_context": "budgeting",
+  "module": "tests"
+}

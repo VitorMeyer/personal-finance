@@ -1,0 +1,38 @@
+{
+  "id": "budget-recurring-income-02",
+  "seq": "02",
+  "title": "Extend budget recurrence validation and domain types",
+  "status": "completed",
+  "depends_on": ["01"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    "graphify-out/GRAPH_REPORT.md"
+  ],
+  "reference_files": [
+    ".tmp/sessions/2026-06-29-renda-recorrente/PRD-budget-recurring-income.md",
+    "lib/validations/budget.ts",
+    "lib/budgets/types.ts",
+    "types/finance.ts",
+    "lib/validations/transaction.ts"
+  ],
+  "acceptance_criteria": [
+    "Budget validation accepts monthly recurrence payload for income planned budget rows",
+    "Budget validation rejects recurrence for non-income categories in this phase",
+    "Recurrence type matches existing monthly Recurrence shape where applicable",
+    "Invalid recurrence interval/frequency/date payloads fail Zod validation"
+  ],
+  "deliverables": [
+    "lib/validations/budget.ts",
+    "lib/budgets/types.ts",
+    "types/finance.ts",
+    "Budget validation tests if existing test location exists"
+  ],
+  "validation_commands": [
+    "npm test -- lib/validations",
+    "npm run typecheck"
+  ],
+  "bounded_context": "budgeting",
+  "module": "validation"
+}

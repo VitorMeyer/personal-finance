@@ -1,0 +1,37 @@
+{
+  "id": "budget-recurring-income-08",
+  "seq": "08",
+  "title": "Include recurring budget income in dashboard planned income",
+  "status": "completed",
+  "depends_on": ["04", "06"],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    "graphify-out/GRAPH_REPORT.md"
+  ],
+  "reference_files": [
+    ".tmp/sessions/2026-06-29-renda-recorrente/PRD-budget-recurring-income.md",
+    "lib/finance/dashboard-charts.ts",
+    "lib/finance/dashboard-charts.test.ts",
+    "lib/budgets/calculations.ts",
+    "lib/budgets/types.ts"
+  ],
+  "acceptance_criteria": [
+    "Dashboard planned income includes inherited recurring planned income for future months",
+    "Dashboard planned income respects explicit monthly override values",
+    "Dashboard planned income excludes deactivated recurrence from future months",
+    "Dashboard tests cover recurring planned income projection",
+    "Existing actual income behavior remains unchanged"
+  ],
+  "deliverables": [
+    "lib/finance/dashboard-charts.ts",
+    "lib/finance/dashboard-charts.test.ts"
+  ],
+  "validation_commands": [
+    "npm test -- lib/finance/dashboard-charts.test.ts",
+    "npm run typecheck"
+  ],
+  "bounded_context": "dashboard",
+  "module": "dashboard-charts"
+}

@@ -1,0 +1,39 @@
+{
+  "id": "cybersecurity-phase-1-08",
+  "seq": "08",
+  "title": "Documentar rotação de secrets operacionais",
+  "status": "pending",
+  "depends_on": [],
+  "parallel": true,
+  "suggested_agent": "DocsAgent",
+  "context_files": [
+    "AGENTS.md"
+  ],
+  "reference_files": [
+    "graphify-out/GRAPH_REPORT.md",
+    "docs/prd-cybersecurity.md",
+    "docs/deploy.md",
+    ".env.production.example",
+    "docker-compose.prod.yml",
+    "lib/env.ts",
+    "lib/auth/token.ts",
+    "lib/auth/session.ts",
+    "scripts/pg-backup.sh"
+  ],
+  "acceptance_criteria": [
+    "Documentação cobre rotação de `AUTH_SECRET`, `POSTGRES_PASSWORD` e chave de backup",
+    "Plano explicita impacto de `AUTH_SECRET` em sessões ativas e necessidade de logout/relogin ou revogação",
+    "Plano inclui sequência pré-rotação, execução, validação, rollback e evidências pós-rotação",
+    "Comando `npm run lint` conclui sem erro"
+  ],
+  "deliverables": [
+    "docs/secret-rotation.md",
+    "docs/deploy.md"
+  ],
+  "validation_commands": [
+    "npm run lint"
+  ],
+  "bounded_context": "security",
+  "module": "ops-docs",
+  "vertical_slice": "phase-1-baseline"
+}

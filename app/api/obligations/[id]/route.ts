@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { AuthError, requireAuth, unauthorizedResponse } from "@/lib/auth/middleware";
-import { getObligationById, updateObligation } from "@/lib/db/data-access";
+import { getObligationById, ObligationOwnershipError, updateObligation } from "@/lib/db/data-access";
 import { deriveObligationState } from "@/lib/finance/obligations";
 import { updateObligationSchema } from "@/lib/validations/obligation";
 
@@ -52,7 +52,16 @@ export async function PATCH(
     );
   }
 
-  const obligation = await updateObligation(user.id, id, parsed.data);
+  let obligation;
+  try {
+    obligation = await updateObligation(user.id, id, parsed.data);
+  } catch (error) {
+    if (error instanceof ObligationOwnershipError) {
+      return NextResponse.json({ error: error.message }, { status: 404 });
+    }
+
+    throw error;
+  }
 
   if (!obligation) {
     return NextResponse.json({ error: "Obrigação não encontrada" }, { status: 404 });

@@ -1,0 +1,39 @@
+{
+  "id": "cybersecurity-phase-1-07",
+  "seq": "07",
+  "title": "Tornar backup criptografado obrigatório em produção",
+  "status": "pending",
+  "depends_on": [],
+  "parallel": true,
+  "suggested_agent": "DevOpsAgent",
+  "context_files": [
+    "AGENTS.md"
+  ],
+  "reference_files": [
+    "graphify-out/GRAPH_REPORT.md",
+    "docs/prd-cybersecurity.md",
+    "docs/deploy.md",
+    "scripts/pg-backup.sh",
+    "docker-compose.prod.yml",
+    ".env.production.example",
+    "lib/env.ts"
+  ],
+  "acceptance_criteria": [
+    "Backup em `NODE_ENV=production` falha fechado quando criptografia/chave não está configurada",
+    "Exemplo de env de produção deixa claro que chave de backup é obrigatória e não deve ir para repositório",
+    "Documentação de deploy descreve comando de backup criptografado e restore seguro",
+    "Comando de validação do script cobre modo produção sem chave e espera falha controlada"
+  ],
+  "deliverables": [
+    "scripts/pg-backup.sh",
+    ".env.production.example",
+    "docs/deploy.md"
+  ],
+  "validation_commands": [
+    "NODE_ENV=production POSTGRES_SERVICE=postgres ./scripts/pg-backup.sh",
+    "npm run lint"
+  ],
+  "bounded_context": "security",
+  "module": "backup-ops",
+  "vertical_slice": "phase-1-baseline"
+}

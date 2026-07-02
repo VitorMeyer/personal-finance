@@ -1,0 +1,38 @@
+{
+  "id": "cybersecurity-phase-1-01",
+  "seq": "01",
+  "title": "Criar checklist de segurança para novas rotas",
+  "status": "completed",
+  "depends_on": [],
+  "parallel": true,
+  "suggested_agent": "DocsAgent",
+  "context_files": [
+    "AGENTS.md",
+    "DESIGN.md"
+  ],
+  "reference_files": [
+    "graphify-out/GRAPH_REPORT.md",
+    "docs/prd-cybersecurity.md",
+    "docs/prd-security-input-and-file-validation.md",
+    "docs/deploy.md",
+    "lib/auth/middleware.ts",
+    "lib/auth/csrf.ts",
+    "lib/audit.ts",
+    "lib/validations/input-limits.test.ts"
+  ],
+  "acceptance_criteria": [
+    "Checklist documentado cobre requireAuth, CSRF, validação server-side, ownership, audit log, rate limit e testes cross-user",
+    "Checklist inclui critérios de UX segura sem vazar existência de recurso ou dados internos",
+    "Documento referencia PRD de cibersegurança e PRD de validação de arquivos/inputs",
+    "Comando `npm run lint` conclui sem erro"
+  ],
+  "deliverables": [
+    "docs/security-route-checklist.md"
+  ],
+  "validation_commands": [
+    "npm run lint"
+  ],
+  "bounded_context": "security",
+  "module": "docs",
+  "vertical_slice": "phase-1-baseline"
+}

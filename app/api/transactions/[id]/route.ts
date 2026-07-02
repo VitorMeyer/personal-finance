@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getTransactionById, updateTransaction, deleteTransaction } from "@/lib/db/data-access";
+import { FinancialOwnershipError, getTransactionById, updateTransaction, deleteTransaction } from "@/lib/db/data-access";
 import { updateTransactionSchema } from "@/lib/validations/transaction";
 import { AuthError, requireAuth, unauthorizedResponse } from "@/lib/auth/middleware";
 
@@ -49,22 +49,31 @@ export async function PATCH(
   }
 
   const data = parsed.data;
-  const transaction = await updateTransaction(user.id, id, {
-    title: data.title,
-    description: data.description,
-    category: data.category,
-    categoryId: data.categoryId,
-    amount: data.amount,
-    type: data.type,
-    date: data.date,
-    context: data.context,
-    accountId: data.accountId,
-    creditCardBillId: data.creditCardBillId,
-    tagIds: data.tagIds,
-    recurrenceJson: data.recurrence ? JSON.stringify(data.recurrence) : undefined,
-    installmentJson: data.installment ? JSON.stringify(data.installment) : undefined,
-    reimbursementJson: data.reimbursement ? JSON.stringify(data.reimbursement) : undefined,
-  });
+  let transaction;
+  try {
+    transaction = await updateTransaction(user.id, id, {
+      title: data.title,
+      description: data.description,
+      category: data.category,
+      categoryId: data.categoryId,
+      amount: data.amount,
+      type: data.type,
+      date: data.date,
+      context: data.context,
+      accountId: data.accountId,
+      creditCardBillId: data.creditCardBillId,
+      tagIds: data.tagIds,
+      recurrenceJson: data.recurrence ? JSON.stringify(data.recurrence) : undefined,
+      installmentJson: data.installment ? JSON.stringify(data.installment) : undefined,
+      reimbursementJson: data.reimbursement ? JSON.stringify(data.reimbursement) : undefined,
+    });
+  } catch (error) {
+    if (error instanceof FinancialOwnershipError) {
+      return NextResponse.json({ error: error.message }, { status: 404 });
+    }
+
+    throw error;
+  }
 
   if (!transaction) {
     return NextResponse.json({ error: "Transação não encontrada" }, { status: 404 });

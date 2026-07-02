@@ -4,6 +4,7 @@ import { AuthError, requireAuth, unauthorizedResponse } from "@/lib/auth/middlew
 import {
   createObligation,
   getObligations,
+  ObligationOwnershipError,
 } from "@/lib/db/data-access";
 import { deriveObligationState } from "@/lib/finance/obligations";
 import {
@@ -64,7 +65,16 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const obligation = await createObligation(user.id, parsed.data);
+  let obligation;
+  try {
+    obligation = await createObligation(user.id, parsed.data);
+  } catch (error) {
+    if (error instanceof ObligationOwnershipError) {
+      return NextResponse.json({ error: error.message }, { status: 404 });
+    }
+
+    throw error;
+  }
   const today = new Date().toISOString().slice(0, 10);
 
   return NextResponse.json(

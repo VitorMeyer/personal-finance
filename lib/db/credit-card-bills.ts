@@ -11,11 +11,18 @@ import type {
 
 import { db } from "./client.ts";
 import { toCreditCardBill, toTransaction } from "./converters.ts";
-import { creditCardBills, transactionTags, transactions } from "./schema.ts";
+import { accounts, creditCardBills, transactionTags, transactions } from "./schema.ts";
 
 const createId = () => `bill-${randomUUID()}`;
 
 const nowIso = () => new Date().toISOString();
+
+export class CreditCardBillOwnershipError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "CreditCardBillOwnershipError";
+  }
+}
 
 type TransactionRow = typeof transactions.$inferSelect;
 
@@ -88,10 +95,37 @@ export async function getCreditCardBillWithTransactions(
   };
 }
 
+async function assertCreditCardBillLinkOwnership(userId: string, data: {
+  accountId?: string;
+  paymentTransactionId?: string | null;
+}): Promise<void> {
+  if (data.accountId) {
+    const [account] = await db
+      .select({ id: accounts.id })
+      .from(accounts)
+      .where(and(eq(accounts.id, data.accountId), eq(accounts.userId, userId)))
+      .limit(1);
+
+    if (!account) throw new CreditCardBillOwnershipError("Conta não encontrada");
+  }
+
+  if (data.paymentTransactionId) {
+    const [transaction] = await db
+      .select({ id: transactions.id })
+      .from(transactions)
+      .where(and(eq(transactions.id, data.paymentTransactionId), eq(transactions.userId, userId)))
+      .limit(1);
+
+    if (!transaction) throw new CreditCardBillOwnershipError("Transação de pagamento não encontrada");
+  }
+}
+
 export async function createCreditCardBill(
   userId: string,
   data: CreateCreditCardBillInput,
 ): Promise<CreditCardBill> {
+  await assertCreditCardBillLinkOwnership(userId, data);
+
   const id = createId();
   const timestamp = nowIso();
 
@@ -128,6 +162,8 @@ export async function updateCreditCardBill(
 ): Promise<CreditCardBill | null> {
   const existing = await getCreditCardBillById(userId, id);
   if (!existing) return null;
+
+  await assertCreditCardBillLinkOwnership(userId, data);
 
   const updates: Record<string, unknown> = { updatedAt: nowIso() };
   if (data.accountId !== undefined) updates.accountId = data.accountId;

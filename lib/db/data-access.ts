@@ -4,7 +4,7 @@ import { getProjectedCashflow, getRealizedCashflow, type CashflowSummary } from 
 import { isDateInMonth } from "../finance/dates.ts";
 import { getProjectedIncomeBudgetForMonth } from "../budgets/calculations.ts";
 import { db } from "./client.ts";
-import { getCreditCardBills } from "./credit-card-bills.ts";
+import { getCreditCardBillById, getCreditCardBills } from "./credit-card-bills.ts";
 import {
   accounts,
   categories,
@@ -44,10 +44,12 @@ export {
   createObligation,
   getObligationById,
   getObligations,
+  ObligationOwnershipError,
   updateObligation,
 } from "./obligations.ts";
 
 export {
+  CreditCardBillOwnershipError,
   createCreditCardBill,
   getCreditCardBillById,
   getCreditCardBills,
@@ -67,6 +69,20 @@ export class AccountValidationError extends Error {
   constructor(message: string) {
     super(message);
     this.name = "AccountValidationError";
+  }
+}
+
+export class CategoryValidationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "CategoryValidationError";
+  }
+}
+
+export class FinancialOwnershipError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "FinancialOwnershipError";
   }
 }
 
@@ -225,7 +241,40 @@ type CreateTransactionData = {
   reimbursementJson?: string;
 };
 
+async function assertTransactionLinkOwnership(userId: string, data: {
+  accountId?: string;
+  categoryId?: string;
+  creditCardBillId?: string;
+  tagIds?: string[];
+}): Promise<void> {
+  if (data.accountId && !(await getAccountById(userId, data.accountId))) {
+    throw new FinancialOwnershipError("Conta não encontrada");
+  }
+
+  if (data.categoryId && !(await getCategoryById(userId, data.categoryId))) {
+    throw new FinancialOwnershipError("Categoria não encontrada");
+  }
+
+  if (data.creditCardBillId && !(await getCreditCardBillById(userId, data.creditCardBillId))) {
+    throw new FinancialOwnershipError("Fatura não encontrada");
+  }
+
+  if (data.tagIds?.length) {
+    const uniqueTagIds = Array.from(new Set(data.tagIds));
+    const ownedTags = await db
+      .select({ id: tags.id })
+      .from(tags)
+      .where(and(eq(tags.userId, userId), inArray(tags.id, uniqueTagIds)));
+
+    if (ownedTags.length !== uniqueTagIds.length) {
+      throw new FinancialOwnershipError("Tag não encontrada");
+    }
+  }
+}
+
 export async function createTransaction(userId: string, data: CreateTransactionData): Promise<Transaction> {
+  await assertTransactionLinkOwnership(userId, data);
+
   const id = createId("txn");
 
   await db.insert(transactions).values({
@@ -338,6 +387,8 @@ export async function updateTransaction(
 ): Promise<Transaction | null> {
   const existing = await getTransactionById(userId, id);
   if (!existing) return null;
+
+  await assertTransactionLinkOwnership(userId, data);
 
   const updates: Record<string, unknown> = {};
   if (data.title !== undefined) updates.title = data.title;
@@ -598,7 +649,26 @@ type CreateCategoryData = {
   icon?: string;
 };
 
+async function validateCategoryParentLink(
+  userId: string,
+  categoryId: string | null | undefined,
+  parentId: string | null | undefined,
+): Promise<void> {
+  if (!parentId) return;
+
+  if (categoryId && parentId === categoryId) {
+    throw new CategoryValidationError("Categoria não pode ser pai dela mesma");
+  }
+
+  const parent = await getCategoryById(userId, parentId);
+  if (!parent) {
+    throw new CategoryValidationError("Categoria pai não encontrada para este usuário");
+  }
+}
+
 export async function createCategory(userId: string, data: CreateCategoryData): Promise<Category> {
+  await validateCategoryParentLink(userId, null, data.parentId);
+
   const id = createId("cat");
   await db.insert(categories).values({
     id,
@@ -632,6 +702,8 @@ export async function updateCategory(
 ): Promise<Category | null> {
   const existing = await getCategoryById(userId, id);
   if (!existing) return null;
+
+  await validateCategoryParentLink(userId, id, data.parentId);
 
   const updates: Record<string, unknown> = {};
   if (data.name !== undefined) updates.name = data.name;
@@ -1018,6 +1090,10 @@ export async function upsertTotalBudget(userId: string, data: TotalBudgetInput):
 }
 
 export async function upsertCategoryBudget(userId: string, data: CategoryBudgetInput): Promise<MonthlyBudget> {
+  if (!(await getCategoryById(userId, data.categoryId))) {
+    throw new FinancialOwnershipError("Categoria não encontrada");
+  }
+
   const existing = await findCategoryBudget(userId, data.context, data.year, data.month, data.categoryId);
   const updatedAt = nowIso();
 
@@ -1123,6 +1199,10 @@ export async function getSavingsGoalById(userId: string, id: string): Promise<Sa
 }
 
 export async function createSavingsGoal(userId: string, data: SavingsGoalInput): Promise<SavingsGoal> {
+  if (data.linkedAccountId && !(await getAccountById(userId, data.linkedAccountId))) {
+    throw new FinancialOwnershipError("Conta vinculada não encontrada");
+  }
+
   const id = createId("goal");
   const createdAt = nowIso();
   await db.insert(savingsGoals)
@@ -1152,6 +1232,10 @@ export async function updateSavingsGoal(
 ): Promise<SavingsGoal | null> {
   const existing = await getSavingsGoalById(userId, id);
   if (!existing) return null;
+
+  if (data.linkedAccountId && !(await getAccountById(userId, data.linkedAccountId))) {
+    throw new FinancialOwnershipError("Conta vinculada não encontrada");
+  }
 
   const updates: Record<string, unknown> = { updatedAt: nowIso() };
   if (data.context !== undefined) updates.context = data.context;

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createSavingsGoal, getAllSavingsGoals } from "@/lib/db/data-access";
+import { createSavingsGoal, FinancialOwnershipError, getAllSavingsGoals } from "@/lib/db/data-access";
 import { financeContextSchema, savingsGoalSchema } from "@/lib/validations/budget";
 import { AuthError, requireAuth, unauthorizedResponse } from "@/lib/auth/middleware";
 
@@ -48,5 +48,13 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  return NextResponse.json(await createSavingsGoal(user.id, parsed.data), { status: 201 });
+  try {
+    return NextResponse.json(await createSavingsGoal(user.id, parsed.data), { status: 201 });
+  } catch (error) {
+    if (error instanceof FinancialOwnershipError) {
+      return NextResponse.json({ error: error.message }, { status: 404 });
+    }
+
+    throw error;
+  }
 }

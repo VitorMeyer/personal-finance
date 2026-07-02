@@ -1,0 +1,47 @@
+{
+  "id": "cybersecurity-phase-1-09",
+  "seq": "09",
+  "title": "Validar baseline Phase 1 completo",
+  "status": "pending",
+  "depends_on": [
+    "01",
+    "02",
+    "04",
+    "05",
+    "06",
+    "07",
+    "08"
+  ],
+  "parallel": false,
+  "suggested_agent": "TestEngineer",
+  "context_files": [
+    "AGENTS.md"
+  ],
+  "reference_files": [
+    "graphify-out/GRAPH_REPORT.md",
+    "docs/prd-cybersecurity.md",
+    "docs/security-route-checklist.md",
+    "docs/security-route-audit.md",
+    "docs/secret-rotation.md",
+    "docs/deploy.md",
+    "scripts/pg-backup.sh",
+    "lib/auth/api-routes.test.ts",
+    "lib/import/confirm-request.test.ts"
+  ],
+  "acceptance_criteria": [
+    "Todos os itens da Fase 1 do PRD possuem evidência em docs, testes ou configuração",
+    "Testes relevantes de auth/ownership/importação passam",
+    "Lint passa",
+    "Resumo final lista gaps remanescentes fora de Phase 1, se houver"
+  ],
+  "deliverables": [
+    "docs/security-phase-1-validation.md"
+  ],
+  "validation_commands": [
+    "npm test -- lib/auth/api-routes.test.ts lib/import/confirm-request.test.ts",
+    "npm run lint"
+  ],
+  "bounded_context": "security",
+  "module": "validation",
+  "vertical_slice": "phase-1-baseline"
+}

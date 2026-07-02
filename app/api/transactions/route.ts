@@ -4,6 +4,7 @@ import { z } from "zod";
 import { AuthError, requireAuth, unauthorizedResponse } from "@/lib/auth/middleware";
 import {
   createTransaction,
+  FinancialOwnershipError,
   getAllTransactions,
   getAccountById,
   getBudgetImpactByMonth,
@@ -138,22 +139,31 @@ export async function POST(request: NextRequest) {
     isSingleCreditCardPurchase && !data.creditCardBillId
       ? await getOrCreateBillForDate(user.id, data.accountId!, data.date)
       : null;
-  const transaction = await createTransaction(user.id, {
-    title: data.title,
-    description: data.description,
-    category: data.category,
-    categoryId: data.categoryId,
-    amount: data.amount,
-    type: data.type,
-    date: data.date,
-    context: data.context,
-    accountId: data.accountId,
-    creditCardBillId: data.creditCardBillId ?? linkedBill?.id,
-    tagIds: data.tagIds,
-    recurrenceJson: data.recurrence ? JSON.stringify(data.recurrence) : undefined,
-    installmentJson: data.installment ? JSON.stringify(data.installment) : undefined,
-    reimbursementJson: data.reimbursement ? JSON.stringify(data.reimbursement) : undefined,
-  });
+  let transaction;
+  try {
+    transaction = await createTransaction(user.id, {
+      title: data.title,
+      description: data.description,
+      category: data.category,
+      categoryId: data.categoryId,
+      amount: data.amount,
+      type: data.type,
+      date: data.date,
+      context: data.context,
+      accountId: data.accountId,
+      creditCardBillId: data.creditCardBillId ?? linkedBill?.id,
+      tagIds: data.tagIds,
+      recurrenceJson: data.recurrence ? JSON.stringify(data.recurrence) : undefined,
+      installmentJson: data.installment ? JSON.stringify(data.installment) : undefined,
+      reimbursementJson: data.reimbursement ? JSON.stringify(data.reimbursement) : undefined,
+    });
+  } catch (error) {
+    if (error instanceof FinancialOwnershipError) {
+      return NextResponse.json({ error: error.message }, { status: 404 });
+    }
+
+    throw error;
+  }
   const updatedBills = transaction.creditCardBillId
     ? await recalculateBillsForTransactions(user.id, [transaction.id])
     : [];

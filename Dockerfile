@@ -6,6 +6,14 @@ RUN apk add --no-cache libc6-compat python3 make g++
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 
+FROM deps AS migrator
+WORKDIR /app
+ENV NODE_ENV=production
+COPY drizzle.config.ts ./
+COPY drizzle ./drizzle
+COPY lib/db/schema.ts ./lib/db/schema.ts
+CMD ["npm", "run", "db:migrate"]
+
 FROM node:${NODE_VERSION} AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules

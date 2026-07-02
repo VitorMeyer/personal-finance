@@ -7,11 +7,18 @@ import type { CreateObligationInput, ObligationFiltersInput, UpdateObligationInp
 
 import { db } from "./client.ts";
 import { toObligation } from "./converters.ts";
-import { obligations } from "./schema.ts";
+import { creditCardBills, obligations, transactions } from "./schema.ts";
 
 const createId = () => `obl-${randomUUID()}`;
 
 const nowIso = () => new Date().toISOString();
+
+export class ObligationOwnershipError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ObligationOwnershipError";
+  }
+}
 
 const getMonthRange = (year: number, month: number) => {
   const start = new Date(Date.UTC(year, month - 1, 1));
@@ -48,7 +55,34 @@ export async function getObligationById(userId: string, id: string): Promise<Obl
   return row ? toObligation(row) : null;
 }
 
+async function assertObligationLinkOwnership(userId: string, data: {
+  creditCardBillId?: string | null;
+  transactionId?: string | null;
+}): Promise<void> {
+  if (data.transactionId) {
+    const [transaction] = await db
+      .select({ id: transactions.id })
+      .from(transactions)
+      .where(and(eq(transactions.id, data.transactionId), eq(transactions.userId, userId)))
+      .limit(1);
+
+    if (!transaction) throw new ObligationOwnershipError("Transação não encontrada");
+  }
+
+  if (data.creditCardBillId) {
+    const [bill] = await db
+      .select({ id: creditCardBills.id })
+      .from(creditCardBills)
+      .where(and(eq(creditCardBills.id, data.creditCardBillId), eq(creditCardBills.userId, userId)))
+      .limit(1);
+
+    if (!bill) throw new ObligationOwnershipError("Fatura não encontrada");
+  }
+}
+
 export async function createObligation(userId: string, data: CreateObligationInput): Promise<Obligation> {
+  await assertObligationLinkOwnership(userId, data);
+
   const id = createId();
   const timestamp = nowIso();
 
@@ -81,6 +115,8 @@ export async function updateObligation(
 ): Promise<Obligation | null> {
   const existing = await getObligationById(userId, id);
   if (!existing) return null;
+
+  await assertObligationLinkOwnership(userId, data);
 
   const updates: Record<string, unknown> = { updatedAt: nowIso() };
   if (data.transactionId !== undefined) updates.transactionId = data.transactionId;

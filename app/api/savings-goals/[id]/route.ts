@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { deleteSavingsGoal, getSavingsGoalById, updateSavingsGoal } from "@/lib/db/data-access";
+import { deleteSavingsGoal, FinancialOwnershipError, getSavingsGoalById, updateSavingsGoal } from "@/lib/db/data-access";
 import { updateSavingsGoalSchema } from "@/lib/validations/budget";
 import { AuthError, requireAuth, unauthorizedResponse } from "@/lib/auth/middleware";
 
@@ -48,7 +48,17 @@ export async function PATCH(
     );
   }
 
-  const goal = await updateSavingsGoal(user.id, id, parsed.data);
+  let goal;
+  try {
+    goal = await updateSavingsGoal(user.id, id, parsed.data);
+  } catch (error) {
+    if (error instanceof FinancialOwnershipError) {
+      return NextResponse.json({ error: error.message }, { status: 404 });
+    }
+
+    throw error;
+  }
+
   if (!goal) {
     return NextResponse.json({ error: "Meta não encontrada" }, { status: 404 });
   }
