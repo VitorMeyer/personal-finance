@@ -1,0 +1,48 @@
+{
+  "id": "mobile-responsiveness",
+  "name": "Mobile Responsiveness Corrections",
+  "status": "completed",
+  "objective": "Corrigir responsividade mobile em controles, header, tabelas, importação, filtros e cards sem alterar comportamento desktop.",
+  "context_files": [
+    "/Users/vitormeyer/codigos/personalFinance/DESIGN.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/ui/web/ui-styling-standards.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/ui/web/design-systems.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/ui/web/navigation.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/core/standards/code-quality.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/core/workflows/design-iteration-overview.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/core/workflows/design-iteration-stage-implementation.md"
+  ],
+  "reference_files": [
+    "components/ui/button.tsx",
+    "components/ui/input.tsx",
+    "components/ui/select.tsx",
+    "components/ui/tabs.tsx",
+    "components/ui/dropdown-menu.tsx",
+    "components/app-shell.tsx",
+    "components/financial-context-provider.tsx",
+    "components/auth/UserMenu.tsx",
+    "components/transactions/TransactionListClient.tsx",
+    "components/budgets/IncomeBudgetTable.tsx",
+    "components/budgets/SpendingBudgetTable.tsx",
+    "components/obligations/ObligationsPageClient.tsx",
+    "components/import/FileUploadStep.tsx",
+    "components/import/PreviewStep.tsx",
+    "components/import/ImportWizard.tsx",
+    "components/credit-card-bills/CreditCardBillsPageClient.tsx",
+    "components/accounts/AccountListClient.tsx",
+    "components/categories/CategoryListClient.tsx",
+    "components/tags/TagListClient.tsx"
+  ],
+  "exit_criteria": [
+    "Sem scroll horizontal global em 375px, 768px, 1024px e 1440px",
+    "Touch targets interativos têm pelo menos 44x44px no mobile",
+    "Header mobile permanece estável em 375px sem overflow",
+    "Tabelas desktop preservadas em md+ e cards/listas mobile legíveis em 375px",
+    "Fluxo de importação usável no celular sem pinça ou scroll horizontal gigante",
+    "Filtros, cards e botões não estouram largura em telas pequenas",
+    "Lint e typecheck passam após implementação"
+  ],
+  "subtask_count": 13,
+  "completed_count": 13,
+  "created_at": "2026-07-01T00:00:00Z"
+}

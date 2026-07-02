@@ -283,7 +283,7 @@ export function AccountDrawer({
           {/* Credit card specific fields */}
           {isCreditCard && (
             <>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <fieldset className="space-y-1.5">
                   <label htmlFor="opening-day" className="text-sm font-medium">
                     Abertura da fatura
@@ -321,7 +321,7 @@ export function AccountDrawer({
                 </fieldset>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <fieldset className="space-y-1.5">
                   <label htmlFor="payment-day" className="text-sm font-medium">
                     Pagamento

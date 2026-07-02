@@ -2,7 +2,7 @@
   "id": "cybersecurity-phase-1-08",
   "seq": "08",
   "title": "Documentar rotação de secrets operacionais",
-  "status": "pending",
+  "status": "completed",
   "depends_on": [],
   "parallel": true,
   "suggested_agent": "DocsAgent",

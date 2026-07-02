@@ -39,7 +39,7 @@ export function TagListClient({ initialTags }: TagListClientProps) {
           <h1 className="text-2xl font-semibold tracking-tight">Tags</h1>
           <p className="text-sm text-muted-foreground">Organize transações com marcadores reutilizáveis e cores consistentes.</p>
         </div>
-        <Button asChild>
+        <Button asChild className="w-full sm:w-auto">
           <Link href="/settings/tags/new">
             <Plus className="size-4" aria-hidden="true" />
             Nova tag
@@ -52,7 +52,7 @@ export function TagListClient({ initialTags }: TagListClientProps) {
           <TagIcon className="mx-auto size-10 text-muted-foreground" aria-hidden="true" />
           <h2 className="mt-4 text-lg font-semibold">Nenhuma tag cadastrada</h2>
           <p className="mt-1 text-sm text-muted-foreground">Crie tags para filtrar, agrupar e encontrar transações com mais facilidade.</p>
-          <Button asChild className="mt-4">
+          <Button asChild className="mt-4 w-full sm:w-auto">
             <Link href="/settings/tags/new">
               <Plus className="size-4" aria-hidden="true" />
             Criar primeira tag
@@ -65,26 +65,26 @@ export function TagListClient({ initialTags }: TagListClientProps) {
           {visibleTags.map((tag) => (
               <Card key={tag.id}>
               <CardHeader>
-                <div className="flex items-center gap-3">
-                  <span className="size-3 rounded-full ring-1 ring-border" style={{ backgroundColor: tag.color ?? "#aaaaaa" }} aria-hidden="true" />
-                  <div>
-                    <CardTitle>{tag.name}</CardTitle>
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="size-3 shrink-0 rounded-full ring-1 ring-border" style={{ backgroundColor: tag.color ?? "#aaaaaa" }} aria-hidden="true" />
+                  <div className="min-w-0">
+                    <CardTitle className="truncate">{tag.name}</CardTitle>
                     <CardDescription className="tabular-nums">{tag.color ?? "#aaaaaa"}</CardDescription>
                   </div>
                 </div>
                 <CardAction>
-                  <Badge variant="outline">Tag</Badge>
+                  <Badge className="shrink-0" variant="outline">Tag</Badge>
                 </CardAction>
               </CardHeader>
               <CardContent>
-                <div className="flex justify-end gap-2">
-                  <Button asChild variant="outline">
+                <div className="grid gap-2 sm:flex sm:justify-end">
+                  <Button asChild className="w-full sm:w-auto" variant="outline">
                     <Link href={`/settings/tags/${tag.id}/edit`}>
                       <Pencil className="size-4" aria-hidden="true" />
                       Editar
                     </Link>
                   </Button>
-                  <Button type="button" variant="destructive" onClick={() => setDeleteTarget(tag)}>
+                  <Button className="w-full sm:w-auto" type="button" variant="destructive" onClick={() => setDeleteTarget(tag)}>
                     <Trash2 className="size-4" aria-hidden="true" />
                     Excluir
                   </Button>

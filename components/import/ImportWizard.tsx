@@ -192,7 +192,7 @@ export function ImportWizard({ accounts, categories, importedTransactions, tags 
   };
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6">
       {error && (
         <Alert variant="destructive">
           <AlertTitle>Erro na importação</AlertTitle>
@@ -207,7 +207,7 @@ export function ImportWizard({ accounts, categories, importedTransactions, tags 
       />
 
       {step === "upload" && (
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <FileUploadStep accounts={accounts} context={context} onParse={handleParse} isLoading={isLoading} />
         </div>
       )}

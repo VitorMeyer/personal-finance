@@ -6,6 +6,7 @@ import { AlertTriangle, CheckCircle2, XCircle } from "lucide-react";
 import { apiFetch } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Drawer,
   DrawerContent,
@@ -164,7 +165,14 @@ export function ObligationsPageClient({ initialObligations }: ObligationsPageCli
         </Select>
       </div>
 
-      <div className="overflow-x-auto rounded-lg border bg-card">
+      <MobileObligationsList
+        obligations={filtered}
+        today={today}
+        onCancel={openCancelDialog}
+        onPay={openPayDialog}
+      />
+
+      <div className="hidden overflow-x-auto rounded-lg border bg-card md:block">
         <Table>
           <TableHeader>
             <TableRow>
@@ -292,4 +300,109 @@ export function ObligationsPageClient({ initialObligations }: ObligationsPageCli
       </Drawer>
     </div>
   );
+}
+
+function MobileObligationsList({
+  obligations,
+  today,
+  onCancel,
+  onPay,
+}: {
+  obligations: Obligation[];
+  today: string;
+  onCancel: (obligation: Obligation) => void;
+  onPay: (obligation: Obligation) => void;
+}) {
+  if (!obligations.length) {
+    return (
+      <div className="rounded-lg border bg-card p-6 text-center text-sm text-muted-foreground md:hidden">
+        Nenhuma obrigação encontrada.
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3 md:hidden">
+      {obligations.map((obligation) => (
+        <MobileObligationCard
+          key={obligation.id}
+          obligation={obligation}
+          today={today}
+          onCancel={() => onCancel(obligation)}
+          onPay={() => onPay(obligation)}
+        />
+      ))}
+    </div>
+  );
+}
+
+function MobileObligationCard({
+  obligation,
+  today,
+  onCancel,
+  onPay,
+}: {
+  obligation: Obligation;
+  today: string;
+  onCancel: () => void;
+  onPay: () => void;
+}) {
+  const state = deriveObligationState(obligation, today);
+  const displayStatus = state.displayStatus as keyof typeof statusLabels;
+  const isExpense = obligation.type === "payable";
+
+  return (
+    <Card className={state.isOverdue ? "bg-destructive/5" : undefined} size="sm">
+      <CardContent className="space-y-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 space-y-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {renderStatusIcon(obligation, state.isOverdue)}
+              <Badge variant={statusVariants[displayStatus] ?? "secondary"}>
+                {statusLabels[displayStatus] ?? displayStatus}
+              </Badge>
+            </div>
+            <h2 className="text-sm font-semibold text-foreground">{typeLabels[obligation.type]}</h2>
+          </div>
+          <p className={`shrink-0 text-right text-sm font-semibold tabular-nums ${isExpense ? "text-destructive" : "text-primary"}`}>
+            {isExpense ? "-" : "+"} {formatCurrency(obligation.amount)}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 text-sm">
+          <InfoBlock label="Vencimento" value={formatShortDate(obligation.dueDate)} />
+          <InfoBlock label="Pagamento" value={obligation.paidAt ? formatShortDate(obligation.paidAt) : "—"} />
+        </div>
+
+        {obligation.status === "pending" ? (
+          <div className="grid grid-cols-2 gap-2">
+            <Button variant="outline" onClick={onPay}>
+              <CheckCircle2 className="size-4" aria-hidden="true" />
+              Pagar
+            </Button>
+            <Button variant="ghost" onClick={onCancel}>
+              <XCircle className="size-4" aria-hidden="true" />
+              Cancelar
+            </Button>
+          </div>
+        ) : null}
+      </CardContent>
+    </Card>
+  );
+}
+
+function InfoBlock({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-md border bg-muted/30 p-3">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="mt-1 font-medium tabular-nums text-foreground">{value}</p>
+    </div>
+  );
+}
+
+function renderStatusIcon(obligation: Obligation, isOverdue: boolean) {
+  if (isOverdue) return <AlertTriangle className="size-4 text-destructive" aria-label="Atrasado" />;
+  if (obligation.status === "paid") return <CheckCircle2 className="size-4 text-primary" aria-label="Pago" />;
+  if (obligation.status === "canceled") return <XCircle className="size-4 text-muted-foreground" aria-label="Cancelado" />;
+  return null;
 }

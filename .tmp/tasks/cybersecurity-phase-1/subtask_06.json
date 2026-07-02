@@ -2,7 +2,7 @@
   "id": "cybersecurity-phase-1-06",
   "seq": "06",
   "title": "Cobrir ownership cross-user em importações e faturas",
-  "status": "pending",
+  "status": "completed",
   "depends_on": [
     "03"
   ],

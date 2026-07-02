@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { AuthError, requireAuth, unauthorizedResponse } from "@/lib/auth/middleware";
-import { getCreditCardBillById, updateCreditCardBill } from "@/lib/db/data-access";
+import { CreditCardBillOwnershipError, getCreditCardBillById, updateCreditCardBill } from "@/lib/db/data-access";
 import { payCreditCardBillSchema } from "@/lib/validations/credit-card-bill";
 
 export async function POST(
@@ -49,7 +49,16 @@ export async function POST(
     updates.paymentTransactionId = parsed.data.paymentTransactionId;
   }
 
-  const bill = await updateCreditCardBill(user.id, id, updates);
+  let bill;
+  try {
+    bill = await updateCreditCardBill(user.id, id, updates);
+  } catch (error) {
+    if (error instanceof CreditCardBillOwnershipError) {
+      return NextResponse.json({ error: error.message }, { status: 404 });
+    }
+
+    throw error;
+  }
 
   if (!bill) {
     return NextResponse.json({ error: "Erro ao pagar fatura" }, { status: 500 });

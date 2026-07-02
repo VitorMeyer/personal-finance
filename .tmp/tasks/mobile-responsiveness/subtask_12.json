@@ -1,0 +1,29 @@
+{
+  "id": "mobile-responsiveness-12",
+  "seq": "12",
+  "title": "Ajustar responsividade da lista de tags",
+  "status": "completed",
+  "depends_on": ["01"],
+  "parallel": true,
+  "suggested_agent": "OpenFrontendSpecialist",
+  "context_files": [
+    "/Users/vitormeyer/codigos/personalFinance/DESIGN.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/ui/web/ui-styling-standards.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/ui/web/design-systems.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/core/standards/code-quality.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/core/workflows/design-iteration-overview.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/core/workflows/design-iteration-stage-implementation.md"
+  ],
+  "reference_files": ["components/tags/TagListClient.tsx"],
+  "acceptance_criteria": [
+    "Filters and tag controls use w-full on mobile and sm:w-* at larger widths",
+    "Tag section headers stack cleanly on mobile and align horizontally at sm+",
+    "Tag names/metadata use min-w-0, truncate or controlled wrap",
+    "No tag card/list item pushes actions off-screen at 375px",
+    "Follows 4-stage design workflow",
+    "Responsive at all breakpoints",
+    "Visual check passes at 375px, 768px, 1024px and 1440px",
+    "Run lint/typecheck after implementation or document exact blocker"
+  ],
+  "deliverables": ["components/tags/TagListClient.tsx"]
+}

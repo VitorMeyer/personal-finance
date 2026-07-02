@@ -71,24 +71,24 @@ export function FinancialContextSwitch() {
   const toggleContext = () => setContext(isPersonal ? "business" : "personal");
 
   return (
-    <div className="flex shrink-0 items-center gap-1.5 text-[11px] sm:gap-2 sm:text-sm" aria-label="Contexto financeiro ativo">
-      <span className={context === "business" ? "font-semibold text-foreground" : "text-muted-foreground"}>Empresa</span>
+    <div className="flex min-w-0 shrink items-center gap-1.5 text-[11px] sm:shrink-0 sm:gap-2 sm:text-sm" aria-label="Contexto financeiro ativo">
+      <span className={context === "business" ? "hidden font-semibold text-foreground sm:inline" : "hidden text-muted-foreground sm:inline"}>Empresa</span>
       <button
         aria-checked={isPersonal}
         aria-label="Alternar contexto financeiro entre empresa e pessoal"
-        className="relative h-7 w-16 shrink-0 overflow-hidden rounded-full border bg-muted transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:h-8 sm:w-20"
+        className="relative h-11 w-16 shrink-0 overflow-hidden rounded-full border bg-muted transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:h-8 sm:w-20"
         onClick={toggleContext}
         role="switch"
         type="button"
       >
         <span
-          className={`absolute left-1 top-1 size-5 rounded-full bg-primary shadow-sm transition-transform sm:size-6 ${
+          className={`absolute left-1 top-2.5 size-5 rounded-full bg-primary shadow-sm transition-transform sm:top-1 sm:size-6 ${
             isPersonal ? "translate-x-9 sm:translate-x-12" : "translate-x-0"
           }`}
           aria-hidden="true"
         />
       </button>
-      <span className={context === "personal" ? "font-semibold text-foreground" : "text-muted-foreground"}>Pessoal</span>
+      <span className={context === "personal" ? "hidden font-semibold text-foreground sm:inline" : "hidden text-muted-foreground sm:inline"}>Pessoal</span>
     </div>
   );
 }

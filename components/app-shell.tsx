@@ -36,10 +36,12 @@ export function AppShell({ children, user }: Readonly<{ children: React.ReactNod
         <SidebarProvider>
           <AppSidebar user={user} />
           <SidebarInset>
-            <header className="sticky top-0 z-10 flex min-h-14 flex-wrap items-center gap-3 border-b bg-background/95 px-4 py-2 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-              <SidebarTrigger />
-              <span className="text-sm font-medium text-muted-foreground">Personal Finance</span>
-              <div className="ml-auto flex min-w-0 items-center gap-2 sm:gap-3">
+            <header className="sticky top-0 z-10 flex min-h-14 min-w-0 items-center gap-2 border-b bg-background/95 px-3 py-2 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:gap-3 sm:px-4">
+              <SidebarTrigger className="shrink-0" />
+              <span className="hidden min-w-0 truncate text-sm font-medium text-muted-foreground sm:block">
+                Personal Finance
+              </span>
+              <div className="ml-auto flex min-w-0 shrink items-center justify-end gap-1.5 sm:gap-3">
                 <FinancialContextSwitch />
                 <ThemeToggle />
                 {user ? <UserMenu compact user={user} /> : null}

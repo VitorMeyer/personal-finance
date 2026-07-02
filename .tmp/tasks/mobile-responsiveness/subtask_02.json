@@ -1,0 +1,37 @@
+{
+  "id": "mobile-responsiveness-02",
+  "seq": "02",
+  "title": "Estabilizar header e app shell no mobile",
+  "status": "completed",
+  "depends_on": ["01"],
+  "parallel": true,
+  "suggested_agent": "OpenFrontendSpecialist",
+  "context_files": [
+    "/Users/vitormeyer/codigos/personalFinance/DESIGN.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/ui/web/ui-styling-standards.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/ui/web/navigation.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/core/standards/code-quality.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/core/workflows/design-iteration-overview.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/core/workflows/design-iteration-stage-implementation.md"
+  ],
+  "reference_files": [
+    "components/app-shell.tsx",
+    "components/financial-context-provider.tsx",
+    "components/auth/UserMenu.tsx"
+  ],
+  "acceptance_criteria": [
+    "Header hides or compresses 'Personal Finance' text on small screens",
+    "FinancialContextSwitch, ThemeToggle and UserMenu fit within 375px without horizontal overflow",
+    "Sidebar trigger remains visible and has mobile touch target",
+    "min-w-0, shrink and overflow handling prevent long text from breaking header",
+    "Follows 4-stage design workflow",
+    "Responsive at all breakpoints",
+    "Visual check passes at 375px, 768px, 1024px and 1440px",
+    "Run lint/typecheck after implementation or document exact blocker"
+  ],
+  "deliverables": [
+    "components/app-shell.tsx",
+    "components/financial-context-provider.tsx",
+    "components/auth/UserMenu.tsx"
+  ]
+}

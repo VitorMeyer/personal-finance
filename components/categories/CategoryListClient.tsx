@@ -85,7 +85,7 @@ function CategoryContextView({ categories, context }: { categories: Category[]; 
             <CardTitle>{content.title}</CardTitle>
             <CardDescription>{content.description}</CardDescription>
           </div>
-          <Button asChild>
+          <Button asChild className="w-full sm:w-auto">
             <Link href="/settings/categories/new">
               <Plus className="size-4" aria-hidden="true" />
               Nova categoria
@@ -177,19 +177,19 @@ function CategoryCard({ category, allCategories }: { category: Category; allCate
     <Card>
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="flex size-10 items-center justify-center rounded-lg border bg-muted text-muted-foreground">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border bg-muted text-muted-foreground">
               {category.icon ? <span aria-hidden="true">{category.icon}</span> : <Icon className="size-5" aria-hidden="true" />}
             </div>
-            <div>
-              <CardTitle className="text-base">{category.name}</CardTitle>
-              <CardDescription>{kindLabels[category.kind]}</CardDescription>
+            <div className="min-w-0">
+              <CardTitle className="truncate text-base">{category.name}</CardTitle>
+              <CardDescription className="truncate">{kindLabels[category.kind]}</CardDescription>
             </div>
           </div>
           {category.context ? (
-            <Badge variant="secondary">{category.context === "business" ? "Empresa" : "Pessoal"}</Badge>
+            <Badge className="shrink-0" variant="secondary">{category.context === "business" ? "Empresa" : "Pessoal"}</Badge>
           ) : (
-            <Badge variant="outline">Global</Badge>
+            <Badge className="shrink-0" variant="outline">Global</Badge>
           )}
         </div>
       </CardHeader>
@@ -211,11 +211,11 @@ function CategoryCard({ category, allCategories }: { category: Category; allCate
 
 function InfoRow({ label, value, color }: { label: string; value: string; color?: string }) {
   return (
-    <div className="flex items-center justify-between gap-3">
-      <span className="text-muted-foreground">{label}</span>
-      <span className="flex items-center gap-2 font-medium">
-        {color && <span className="size-3 rounded-full border" style={{ backgroundColor: color }} aria-hidden="true" />}
-        {value}
+    <div className="flex min-w-0 items-center justify-between gap-3">
+      <span className="shrink-0 text-muted-foreground">{label}</span>
+      <span className="flex min-w-0 items-center gap-2 font-medium">
+        {color && <span className="size-3 shrink-0 rounded-full border" style={{ backgroundColor: color }} aria-hidden="true" />}
+        <span className="truncate">{value}</span>
       </span>
     </div>
   );

@@ -1,0 +1,29 @@
+{
+  "id": "mobile-responsiveness-05",
+  "seq": "05",
+  "title": "Criar cards mobile para tabela de orçamento de gastos",
+  "status": "completed",
+  "depends_on": ["01"],
+  "parallel": true,
+  "suggested_agent": "OpenFrontendSpecialist",
+  "context_files": [
+    "/Users/vitormeyer/codigos/personalFinance/DESIGN.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/ui/web/ui-styling-standards.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/ui/web/design-systems.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/core/standards/code-quality.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/core/workflows/design-iteration-overview.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/core/workflows/design-iteration-stage-implementation.md"
+  ],
+  "reference_files": ["components/budgets/SpendingBudgetTable.tsx"],
+  "acceptance_criteria": [
+    "Mobile renders md:hidden cards for spending budget rows",
+    "Desktop spending table remains visible at md+ and hidden on mobile",
+    "Mobile cards show category, planned, spent, remaining, status and actions",
+    "No horizontal scroll appears at 375px on spending budget view",
+    "Follows 4-stage design workflow",
+    "Responsive at all breakpoints",
+    "Visual check passes at 375px, 768px, 1024px and 1440px",
+    "Run lint/typecheck after implementation or document exact blocker"
+  ],
+  "deliverables": ["components/budgets/SpendingBudgetTable.tsx"]
+}

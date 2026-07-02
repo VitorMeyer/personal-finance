@@ -218,6 +218,8 @@ export function CreditCardBillDetail({ bill, accounts }: CreditCardBillDetailPro
             <CardTitle>Compras vinculadas</CardTitle>
           </CardHeader>
           <CardContent>
+            <MobileBillTransactions transactions={currentBill.transactions} />
+            <div className="hidden md:block">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -248,9 +250,40 @@ export function CreditCardBillDetail({ bill, accounts }: CreditCardBillDetailPro
                 )}
               </TableBody>
             </Table>
+            </div>
           </CardContent>
         </Card>
       </div>
+    </div>
+  );
+}
+
+function MobileBillTransactions({ transactions }: { transactions: CreditCardBillWithTransactions["transactions"] }) {
+  if (!transactions.length) {
+    return (
+      <div className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground md:hidden">
+        Nenhuma compra vinculada a esta fatura.
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3 md:hidden">
+      {transactions.map((transaction) => (
+        <Card key={transaction.id} size="sm">
+          <CardContent className="space-y-3">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0 space-y-1">
+                <h3 className="line-clamp-2 text-sm font-semibold text-foreground">{transaction.title}</h3>
+                <p className="text-xs tabular-nums text-muted-foreground">{formatShortDate(transaction.date)}</p>
+              </div>
+              <p className="shrink-0 text-right text-sm font-semibold tabular-nums text-destructive">
+                - {formatCurrency(transaction.amount)}
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      ))}
     </div>
   );
 }

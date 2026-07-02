@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { AuthError, requireAuth, unauthorizedResponse } from "@/lib/auth/middleware";
-import { createCreditCardBill, getCreditCardBills } from "@/lib/db/data-access";
+import { createCreditCardBill, CreditCardBillOwnershipError, getCreditCardBills } from "@/lib/db/data-access";
 import { createCreditCardBillSchema, creditCardBillFiltersSchema } from "@/lib/validations/credit-card-bill";
 
 export async function GET(request: NextRequest) {
@@ -52,7 +52,16 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const bill = await createCreditCardBill(user.id, parsed.data);
+  let bill;
+  try {
+    bill = await createCreditCardBill(user.id, parsed.data);
+  } catch (error) {
+    if (error instanceof CreditCardBillOwnershipError) {
+      return NextResponse.json({ error: error.message }, { status: 404 });
+    }
+
+    throw error;
+  }
 
   return NextResponse.json(bill, { status: 201 });
 }

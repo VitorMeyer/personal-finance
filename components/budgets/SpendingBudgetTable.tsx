@@ -1,13 +1,14 @@
 import { useMemo, useState } from "react";
 import type { BudgetPlanResult } from "@/lib/budgets/types";
 import type { Category } from "@/types/finance";
-import { buildCategoryBudgetRow, type BudgetUsageStatus } from "@/lib/budgets/calculations";
+import { buildCategoryBudgetRow, type BudgetUsageStatus, type CategoryBudgetRow } from "@/lib/budgets/calculations";
 import { Pencil, Trash2 } from "lucide-react";
 import { formatCurrency } from "@/components/dashboard/formatters";
 import { MoneyInput } from "@/components/shared/MoneyInput";
 import { ProgressBar } from "@/components/shared/ProgressBar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type SpendingBudgetTableProps = {
@@ -41,7 +42,15 @@ export function SpendingBudgetTable({ plan, disabled = false, onChangePlannedAmo
 
   return (
     <div className="space-y-3">
-    <div className="overflow-x-auto">
+    <MobileSpendingBudgetList
+      disabled={disabled}
+      plan={plan}
+      rows={visibleRows}
+      onChangePlannedAmount={onChangePlannedAmount}
+      onDeleteCategory={onDeleteCategory}
+      onEditCategory={onEditCategory}
+    />
+    <div className="hidden overflow-x-auto md:block">
     <Table>
       <TableHeader>
         <TableRow>
@@ -94,6 +103,133 @@ export function SpendingBudgetTable({ plan, disabled = false, onChangePlannedAmo
     </Table>
     </div>
     {rows.length > PAGE_SIZE ? <TablePagination page={page} pageCount={pageCount} onPageChange={setPage} /> : null}
+    </div>
+  );
+}
+
+function MobileSpendingBudgetList({
+  disabled,
+  plan,
+  rows,
+  onChangePlannedAmount,
+  onEditCategory,
+  onDeleteCategory,
+}: {
+  disabled: boolean;
+  plan: BudgetPlanResult;
+  rows: CategoryBudgetRow[];
+  onChangePlannedAmount: SpendingBudgetTableProps["onChangePlannedAmount"];
+  onEditCategory?: SpendingBudgetTableProps["onEditCategory"];
+  onDeleteCategory?: SpendingBudgetTableProps["onDeleteCategory"];
+}) {
+  return (
+    <div className="space-y-3 md:hidden">
+      {rows.map((row) => {
+        const category = plan.categories.find((item) => item.category.id === row.id)?.category;
+        if (!category) return null;
+
+        return (
+          <MobileSpendingBudgetCard
+            key={row.id}
+            category={category}
+            disabled={disabled}
+            row={row}
+            onChangePlannedAmount={onChangePlannedAmount}
+            onDeleteCategory={onDeleteCategory}
+            onEditCategory={onEditCategory}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+function MobileSpendingBudgetCard({
+  category,
+  disabled,
+  row,
+  onChangePlannedAmount,
+  onEditCategory,
+  onDeleteCategory,
+}: {
+  category: Category;
+  disabled: boolean;
+  row: CategoryBudgetRow;
+  onChangePlannedAmount: SpendingBudgetTableProps["onChangePlannedAmount"];
+  onEditCategory?: SpendingBudgetTableProps["onEditCategory"];
+  onDeleteCategory?: SpendingBudgetTableProps["onDeleteCategory"];
+}) {
+  return (
+    <Card className={row.status === "exceeded" ? "bg-destructive/5" : undefined} size="sm">
+      <CardContent className="space-y-4">
+        <div className="flex items-start gap-3">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">{row.icon}</span>
+          <div className="min-w-0 flex-1">
+            <h3 className="truncate text-sm font-semibold text-foreground">{row.name}</h3>
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              <BudgetStatusBadge status={row.status} />
+              {row.status === "exceeded" ? <span className="text-xs text-destructive">Precisa ajustar</span> : null}
+            </div>
+          </div>
+        </div>
+
+        <div className="grid gap-3 text-sm">
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-muted-foreground" htmlFor={`mobile-spending-${row.id}`}>
+              Planejado
+            </label>
+            <MoneyInput
+              id={`mobile-spending-${row.id}`}
+              key={`mobile-${row.id}-${row.plannedAmount}`}
+              ariaLabel="Valor planejado em reais"
+              className="ml-0 w-full"
+              disabled={disabled}
+              value={row.plannedAmount}
+              onCommit={(value) => onChangePlannedAmount(row.id, value)}
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <MoneySummary
+              label="Gasto"
+              tone={row.status === "exceeded" ? "negative" : "default"}
+              value={formatCurrency(row.spentAmount)}
+            />
+            <MoneySummary
+              label="Restante"
+              tone={row.remainingAmount < 0 ? "negative" : "default"}
+              value={formatCurrency(row.remainingAmount)}
+            />
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <div className="flex items-center justify-between text-xs text-muted-foreground">
+            <span>Progresso</span>
+            <span className="tabular-nums">{Math.round(row.progress)}%</span>
+          </div>
+          <ProgressBar value={row.progress} status={row.status} />
+        </div>
+
+        <div className="grid grid-cols-2 gap-2">
+          <Button disabled={disabled} variant="outline" onClick={() => onEditCategory?.(category)}>
+            <Pencil className="size-4" />
+            Editar
+          </Button>
+          <Button disabled={disabled} variant="ghost" onClick={() => onDeleteCategory?.(category)}>
+            <Trash2 className="size-4" />
+            Excluir
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function MoneySummary({ label, value, tone = "default" }: { label: string; value: string; tone?: "default" | "negative" }) {
+  return (
+    <div className="rounded-md border bg-muted/30 p-3">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className={`mt-1 font-medium tabular-nums ${tone === "negative" ? "text-destructive" : "text-foreground"}`}>{value}</p>
     </div>
   );
 }

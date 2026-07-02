@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server.js";
 import { getImportedTransactionsBySource } from "@/lib/db/data-access";
-import { confirmImport } from "@/lib/import/confirm-service";
+import { confirmImport, ImportOwnershipError } from "@/lib/import/confirm-service";
 import { getDuplicateReason } from "@/lib/import/normalizer";
 import { withDatabaseTransaction } from "@/lib/db/client";
 import { confirmRequestSchema } from "@/lib/validations/import";
@@ -46,15 +46,24 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const result = await withDatabaseTransaction(() => confirmImport({
-    userId: user.id,
-    documentType,
-    source,
-    fileName,
-    rows: validRows,
-    statementMetadata,
-    updateAccountBalance,
-  }));
+  let result;
+  try {
+    result = await withDatabaseTransaction(() => confirmImport({
+      userId: user.id,
+      documentType,
+      source,
+      fileName,
+      rows: validRows,
+      statementMetadata,
+      updateAccountBalance,
+    }));
+  } catch (error) {
+    if (error instanceof ImportOwnershipError) {
+      return NextResponse.json({ error: error.message }, { status: 404 });
+    }
+
+    throw error;
+  }
 
   return NextResponse.json({
     success: true,

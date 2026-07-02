@@ -1,0 +1,49 @@
+{
+  "id": "mobile-responsiveness-13",
+  "seq": "13",
+  "title": "Validar responsividade mobile em breakpoints finais",
+  "status": "completed",
+  "depends_on": ["02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"],
+  "parallel": false,
+  "suggested_agent": "OpenFrontendSpecialist",
+  "context_files": [
+    "/Users/vitormeyer/codigos/personalFinance/DESIGN.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/ui/web/ui-styling-standards.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/ui/web/design-systems.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/ui/web/navigation.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/core/standards/code-quality.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/core/workflows/design-iteration-overview.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/core/workflows/design-iteration-stage-implementation.md"
+  ],
+  "reference_files": [
+    "components/app-shell.tsx",
+    "components/financial-context-provider.tsx",
+    "components/auth/UserMenu.tsx",
+    "components/transactions/TransactionListClient.tsx",
+    "components/budgets/IncomeBudgetTable.tsx",
+    "components/budgets/SpendingBudgetTable.tsx",
+    "components/obligations/ObligationsPageClient.tsx",
+    "components/import/FileUploadStep.tsx",
+    "components/import/PreviewStep.tsx",
+    "components/import/ImportWizard.tsx",
+    "components/credit-card-bills/CreditCardBillsPageClient.tsx",
+    "components/accounts/AccountListClient.tsx",
+    "components/categories/CategoryListClient.tsx",
+    "components/tags/TagListClient.tsx"
+  ],
+  "acceptance_criteria": [
+    "Global horizontal scroll is absent at 375px, 768px, 1024px and 1440px",
+    "Mobile touch targets are at least 44x44px for primary interactive controls",
+    "Header remains stable at 375px with sidebar trigger, context switch, theme toggle and user menu usable",
+    "Desktop tables remain preserved at md+ for transactions, budgets, obligations and import preview",
+    "Mobile cards/lists are legible for transactions, budgets, obligations, import preview, bills, accounts, categories and tags",
+    "Forms, drawers and footer actions are comfortable on 375px",
+    "Follows 4-stage design workflow",
+    "Responsive at all breakpoints",
+    "Project lint and typecheck pass or exact blockers are documented"
+  ],
+  "deliverables": [
+    "Validation notes for 375px, 768px, 1024px and 1440px",
+    "Lint/typecheck result summary"
+  ]
+}

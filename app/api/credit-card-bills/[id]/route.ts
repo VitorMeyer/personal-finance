@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { AuthError, requireAuth, unauthorizedResponse } from "@/lib/auth/middleware";
 import {
+  CreditCardBillOwnershipError,
   getCreditCardBillWithTransactions,
   updateCreditCardBill,
 } from "@/lib/db/data-access";
@@ -52,7 +53,16 @@ export async function PATCH(
     );
   }
 
-  const bill = await updateCreditCardBill(user.id, id, parsed.data);
+  let bill;
+  try {
+    bill = await updateCreditCardBill(user.id, id, parsed.data);
+  } catch (error) {
+    if (error instanceof CreditCardBillOwnershipError) {
+      return NextResponse.json({ error: error.message }, { status: 404 });
+    }
+
+    throw error;
+  }
 
   if (!bill) {
     return NextResponse.json({ error: "Fatura não encontrada" }, { status: 404 });

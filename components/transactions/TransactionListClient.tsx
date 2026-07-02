@@ -183,7 +183,14 @@ export function TransactionListClient({
         </div>
       </Tabs>
 
-      <div className="overflow-x-auto rounded-lg border bg-card">
+      <MobileTransactionList
+        categories={categories}
+        transactions={visibleTransactions}
+        view={view}
+        onEdit={setEditingTransaction}
+      />
+
+      <div className="hidden overflow-x-auto rounded-lg border bg-card md:block">
         <Table>
           <TableHeader>
             <TableRow>
@@ -298,6 +305,105 @@ export function TransactionListClient({
       </Drawer>
     </div>
   );
+}
+
+function MobileTransactionList({
+  categories,
+  transactions,
+  view,
+  onEdit,
+}: {
+  categories: Category[];
+  transactions: Transaction[];
+  view: DashboardView;
+  onEdit: (transaction: Transaction) => void;
+}) {
+  if (view !== "consumption") {
+    return (
+      <div className="rounded-lg border bg-card p-6 text-center text-sm text-muted-foreground md:hidden">
+        Visão de {viewLabels[view]} disponível no dashboard financeiro.
+      </div>
+    );
+  }
+
+  if (!transactions.length) {
+    return (
+      <div className="rounded-lg border bg-card p-6 text-center text-sm text-muted-foreground md:hidden">
+        Nenhuma transação encontrada.
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3 md:hidden">
+      {transactions.map((transaction) => (
+        <MobileTransactionCard
+          key={transaction.id}
+          categoryName={getMobileCategoryName(transaction, categories)}
+          transaction={transaction}
+          onEdit={() => onEdit(transaction)}
+        />
+      ))}
+    </div>
+  );
+}
+
+function MobileTransactionCard({
+  categoryName,
+  transaction,
+  onEdit,
+}: {
+  categoryName: string;
+  transaction: Transaction;
+  onEdit: () => void;
+}) {
+  const isIncome = transaction.type === "income";
+  const description = getDescription(transaction);
+
+  return (
+    <Card size="sm">
+      <CardContent className="space-y-3">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 space-y-1">
+            <p className="text-xs tabular-nums text-muted-foreground">{formatShortDate(transaction.date)}</p>
+            <div className="flex min-w-0 items-center gap-2">
+              <h2 className="truncate text-sm font-semibold text-foreground">{transaction.title}</h2>
+              {transaction.recurrence && <Repeat className="size-3.5 shrink-0 text-primary" aria-label="Recorrente" />}
+              {transaction.installment && <WalletCards className="size-3.5 shrink-0 text-muted-foreground" aria-label="Parcelado" />}
+            </div>
+            <p className="truncate text-xs text-muted-foreground">{categoryName}</p>
+          </div>
+          <p className={`shrink-0 text-right text-sm font-semibold tabular-nums ${isIncome ? "text-primary" : "text-destructive"}`}>
+            {isIncome ? "+" : "-"} {formatCurrency(transaction.amount)}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          <Badge variant="secondary">Parcelas: {getInstallmentText(transaction)}</Badge>
+          {transaction.creditCardBillId ? (
+            <Button asChild variant="link" size="sm" className="min-h-0 p-0 md:h-auto">
+              <Link href={`/credit-card-bills/${transaction.creditCardBillId}`}>Cartão</Link>
+            </Button>
+          ) : null}
+        </div>
+
+        <p className="line-clamp-2 text-sm text-muted-foreground">{description}</p>
+
+        <Button variant="outline" className="w-full" type="button" onClick={onEdit}>
+          <Pencil className="size-4" aria-hidden="true" />
+          Editar transação
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
+
+function getMobileCategoryName(transaction: Transaction, categories: Category[]) {
+  if (!transaction.categoryId) {
+    return transaction.category;
+  }
+
+  return categories.find((category) => category.id === transaction.categoryId)?.name ?? transaction.category;
 }
 
 function TablePagination({ page, pageCount, onPageChange }: { page: number; pageCount: number; onPageChange: (page: number) => void }) {

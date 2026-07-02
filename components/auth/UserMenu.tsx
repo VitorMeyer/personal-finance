@@ -42,7 +42,7 @@ export function UserMenu({ compact = false, user }: UserMenuProps) {
         <DropdownMenuTrigger asChild>
           <Button
             aria-label="Abrir menu do usuário"
-            className="size-10 rounded-full border border-border bg-card text-sm font-semibold text-foreground hover:bg-muted"
+            className="size-11 rounded-full border border-border bg-card text-sm font-semibold text-foreground hover:bg-muted md:size-10"
             size="icon-lg"
             variant="ghost"
           >

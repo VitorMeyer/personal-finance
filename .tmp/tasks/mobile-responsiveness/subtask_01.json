@@ -1,0 +1,40 @@
+{
+  "id": "mobile-responsiveness-01",
+  "seq": "01",
+  "title": "Ajustar componentes UI base para touch targets mobile",
+  "status": "completed",
+  "depends_on": [],
+  "parallel": false,
+  "suggested_agent": "OpenFrontendSpecialist",
+  "context_files": [
+    "/Users/vitormeyer/codigos/personalFinance/DESIGN.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/ui/web/ui-styling-standards.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/ui/web/design-systems.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/core/standards/code-quality.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/core/workflows/design-iteration-overview.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/core/workflows/design-iteration-stage-implementation.md"
+  ],
+  "reference_files": [
+    "components/ui/button.tsx",
+    "components/ui/input.tsx",
+    "components/ui/select.tsx",
+    "components/ui/tabs.tsx",
+    "components/ui/dropdown-menu.tsx"
+  ],
+  "acceptance_criteria": [
+    "Button, input, select triggers/items, dropdown items and tab triggers use min-h-11/min-w-11 or equivalent touch target on mobile",
+    "Desktop compact sizing remains available at md+ where existing UI uses compact controls",
+    "Tabs support horizontal scroll or wrapping without clipping at 375px",
+    "No source behavior or public props are removed from UI components",
+    "Follows 4-stage design workflow",
+    "Responsive at all breakpoints",
+    "Run lint/typecheck after implementation or document exact blocker"
+  ],
+  "deliverables": [
+    "components/ui/button.tsx",
+    "components/ui/input.tsx",
+    "components/ui/select.tsx",
+    "components/ui/tabs.tsx",
+    "components/ui/dropdown-menu.tsx"
+  ]
+}

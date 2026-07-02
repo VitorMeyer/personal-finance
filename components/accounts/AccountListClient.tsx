@@ -122,7 +122,7 @@ function AccountsContextView({
             <CardTitle>{content.title}</CardTitle>
             <CardDescription>{content.description}</CardDescription>
           </div>
-          <Button onClick={() => onNewAccount()}>
+          <Button className="w-full sm:w-auto" onClick={() => onNewAccount()}>
             <Plus className="size-4" aria-hidden="true" />
             Nova conta
           </Button>
@@ -180,13 +180,13 @@ function AccountSection({
 }) {
   return (
     <section className="space-y-3">
-      <div className="flex items-center justify-between gap-4">
-        <div>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
           <h2 className="text-lg font-semibold">{title}</h2>
           <p className="text-sm text-muted-foreground">{description}</p>
         </div>
         {onNewCard && (
-          <Button size="sm" onClick={onNewCard}>
+          <Button className="w-full sm:w-auto" size="sm" onClick={onNewCard}>
             <Plus className="size-4" aria-hidden="true" />
             Novo cartão
           </Button>
@@ -213,16 +213,16 @@ function AccountCard({ account, onEdit }: { account: Account; onEdit: () => void
     <Card>
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="flex size-10 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
               <Icon className="size-5" aria-hidden="true" />
             </div>
-            <div>
-              <CardTitle className="text-base">{account.name}</CardTitle>
-              <CardDescription>{accountTypeLabels[account.type]}</CardDescription>
+            <div className="min-w-0">
+              <CardTitle className="truncate text-base">{account.name}</CardTitle>
+              <CardDescription className="truncate">{accountTypeLabels[account.type]}</CardDescription>
             </div>
           </div>
-          <Badge variant={account.isActive === false ? "secondary" : "default"}>
+          <Badge className="shrink-0" variant={account.isActive === false ? "secondary" : "default"}>
             {account.isActive === false ? "Inativa" : "Ativa"}
           </Badge>
         </div>
@@ -230,7 +230,7 @@ function AccountCard({ account, onEdit }: { account: Account; onEdit: () => void
       <CardContent className="space-y-4">
         <div className="grid gap-1 text-sm">
           <span className="text-muted-foreground">Banco / instituição</span>
-          <strong>{account.institution || "—"}</strong>
+          <strong className="break-words">{account.institution || "—"}</strong>
         </div>
         <div>
           <p className="text-sm text-muted-foreground">{isCreditCard ? "Fatura atual" : "Saldo atual"}</p>

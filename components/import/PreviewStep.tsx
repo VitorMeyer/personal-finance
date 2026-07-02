@@ -167,7 +167,16 @@ export function PreviewStep({
           <CardDescription>Edite categoria, tags e observações antes de salvar. Mostrando até 50 linhas.</CardDescription>
         </CardHeader>
         <CardContent>
-          <ScrollArea className="w-full rounded-md border">
+          <MobilePreviewRows
+            categories={categories}
+            context={context}
+            rows={rows.slice(0, 50)}
+            tags={tags}
+            onCategoryCreated={onCategoryCreated}
+            onRowUpdate={onRowUpdate}
+            onTagCreated={onTagCreated}
+          />
+          <ScrollArea className="hidden w-full rounded-md border md:block">
             <Table className="min-w-[1120px]">
               <TableHeader>
                 <TableRow>
@@ -254,13 +263,133 @@ export function PreviewStep({
         </CardContent>
       </Card>
 
-      <div className="flex justify-end gap-2">
+      <div className="grid gap-2 sm:flex sm:justify-end">
         <Button type="button" variant="outline" onClick={onBack}>Voltar</Button>
         <Button type="button" onClick={onConfirm} disabled={isLoading || !canConfirm}>
           {isLoading ? "Importando..." : `Confirmar ${validCount} transações`}
         </Button>
       </div>
     </div>
+  );
+}
+
+function MobilePreviewRows({
+  categories,
+  context,
+  rows,
+  tags,
+  onCategoryCreated,
+  onRowUpdate,
+  onTagCreated,
+}: {
+  categories: Category[];
+  context: FinanceContext;
+  rows: EnrichedRow[];
+  tags: Tag[];
+  onCategoryCreated: (category: Category) => void;
+  onRowUpdate: (index: number, updates: Partial<EnrichedRow>) => void;
+  onTagCreated: (tag: Tag) => void;
+}) {
+  return (
+    <div className="space-y-3 md:hidden">
+      {rows.map((row, index) => (
+        <MobilePreviewCard
+          key={`${row.date}-${row.description}-${index}`}
+          categories={categories}
+          context={context}
+          index={index}
+          row={row}
+          tags={tags}
+          onCategoryCreated={onCategoryCreated}
+          onRowUpdate={onRowUpdate}
+          onTagCreated={onTagCreated}
+        />
+      ))}
+    </div>
+  );
+}
+
+function MobilePreviewCard({
+  categories,
+  context,
+  index,
+  row,
+  tags,
+  onCategoryCreated,
+  onRowUpdate,
+  onTagCreated,
+}: {
+  categories: Category[];
+  context: FinanceContext;
+  index: number;
+  row: EnrichedRow;
+  tags: Tag[];
+  onCategoryCreated: (category: Category) => void;
+  onRowUpdate: (index: number, updates: Partial<EnrichedRow>) => void;
+  onTagCreated: (tag: Tag) => void;
+}) {
+  const isIncome = row.type === "income";
+
+  return (
+    <Card className={row.isDuplicate ? "bg-destructive/5" : undefined} size="sm">
+      <CardContent className="space-y-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 space-y-1">
+            <p className="text-xs tabular-nums text-muted-foreground">{row.date}</p>
+            <h3 className="line-clamp-2 text-sm font-semibold text-foreground">{row.description}</h3>
+            <div className="flex flex-wrap gap-2">
+              {row.isDuplicate ? <Badge variant="destructive">Duplicada</Badge> : <Badge variant="secondary">Nova</Badge>}
+              {row.installment && <Badge variant="secondary">◫ {getImportInstallmentLabel(row)}</Badge>}
+            </div>
+          </div>
+          <p className={`shrink-0 text-right text-sm font-semibold tabular-nums ${isIncome ? "text-primary" : "text-destructive"}`}>
+            {isIncome ? "+" : "-"} {formatCurrency(row.amount)}
+          </p>
+        </div>
+
+        {row.duplicateReason ? <p className="text-xs text-destructive">{row.duplicateReason}</p> : null}
+
+        <div className="space-y-3">
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-muted-foreground">Categoria</label>
+            <InlineCategorySelect
+              categories={categories}
+              context={context}
+              kind={row.type}
+              value={row.categoryId}
+              selectClassName="w-full"
+              createButtonLabel="Nova"
+              onCategoryCreated={onCategoryCreated}
+              onChange={(category) => onRowUpdate(index, {
+                categoryId: category?.id,
+                categoryName: category?.name,
+              })}
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-muted-foreground">Tags</label>
+            <TagPicker
+              tags={tags}
+              selectedTagIds={row.tagIds ?? []}
+              triggerClassName="min-h-11 w-full justify-start overflow-hidden"
+              onChange={(tagIds) => onRowUpdate(index, { tagIds })}
+              onTagCreated={onTagCreated}
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-muted-foreground" htmlFor={`mobile-import-notes-${index}`}>Observação</label>
+            <Input
+              id={`mobile-import-notes-${index}`}
+              value={row.notes ?? ""}
+              placeholder="Observação"
+              onChange={(event) => onRowUpdate(index, { notes: event.target.value })}
+            />
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 

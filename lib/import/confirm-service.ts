@@ -2,7 +2,10 @@ import {
   classifyNubankStatementPeriod,
   createImportBatch,
   createTransaction,
+  getCategoryById,
+  getCreditCardBillById,
   getAccountById,
+  getTagById,
   updateAccountBalance,
 } from "../db/data-access.ts";
 import {
@@ -53,6 +56,13 @@ type BalanceUpdateResult = {
 
 type ImportBatchInput = Pick<ConfirmImportInput, "userId" | "source" | "fileName" | "rows" | "statementMetadata">;
 
+export class ImportOwnershipError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ImportOwnershipError";
+  }
+}
+
 const isInvoicePaymentRow = (row: EnrichedRow) => row.rowKind === "invoice_payment";
 
 const isInvoiceInstallmentRow = (row: EnrichedRow) => row.rowKind === "invoice_installment";
@@ -67,9 +77,33 @@ const billableInvoiceKinds = new Set<EnrichedRow["rowKind"]>([
 const shouldLinkInvoiceBill = (row: EnrichedRow) => Boolean(row.rowKind && billableInvoiceKinds.has(row.rowKind));
 
 export async function confirmImport(input: ConfirmImportInput): Promise<ConfirmImportResult> {
+  await assertImportRowsOwnership(input.userId, input.rows);
+
   return input.documentType === "credit_card_invoice"
     ? confirmCreditCardInvoiceImport(input)
     : confirmStatementImport(input);
+}
+
+async function assertImportRowsOwnership(userId: string, rows: readonly EnrichedRow[]) {
+  for (const row of rows) {
+    if (row.accountId && !(await getAccountById(userId, row.accountId))) {
+      throw new ImportOwnershipError("Conta não encontrada");
+    }
+
+    if (row.categoryId && !(await getCategoryById(userId, row.categoryId))) {
+      throw new ImportOwnershipError("Categoria não encontrada");
+    }
+
+    if (row.creditCardBillId && !(await getCreditCardBillById(userId, row.creditCardBillId))) {
+      throw new ImportOwnershipError("Fatura não encontrada");
+    }
+
+    for (const tagId of row.tagIds ?? []) {
+      if (!(await getTagById(userId, tagId))) {
+        throw new ImportOwnershipError("Tag não encontrada");
+      }
+    }
+  }
 }
 
 async function createBatch({ userId, source, fileName, rows, statementMetadata }: ImportBatchInput) {

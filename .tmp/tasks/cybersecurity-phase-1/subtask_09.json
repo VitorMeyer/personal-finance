@@ -2,7 +2,7 @@
   "id": "cybersecurity-phase-1-09",
   "seq": "09",
   "title": "Validar baseline Phase 1 completo",
-  "status": "pending",
+  "status": "completed",
   "depends_on": [
     "01",
     "02",

@@ -1,0 +1,29 @@
+{
+  "id": "mobile-responsiveness-08",
+  "seq": "08",
+  "title": "Substituir preview largo por cards mobile editáveis",
+  "status": "completed",
+  "depends_on": ["01"],
+  "parallel": true,
+  "suggested_agent": "OpenFrontendSpecialist",
+  "context_files": [
+    "/Users/vitormeyer/codigos/personalFinance/DESIGN.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/ui/web/ui-styling-standards.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/ui/web/design-systems.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/core/standards/code-quality.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/core/workflows/design-iteration-overview.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/core/workflows/design-iteration-stage-implementation.md"
+  ],
+  "reference_files": ["components/import/PreviewStep.tsx"],
+  "acceptance_criteria": [
+    "Mobile preview does not rely on min-w-[1120px] table for primary interaction",
+    "Mobile preview uses cards/list rows with editable essentials or card summary plus accessible edit action",
+    "Desktop preview table remains preserved at md+",
+    "Import preview usable at 375px without pinch zoom or huge horizontal scroll",
+    "Follows 4-stage design workflow",
+    "Responsive at all breakpoints",
+    "Visual check passes at 375px, 768px, 1024px and 1440px",
+    "Run lint/typecheck after implementation or document exact blocker"
+  ],
+  "deliverables": ["components/import/PreviewStep.tsx"]
+}

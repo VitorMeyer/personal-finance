@@ -2,7 +2,7 @@
   "id": "cybersecurity-phase-1-07",
   "seq": "07",
   "title": "Tornar backup criptografado obrigatório em produção",
-  "status": "pending",
+  "status": "completed",
   "depends_on": [],
   "parallel": true,
   "suggested_agent": "DevOpsAgent",

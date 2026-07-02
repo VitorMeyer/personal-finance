@@ -5,11 +5,14 @@ POSTGRES_SERVICE="${POSTGRES_SERVICE:-postgres-test}"
 BACKUP_DIR="${BACKUP_DIR:-backups}"
 TIMESTAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 DEFAULT_BACKUP_FILE="${BACKUP_DIR}/postgres-${TIMESTAMP}.dump"
+ENCRYPTION_MODE="plaintext"
 
 if [[ -n "${BACKUP_AGE_RECIPIENT:-}${BACKUP_AGE_RECIPIENT_FILE:-}" ]]; then
   DEFAULT_BACKUP_FILE="${DEFAULT_BACKUP_FILE}.age"
+  ENCRYPTION_MODE="age"
 elif [[ -n "${BACKUP_ENCRYPTION_KEY:-}" ]]; then
   DEFAULT_BACKUP_FILE="${DEFAULT_BACKUP_FILE}.gpg"
+  ENCRYPTION_MODE="gpg"
 fi
 
 BACKUP_FILE="${BACKUP_FILE:-$DEFAULT_BACKUP_FILE}"
@@ -30,6 +33,27 @@ fail() {
 
 require_command() {
   command -v "$1" >/dev/null 2>&1 || fail "required command not found: $1"
+}
+
+require_production_encryption() {
+  if [[ "${NODE_ENV:-}" != "production" ]]; then
+    return
+  fi
+
+  if [[ "$ENCRYPTION_MODE" == "plaintext" ]]; then
+    fail "backup encryption is required when NODE_ENV=production; set BACKUP_AGE_RECIPIENT, BACKUP_AGE_RECIPIENT_FILE, or BACKUP_ENCRYPTION_KEY"
+  fi
+}
+
+validate_backup_extension() {
+  case "$ENCRYPTION_MODE" in
+    age)
+      [[ "$BACKUP_FILE" == *.age ]] || fail "age-encrypted backups must use a .age file extension"
+      ;;
+    gpg)
+      [[ "$BACKUP_FILE" == *.gpg ]] || fail "gpg-encrypted backups must use a .gpg file extension"
+      ;;
+  esac
 }
 
 run_pg_dump() {
@@ -72,6 +96,8 @@ write_backup() {
   run_pg_dump >"$TMP_FILE"
 }
 
+require_production_encryption
+validate_backup_extension
 require_command docker
 mkdir -p "$BACKUP_PARENT"
 

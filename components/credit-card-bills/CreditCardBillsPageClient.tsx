@@ -83,16 +83,16 @@ export function CreditCardBillsPageClient({ initialBills, accounts }: CreditCard
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Faturas de cartão</h1>
           <p className="text-sm text-muted-foreground">Acompanhe suas faturas e o impacto no orçamento mensal.</p>
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-3">
+      <div className="grid gap-3 sm:flex sm:flex-wrap">
         <Select value={accountFilter} onValueChange={setAccountFilter}>
-          <SelectTrigger className="w-44" aria-label="Cartão">
+          <SelectTrigger className="w-full sm:w-44" aria-label="Cartão">
             <SelectValue placeholder="Todos os cartões" />
           </SelectTrigger>
           <SelectContent>
@@ -104,7 +104,7 @@ export function CreditCardBillsPageClient({ initialBills, accounts }: CreditCard
         </Select>
 
         <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-40" aria-label="Status">
+          <SelectTrigger className="w-full sm:w-40" aria-label="Status">
             <SelectValue placeholder="Todos os status" />
           </SelectTrigger>
           <SelectContent>
@@ -123,23 +123,23 @@ export function CreditCardBillsPageClient({ initialBills, accounts }: CreditCard
           filtered.map((bill) => (
             <Card key={bill.id}>
               <CardHeader className="pb-2">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="flex items-center gap-2 text-sm font-medium">
-                    <CreditCard className="size-4 text-muted-foreground" aria-hidden="true" />
-                    {getAccountName(bill.accountId)}
+                <div className="flex items-start justify-between gap-3">
+                  <CardTitle className="flex min-w-0 items-center gap-2 text-sm font-medium">
+                    <CreditCard className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                    <span className="truncate">{getAccountName(bill.accountId)}</span>
                   </CardTitle>
-                  <Badge variant={statusVariants[bill.status] ?? "secondary"}>
+                  <Badge className="shrink-0" variant={statusVariants[bill.status] ?? "secondary"}>
                     {statusLabels[bill.status]}
                   </Badge>
                 </div>
               </CardHeader>
               <CardContent className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                    <Calendar className="size-3" aria-hidden="true" />
+                <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
+                    <Calendar className="size-3 shrink-0" aria-hidden="true" />
                     <span>{formatShortDate(bill.openingDate)} — {formatShortDate(bill.closingDate)}</span>
                   </div>
-                  <span className="text-xs font-medium tabular-nums">
+                  <span className="text-xs font-medium tabular-nums text-muted-foreground sm:text-foreground">
                     Ref: {bill.referenceMonth.toString().padStart(2, "0")}/{bill.referenceYear}
                   </span>
                 </div>
@@ -151,17 +151,18 @@ export function CreditCardBillsPageClient({ initialBills, accounts }: CreditCard
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <div className="flex flex-col gap-1 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
                   <span>Vencimento: {formatShortDate(bill.dueDate)}</span>
                   {bill.paidAt ? (
                     <span className="text-primary">Pago em {formatShortDate(bill.paidAt)}</span>
                   ) : null}
                 </div>
 
-                <div className="flex flex-wrap gap-1 pt-2">
+                <div className="grid gap-2 pt-2 sm:flex sm:flex-wrap">
                   {bill.status === "open" || bill.status === "closed" || bill.status === "pending" ? (
                     <>
                       <Button
+                        className="w-full sm:w-auto"
                         variant="outline"
                         size="sm"
                         onClick={() => handleAction(bill.id, "pay", { paidAt: new Date().toISOString() })}
@@ -172,6 +173,7 @@ export function CreditCardBillsPageClient({ initialBills, accounts }: CreditCard
                       </Button>
                       {bill.status === "open" ? (
                         <Button
+                          className="w-full sm:w-auto"
                           variant="outline"
                           size="sm"
                           onClick={() => handleAction(bill.id, "close")}
@@ -182,6 +184,7 @@ export function CreditCardBillsPageClient({ initialBills, accounts }: CreditCard
                         </Button>
                       ) : null}
                       <Button
+                        className="w-full sm:w-auto"
                         variant="ghost"
                         size="sm"
                         onClick={() => handleAction(bill.id, "recalculate")}
@@ -192,7 +195,7 @@ export function CreditCardBillsPageClient({ initialBills, accounts }: CreditCard
                       </Button>
                     </>
                   ) : null}
-                  <Button asChild variant="link" size="sm" className="ml-auto">
+                  <Button asChild variant="link" size="sm" className="w-full sm:ml-auto sm:w-auto">
                     <Link href={`/credit-card-bills/${bill.id}`}>
                       Ver detalhes
                     </Link>

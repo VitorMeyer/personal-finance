@@ -156,7 +156,7 @@ export function FileUploadStep({ accounts, context, onParse, isLoading }: FileUp
   };
 
   return (
-    <Card className="mx-auto max-w-3xl overflow-hidden">
+    <Card className="mx-auto w-full max-w-3xl overflow-hidden">
       <CardHeader>
         <CardTitle>Nova importação</CardTitle>
         <CardDescription>
@@ -216,16 +216,16 @@ function WizardProgress({ currentStep }: { currentStep: SetupStep }) {
   const currentIndex = WIZARD_STEPS.findIndex((step) => step.id === currentStep);
 
   return (
-    <div className="rounded-lg border bg-muted/20 p-4">
-      <div className="flex items-center">
+    <div className="rounded-lg border bg-muted/20 p-3 sm:p-4">
+      <div className="grid grid-cols-3 gap-2 sm:flex sm:items-center sm:gap-0">
         {WIZARD_STEPS.map((step, index) => {
           const state = index < currentIndex ? "done" : index === currentIndex ? "active" : "pending";
 
           return (
-            <div key={step.id} className="flex flex-1 items-center last:flex-none">
-              <div className="flex items-center gap-2">
+            <div key={step.id} className="flex min-w-0 flex-col items-center gap-2 sm:flex-1 sm:flex-row sm:last:flex-none">
+              <div className="flex min-w-0 flex-col items-center gap-1 sm:flex-row sm:gap-2">
                 <div className={cn(
-                  "flex size-7 items-center justify-center rounded-full border text-xs font-medium transition-colors",
+                  "flex size-8 shrink-0 items-center justify-center rounded-full border text-xs font-medium transition-colors sm:size-7",
                   state === "done" && "border-primary bg-primary/10 text-primary",
                   state === "active" && "border-primary bg-primary text-primary-foreground",
                   state === "pending" && "border-border bg-background text-muted-foreground",
@@ -233,14 +233,14 @@ function WizardProgress({ currentStep }: { currentStep: SetupStep }) {
                   {state === "done" ? <Check className="size-3.5" aria-hidden="true" /> : index + 1}
                 </div>
                 <span className={cn(
-                  "text-xs font-medium sm:text-sm",
+                  "max-w-full truncate text-center text-xs font-medium sm:text-left sm:text-sm",
                   state === "active" ? "text-foreground" : "text-muted-foreground",
                 )}>
                   {step.label}
                 </span>
               </div>
               {index < WIZARD_STEPS.length - 1 && (
-                <div className={cn("mx-3 h-px flex-1 bg-border", index < currentIndex && "bg-primary/60")} />
+                <div className={cn("hidden h-px flex-1 bg-border sm:mx-3 sm:block", index < currentIndex && "bg-primary/60")} />
               )}
             </div>
           );
@@ -361,7 +361,7 @@ function FileStep({ documentType, fileFormat, pdfPassword, fileName, fileError, 
   return (
     <section className="space-y-4">
       <StepIntro title="Envie o arquivo" description={`Destino: ${targetName ?? "—"}. Preview será gerado automaticamente.`} />
-      <div className="flex flex-wrap gap-2">
+      <div className="grid gap-2 sm:flex sm:flex-wrap">
         <Button type="button" variant={fileFormat === "csv" ? "default" : "outline"} size="sm" onClick={() => onFileFormatSelect("csv")}>
           CSV ou TXT
         </Button>
@@ -515,16 +515,18 @@ function WizardFooter({ currentStep, canGoNext, onBack, onNext }: {
   const currentIndex = WIZARD_STEPS.findIndex((step) => step.id === currentStep) + 1;
 
   return (
-    <div className="flex items-center justify-between border-t pt-4">
-      <Button type="button" variant="outline" disabled={isFirst} onClick={onBack}>
+    <div className="grid gap-3 border-t pt-4 sm:flex sm:items-center sm:justify-between">
+      <span className="text-center text-xs text-muted-foreground sm:order-2">Etapa {currentIndex} de {WIZARD_STEPS.length}</span>
+      <div className="grid grid-cols-2 gap-2 sm:contents">
+      <Button type="button" variant="outline" disabled={isFirst} className="sm:order-1" onClick={onBack}>
         <ChevronLeft className="size-4" aria-hidden="true" />
         Voltar
       </Button>
-      <span className="text-xs text-muted-foreground">Etapa {currentIndex} de {WIZARD_STEPS.length}</span>
-      <Button type="button" disabled={isLast || !canGoNext} onClick={onNext}>
+      <Button type="button" disabled={isLast || !canGoNext} className="sm:order-3" onClick={onNext}>
         Continuar
         <ChevronRight className="size-4" aria-hidden="true" />
       </Button>
+      </div>
     </div>
   );
 }

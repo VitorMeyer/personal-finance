@@ -1,0 +1,35 @@
+{
+  "id": "mobile-responsiveness-07",
+  "seq": "07",
+  "title": "Compactar wizard e upload de importação no mobile",
+  "status": "completed",
+  "depends_on": ["01"],
+  "parallel": true,
+  "suggested_agent": "OpenFrontendSpecialist",
+  "context_files": [
+    "/Users/vitormeyer/codigos/personalFinance/DESIGN.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/ui/web/ui-styling-standards.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/ui/web/design-systems.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/core/standards/code-quality.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/core/workflows/design-iteration-overview.md",
+    "/Users/vitormeyer/codigos/personalFinance/.opencode/context/core/workflows/design-iteration-stage-implementation.md"
+  ],
+  "reference_files": [
+    "components/import/FileUploadStep.tsx",
+    "components/import/ImportWizard.tsx"
+  ],
+  "acceptance_criteria": [
+    "Wizard progress labels compact or stack on 375px without overflow",
+    "Import footer buttons stack or use responsive grid on mobile",
+    "File upload controls remain usable with 44x44px touch targets on mobile",
+    "Desktop import wizard layout remains unchanged at md+",
+    "Follows 4-stage design workflow",
+    "Responsive at all breakpoints",
+    "Visual check passes at 375px, 768px, 1024px and 1440px",
+    "Run lint/typecheck after implementation or document exact blocker"
+  ],
+  "deliverables": [
+    "components/import/FileUploadStep.tsx",
+    "components/import/ImportWizard.tsx"
+  ]
+}

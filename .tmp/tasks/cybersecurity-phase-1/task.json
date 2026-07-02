@@ -1,7 +1,7 @@
 {
   "id": "cybersecurity-phase-1",
   "name": "Cybersecurity Phase 1 — Baseline obrigatório",
-  "status": "active",
+  "status": "completed",
   "objective": "Implementar baseline obrigatório do PRD de cibersegurança para rotas, ownership, backups e rotação de secrets.",
   "context_files": [
     "AGENTS.md",
@@ -36,7 +36,7 @@
     "Documentação de deploy descreve rotação de AUTH_SECRET, POSTGRES_PASSWORD e chaves de backup"
   ],
   "subtask_count": 9,
-  "completed_count": 0,
+  "completed_count": 9,
   "created_at": "2026-06-30T00:00:00-03:00",
   "bounded_context": "security",
   "module": "cybersecurity-baseline",

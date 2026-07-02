@@ -540,3 +540,96 @@ test("financial accessors deny cross-user budgets, savings goals and obligations
   );
   await assert.rejects(updateObligation(harness.attacker.userId, attackerObligation.id, { creditCardBillId: ownerBill.id }), ObligationOwnershipError);
 });
+
+test("credit card bills reject cross-user account and payment transaction links", async () => {
+  const {
+    createAccount,
+    createCategory,
+    createCreditCardBill,
+    createTransaction,
+    CreditCardBillOwnershipError,
+    updateCreditCardBill,
+  } = await import("../db/data-access.ts");
+  const harness = await createCrossUserHarness("credit-card-bill-ownership");
+  const ownerAccount = await createAccount(harness.owner.userId, { name: "Conta Owner", type: "checking", context: "personal" });
+  const ownerCategory = await createCategory(harness.owner.userId, { name: "Categoria Owner", kind: "expense" });
+  const ownerPaymentTransaction = await createTransaction(harness.owner.userId, {
+    title: "Pagamento Owner",
+    category: ownerCategory.name,
+    categoryId: ownerCategory.id,
+    amount: 100,
+    type: "expense",
+    date: "2026-07-10",
+    accountId: ownerAccount.id,
+  });
+  const attackerAccount = await createAccount(harness.attacker.userId, { name: "Conta Attacker", type: "checking", context: "personal" });
+  const attackerBill = await createCreditCardBill(harness.attacker.userId, {
+    accountId: attackerAccount.id,
+    referenceYear: 2026,
+    referenceMonth: 9,
+    openingDate: "2026-09-01",
+    closingDate: "2026-09-20",
+    dueDate: "2026-09-28",
+    expectedPaymentDate: "2026-09-28",
+    status: "open",
+    totalAmount: 0,
+  });
+
+  await assert.rejects(
+    createCreditCardBill(harness.attacker.userId, {
+      accountId: ownerAccount.id,
+      referenceYear: 2026,
+      referenceMonth: 10,
+      openingDate: "2026-10-01",
+      closingDate: "2026-10-20",
+      dueDate: "2026-10-28",
+      expectedPaymentDate: "2026-10-28",
+      status: "open",
+      totalAmount: 0,
+    }),
+    CreditCardBillOwnershipError,
+  );
+  await assert.rejects(updateCreditCardBill(harness.attacker.userId, attackerBill.id, { paymentTransactionId: ownerPaymentTransaction.id }), CreditCardBillOwnershipError);
+});
+
+test("import confirmation rejects cross-user row links before persistence", async () => {
+  const { createAccount, createCategory, createCreditCardBill, createTag } = await import("../db/data-access.ts");
+  const { confirmImport, ImportOwnershipError } = await import("../import/confirm-service.ts");
+  const harness = await createCrossUserHarness("import-confirm-ownership");
+  const ownerAccount = await createAccount(harness.owner.userId, { name: "Conta Owner", type: "checking", context: "personal" });
+  const ownerCategory = await createCategory(harness.owner.userId, { name: "Categoria Owner", kind: "expense" });
+  const ownerTag = await createTag(harness.owner.userId, { name: "Tag Owner" });
+  const ownerBill = await createCreditCardBill(harness.owner.userId, {
+    accountId: ownerAccount.id,
+    referenceYear: 2026,
+    referenceMonth: 11,
+    openingDate: "2026-11-01",
+    closingDate: "2026-11-20",
+    dueDate: "2026-11-28",
+    expectedPaymentDate: "2026-11-28",
+    status: "open",
+    totalAmount: 0,
+  });
+
+  await assert.rejects(
+    confirmImport({
+      userId: harness.attacker.userId,
+      documentType: "statement",
+      source: "generic-csv",
+      fileName: "extrato.csv",
+      rows: [{
+        date: "2026-07-10",
+        description: "Linha inválida",
+        amount: 100,
+        type: "expense",
+        source: "generic-csv",
+        context: "personal",
+        accountId: ownerAccount.id,
+        categoryId: ownerCategory.id,
+        tagIds: [ownerTag.id],
+        creditCardBillId: ownerBill.id,
+      }],
+    }),
+    ImportOwnershipError,
+  );
+});
