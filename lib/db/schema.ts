@@ -259,6 +259,11 @@ export const obligations = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
     transactionId: text("transaction_id").references(() => transactions.id, { onDelete: "set null" }),
     creditCardBillId: text("credit_card_bill_id").references(() => creditCardBills.id, { onDelete: "set null" }),
+    title: text("title").notNull().default("Obrigação"),
+    description: text("description"),
+    categoryId: text("category_id").references(() => categories.id, { onDelete: "set null" }),
+    accountId: text("account_id").references(() => accounts.id, { onDelete: "set null" }),
+    context: text("context", { enum: ["personal", "business"] }).notNull().default("personal"),
     type: text("type", { enum: ["payable", "receivable"] }).notNull(),
     status: text("status", { enum: ["pending", "paid", "canceled"] })
       .notNull()
@@ -266,6 +271,10 @@ export const obligations = pgTable(
     amount: integer("amount").notNull(),
     dueDate: text("due_date").notNull(),
     paidAt: text("paid_at"),
+    recurrenceJson: text("recurrence_json"),
+    source: text("source", { enum: ["manual", "transaction", "credit_card_bill", "recurring"] })
+      .notNull()
+      .default("manual"),
     createdAt: text("created_at").notNull(),
     updatedAt: text("updated_at").notNull(),
   },
@@ -274,6 +283,21 @@ export const obligations = pgTable(
     obligationsUserStatusDueDateIdx: index("obligations_user_id_status_due_date_idx").on(
       table.userId,
       table.status,
+      table.dueDate,
+    ),
+    obligationsUserContextDueDateIdx: index("obligations_user_id_context_due_date_idx").on(
+      table.userId,
+      table.context,
+      table.dueDate,
+    ),
+    obligationsUserCategoryDueDateIdx: index("obligations_user_id_category_id_due_date_idx").on(
+      table.userId,
+      table.categoryId,
+      table.dueDate,
+    ),
+    obligationsUserAccountDueDateIdx: index("obligations_user_id_account_id_due_date_idx").on(
+      table.userId,
+      table.accountId,
       table.dueDate,
     ),
   }),

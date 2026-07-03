@@ -7,8 +7,8 @@ import { mapNubankCsv } from "./sources/index.ts";
 import { getDuplicateReason } from "./normalizer.ts";
 import type { Transaction } from "@/types/finance";
 
-test("mapNubankCsv parses root fixture and detects installments", () => {
-  const fixturePath = path.join(process.cwd(), "Nubank_2026-06-28.csv");
+test("mapNubankCsv parses example fixture and detects installments", () => {
+  const fixturePath = path.join(process.cwd(), "arquivosExemplo/Nubank_2026-06-28.csv");
   const content = readFileSync(fixturePath, "utf-8");
 
   const rows = mapNubankCsv(parseCsv(content));

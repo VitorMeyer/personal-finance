@@ -6,6 +6,8 @@ export type BudgetImpactSource = "transaction" | "obligation" | "credit_card_bil
 
 export type BudgetImpactDirection = "income" | "expense";
 
+export type BudgetImpactProjectionKind = "real" | "materialized" | "virtual";
+
 export type BudgetImpactMonth = {
   year: number;
   month: number;
@@ -23,11 +25,13 @@ export type BudgetImpactItem = {
   categoryId?: string;
   context?: Transaction["context"];
   projectionStatus?: Transaction["projectionStatus"];
+  projectionKind?: BudgetImpactProjectionKind;
+  sourceObligationId?: string;
 };
 
 export type BudgetImpactInput = {
   transactions?: BudgetImpactTransaction[];
-  obligations?: Obligation[];
+  obligations?: BudgetImpactObligation[];
   creditCardBills?: CreditCardBill[];
 };
 
@@ -35,6 +39,14 @@ type BudgetImpactTransaction = Transaction & {
   status?: "pending" | "paid" | "canceled";
   dueDate?: string;
   paidAt?: string;
+};
+
+type BudgetImpactObligation = Pick<
+  Obligation,
+  "id" | "type" | "status" | "amount" | "dueDate" | "paidAt" | "categoryId" | "context" | "creditCardBillId"
+> & {
+  isVirtualProjection?: boolean;
+  sourceObligationId?: string;
 };
 
 const toBudgetImpactMonth = (date: string): BudgetImpactMonth => {
@@ -54,6 +66,14 @@ const isInBudgetMonth = (item: BudgetImpactItem, year: number, month: number) =>
 
 const getDirectionForObligation = (type: Obligation["type"]): BudgetImpactDirection =>
   type === "receivable" ? "income" : "expense";
+
+const getProjectionKindForTransaction = (transaction: BudgetImpactTransaction): BudgetImpactProjectionKind =>
+  transaction.projectionStatus ? "materialized" : "real";
+
+const getProjectionKindForObligation = (obligation: BudgetImpactObligation): BudgetImpactProjectionKind => {
+  if (obligation.isVirtualProjection) return "virtual";
+  return obligation.status === "paid" ? "real" : "materialized";
+};
 
 const getCreditCardBillImpactDate = (bill: Pick<CreditCardBill, "expectedPaymentDate" | "dueDate" | "paidAt">) =>
   bill.paidAt ?? bill.expectedPaymentDate ?? bill.dueDate;
@@ -90,6 +110,7 @@ const toTransactionImpactItem = (
     categoryId: transaction.categoryId,
     context: transaction.context,
     projectionStatus: transaction.projectionStatus,
+    projectionKind: getProjectionKindForTransaction(transaction),
   };
 };
 
@@ -137,6 +158,10 @@ export const getBudgetImpactItems = (input: BudgetImpactInput, year: number, mon
         amount: obligation.amount,
         impactDate,
         budgetMonth: toBudgetImpactMonth(impactDate),
+        categoryId: obligation.categoryId,
+        context: obligation.context,
+        projectionKind: getProjectionKindForObligation(obligation),
+        sourceObligationId: obligation.sourceObligationId,
       };
     });
 
@@ -153,6 +178,7 @@ export const getBudgetImpactItems = (input: BudgetImpactInput, year: number, mon
         amount: bill.totalAmount,
         impactDate,
         budgetMonth: toBudgetImpactMonth(impactDate),
+        projectionKind: bill.status === "paid" ? "real" : "materialized",
       };
     });
 

@@ -9,7 +9,10 @@ export type CategoryBudgetRow = {
   name: string;
   plannedAmount: number;
   spentAmount: number;
+  committedAmount: number;
+  projectedAmount: number;
   remainingAmount: number;
+  realisticRemainingAmount: number;
   progress: number;
   status: BudgetUsageStatus;
 };
@@ -139,8 +142,12 @@ export const buildCategoryBudgetRow = (
   category: Pick<Category, "id" | "name" | "icon">,
   budget: Pick<MonthlyBudget, "plannedAmount"> | undefined,
   spentAmount: number,
+  committedAmount = 0,
+  projectedAmount = 0,
+  realisticRemainingAmount?: number,
 ): CategoryBudgetRow => {
   const plannedAmount = budget?.plannedAmount ?? 0;
+  const remainingAmount = calculateRemaining(plannedAmount, spentAmount);
 
   return {
     id: category.id,
@@ -148,7 +155,10 @@ export const buildCategoryBudgetRow = (
     name: category.name,
     plannedAmount,
     spentAmount,
-    remainingAmount: calculateRemaining(plannedAmount, spentAmount),
+    committedAmount,
+    projectedAmount,
+    remainingAmount,
+    realisticRemainingAmount: realisticRemainingAmount ?? remainingAmount - committedAmount,
     progress: calculateProgress(plannedAmount, spentAmount),
     status: getBudgetStatus(plannedAmount, spentAmount),
   };

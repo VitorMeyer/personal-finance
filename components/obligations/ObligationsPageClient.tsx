@@ -1,20 +1,17 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { AlertTriangle, CheckCircle2, XCircle } from "lucide-react";
+import { CheckCircle2, Pencil, Plus, Search, XCircle } from "lucide-react";
 import { apiFetch } from "@/lib/api-client";
-import { Button } from "@/components/ui/button";
+import { formatCurrency } from "@/components/dashboard/formatters";
+import { ObligationForm, type ObligationFormData } from "@/components/obligations/ObligationForm";
+import { ObligationSettlementSheet, type ObligationSettlementData } from "@/components/obligations/ObligationSettlementSheet";
+import { ObligationUrgencyBadge } from "@/components/obligations/ObligationUrgencyBadge";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  Drawer,
-  DrawerContent,
-  DrawerDescription,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-} from "@/components/ui/drawer";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -22,112 +19,223 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { deriveObligationState } from "@/lib/finance/obligations";
-import { formatCurrency } from "@/components/dashboard/formatters";
-import type { Obligation } from "@/types/finance";
+import { sortByUrgency } from "@/lib/finance/obligations";
+import type { Account, Category, Obligation, ObligationStatus, ObligationType } from "@/types/finance";
 
 type ObligationsPageClientProps = {
+  initialAccounts: Account[];
+  initialCategories: Category[];
   initialObligations: Obligation[];
 };
 
-const formatShortDate = (value: string) => {
-  const date = new Date(`${value}T00:00:00.000Z`);
-  if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("pt-BR", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "2-digit",
-    timeZone: "UTC",
-  }).format(date);
+type TypeFilter = "all" | ObligationType;
+type StatusFilter = "all" | ObligationStatus | "overdue";
+
+const typeLabels: Record<ObligationType, string> = {
+  payable: "A pagar",
+  receivable: "A receber",
 };
 
-const statusLabels: Record<Obligation["status"] | "overdue", string> = {
+const statusLabels: Record<StatusFilter, string> = {
+  all: "Todos",
   pending: "Pendente",
   paid: "Pago",
   canceled: "Cancelado",
   overdue: "Atrasado",
 };
 
-const typeLabels: Record<Obligation["type"], string> = {
-  payable: "A pagar",
-  receivable: "A receber",
-};
-
-const statusVariants: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
+const statusVariants: Record<ObligationStatus, "default" | "secondary" | "outline"> = {
   pending: "secondary",
   paid: "default",
   canceled: "outline",
-  overdue: "destructive",
 };
 
-export function ObligationsPageClient({ initialObligations }: ObligationsPageClientProps) {
+const formatShortDate = (value?: string | null) => {
+  if (!value) return "—";
+  const [datePart] = value.split("T");
+  const [year, month, day] = datePart.split("-");
+  if (!year || !month || !day) return value;
+  return `${day}/${month}/${year.slice(-2)}`;
+};
+
+const getMonthKey = (value: string) => value.slice(0, 7);
+
+const formatMonth = (monthKey: string) => {
+  const [year, month] = monthKey.split("-");
+  const date = new Date(Date.UTC(Number(year), Number(month) - 1, 1));
+  return new Intl.DateTimeFormat("pt-BR", {
+    month: "long",
+    timeZone: "UTC",
+    year: "numeric",
+  }).format(date);
+};
+
+const isOverdue = (obligation: Obligation, today: string) => (
+  obligation.status === "pending" && obligation.dueDate.slice(0, 10) < today
+);
+
+const getErrorMessage = async (response: Response, fallback: string) => {
+  const payload = await response.json().catch(() => null) as { error?: string } | null;
+  return payload?.error ?? fallback;
+};
+
+const toRecurrence = (data: ObligationFormData) => (
+  data.isRecurring
+    ? { frequency: "monthly" as const, startsAt: data.dueDate }
+    : undefined
+);
+
+export function ObligationsPageClient({
+  initialAccounts,
+  initialCategories,
+  initialObligations,
+}: ObligationsPageClientProps) {
   const router = useRouter();
-  const [obligations] = useState(initialObligations);
-  const [typeFilter, setTypeFilter] = useState<string>("");
-  const [statusFilter, setStatusFilter] = useState<string>("");
-  const [payDialogOpen, setPayDialogOpen] = useState(false);
-  const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
-  const [selectedObligation, setSelectedObligation] = useState<Obligation | null>(null);
-  const [paidAt, setPaidAt] = useState("");
+  const today = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  const [obligations, setObligations] = useState(initialObligations);
+  const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [monthFilter, setMonthFilter] = useState("");
+  const [search, setSearch] = useState("");
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingObligation, setEditingObligation] = useState<Obligation | undefined>();
+  const [settlementObligation, setSettlementObligation] = useState<Obligation | null>(null);
+  const [cancelObligation, setCancelObligation] = useState<Obligation | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  const today = new Date().toISOString().slice(0, 10);
+  const categoryById = useMemo(
+    () => new Map(initialCategories.map((category) => [category.id, category.name])),
+    [initialCategories],
+  );
+  const accountById = useMemo(
+    () => new Map(initialAccounts.map((account) => [account.id, account.name])),
+    [initialAccounts],
+  );
 
-  const filtered = obligations
-    .filter((obligation) => !typeFilter || obligation.type === typeFilter)
-    .filter((obligation) => !statusFilter || obligation.status === statusFilter)
-    .sort((left, right) => new Date(right.dueDate).getTime() - new Date(left.dueDate).getTime());
+  const filtered = useMemo(() => {
+    const normalizedSearch = search.trim().toLowerCase();
+    const result = obligations
+      .filter((obligation) => typeFilter === "all" || obligation.type === typeFilter)
+      .filter((obligation) => {
+        if (statusFilter === "all") return true;
+        if (statusFilter === "overdue") return isOverdue(obligation, today);
+        return obligation.status === statusFilter;
+      })
+      .filter((obligation) => !monthFilter || getMonthKey(obligation.dueDate) === monthFilter)
+      .filter((obligation) => {
+        if (!normalizedSearch) return true;
+        const category = obligation.categoryId ? categoryById.get(obligation.categoryId) : "";
+        return [obligation.title, obligation.description, category]
+          .filter(Boolean)
+          .some((value) => value?.toLowerCase().includes(normalizedSearch));
+      });
 
-  const openPayDialog = (obligation: Obligation) => {
-    setSelectedObligation(obligation);
-    setPaidAt(new Date().toISOString().split("T")[0]);
-    setPayDialogOpen(true);
+    return sortByUrgency(result, today);
+  }, [categoryById, monthFilter, obligations, search, statusFilter, today, typeFilter]);
+
+  const grouped = useMemo(() => {
+    const groups = new Map<string, Obligation[]>();
+    filtered.forEach((obligation) => {
+      const key = getMonthKey(obligation.dueDate);
+      groups.set(key, [...(groups.get(key) ?? []), obligation]);
+    });
+    return Array.from(groups.entries()).sort(([left], [right]) => left.localeCompare(right));
+  }, [filtered]);
+
+  const upsertObligation = (obligation: Obligation) => {
+    setObligations((current) => {
+      const exists = current.some((item) => item.id === obligation.id);
+      return exists
+        ? current.map((item) => (item.id === obligation.id ? obligation : item))
+        : [obligation, ...current];
+    });
+    router.refresh();
   };
 
-  const handlePay = async () => {
-    if (!selectedObligation) return;
-    setIsSubmitting(true);
+  const openCreate = () => {
+    setEditingObligation(undefined);
     setError("");
+    setFormOpen(true);
+  };
 
-    const response = await apiFetch(`/api/obligations/${selectedObligation.id}/pay`, {
-      method: "POST",
+  const openEdit = (obligation: Obligation) => {
+    setEditingObligation(obligation);
+    setError("");
+    setFormOpen(true);
+  };
+
+  const handleSave = async (data: ObligationFormData) => {
+    const body = {
+      title: data.title,
+      type: data.type,
+      amount: data.amount,
+      categoryId: data.categoryId,
+      accountId: data.accountId,
+      dueDate: data.dueDate,
+      status: data.status,
+      recurrence: toRecurrence(data),
+      description: data.description,
+      source: "manual",
+    };
+    const url = editingObligation ? `/api/obligations/${editingObligation.id}` : "/api/obligations";
+    const response = await apiFetch(url, {
+      method: editingObligation ? "PATCH" : "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ paidAt }),
+      body: JSON.stringify(body),
     });
 
     if (!response.ok) {
-      const err = await response.json();
-      setError(err.error ?? "Erro ao pagar obrigação");
-    } else {
-      setPayDialogOpen(false);
-      router.refresh();
+      throw new Error(await getErrorMessage(response, "Erro ao salvar obrigação"));
     }
-    setIsSubmitting(false);
+
+    const obligation = await response.json() as Obligation;
+    upsertObligation(obligation);
+    setFormOpen(false);
+    setEditingObligation(undefined);
   };
 
-  const openCancelDialog = (obligation: Obligation) => {
-    setSelectedObligation(obligation);
-    setCancelDialogOpen(true);
+  const handleSettle = async (data: ObligationSettlementData) => {
+    if (!settlementObligation) return;
+    const response = await apiFetch(`/api/obligations/${settlementObligation.id}/pay`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+
+    if (!response.ok) {
+      throw new Error(await getErrorMessage(response, "Erro ao liquidar obrigação"));
+    }
+
+    const obligation = await response.json() as Obligation;
+    upsertObligation(obligation);
+    setSettlementObligation(null);
   };
 
   const handleCancel = async () => {
-    if (!selectedObligation) return;
+    if (!cancelObligation) return;
     setIsSubmitting(true);
     setError("");
 
-    const response = await apiFetch(`/api/obligations/${selectedObligation.id}/cancel`, {
-      method: "POST",
-    });
-
+    const response = await apiFetch(`/api/obligations/${cancelObligation.id}/cancel`, { method: "POST" });
     if (!response.ok) {
-      const err = await response.json();
-      setError(err.error ?? "Erro ao cancelar obrigação");
-    } else {
-      setCancelDialogOpen(false);
-      router.refresh();
+      setError(await getErrorMessage(response, "Erro ao cancelar obrigação"));
+      setIsSubmitting(false);
+      return;
     }
+
+    const obligation = await response.json() as Obligation;
+    upsertObligation(obligation);
+    setCancelObligation(null);
     setIsSubmitting(false);
   };
 
@@ -136,200 +244,267 @@ export function ObligationsPageClient({ initialObligations }: ObligationsPageCli
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Contas a pagar e receber</h1>
-          <p className="text-sm text-muted-foreground">Acompanhe seus compromissos financeiros.</p>
+          <p className="text-sm text-muted-foreground">
+            Cadastre compromissos futuros, acompanhe vencimentos e liquide sem duplicar caixa.
+          </p>
         </div>
+        <Button onClick={openCreate}>
+          <Plus className="size-4" aria-hidden="true" />
+          Nova obrigação
+        </Button>
       </div>
 
-      <div className="flex flex-wrap gap-3">
-        <Select value={typeFilter} onValueChange={setTypeFilter}>
-          <SelectTrigger className="w-36" aria-label="Tipo de obrigação">
-            <SelectValue placeholder="Todos os tipos" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="">Todos</SelectItem>
-            <SelectItem value="payable">A pagar</SelectItem>
-            <SelectItem value="receivable">A receber</SelectItem>
-          </SelectContent>
-        </Select>
-
-        <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-40" aria-label="Status">
-            <SelectValue placeholder="Todos os status" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="">Todos</SelectItem>
-            <SelectItem value="pending">Pendente</SelectItem>
-            <SelectItem value="paid">Pago</SelectItem>
-            <SelectItem value="canceled">Cancelado</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-
-      <MobileObligationsList
-        obligations={filtered}
-        today={today}
-        onCancel={openCancelDialog}
-        onPay={openPayDialog}
-      />
-
-      <div className="hidden overflow-x-auto rounded-lg border bg-card md:block">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="w-20">Status</TableHead>
-              <TableHead>Tipo</TableHead>
-              <TableHead className="text-right">Valor</TableHead>
-              <TableHead>Vencimento</TableHead>
-              <TableHead>Pagamento</TableHead>
-              <TableHead className="w-28 text-right">Ações</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {filtered.length ? (
-              filtered.map((obligation) => {
-                const state = deriveObligationState(obligation, today);
-                const displayStatus = state.displayStatus as keyof typeof statusLabels;
-                const isExpense = obligation.type === "payable";
-
-                return (
-                  <TableRow key={obligation.id}>
-                    <TableCell>
-                      <div className="flex items-center gap-2">
-                        {state.isOverdue ? (
-                          <AlertTriangle className="size-4 text-destructive" aria-label="Atrasado" />
-                        ) : obligation.status === "paid" ? (
-                          <CheckCircle2 className="size-4 text-primary" aria-label="Pago" />
-                        ) : obligation.status === "canceled" ? (
-                          <XCircle className="size-4 text-muted-foreground" aria-label="Cancelado" />
-                        ) : null}
-                        <Badge variant={statusVariants[displayStatus] ?? "secondary"}>
-                          {statusLabels[displayStatus] ?? displayStatus}
-                        </Badge>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <span className="font-medium">{typeLabels[obligation.type]}</span>
-                    </TableCell>
-                    <TableCell className={`text-right font-semibold tabular-nums ${isExpense ? "text-destructive" : "text-primary"}`}>
-                      {isExpense ? "-" : "+"} {formatCurrency(obligation.amount)}
-                    </TableCell>
-                    <TableCell className="tabular-nums text-muted-foreground">
-                      {formatShortDate(obligation.dueDate)}
-                    </TableCell>
-                    <TableCell className="tabular-nums text-muted-foreground">
-                      {obligation.paidAt ? formatShortDate(obligation.paidAt) : "—"}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      {obligation.status === "pending" ? (
-                        <div className="flex justify-end gap-1">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => openPayDialog(obligation)}
-                          >
-                            <CheckCircle2 className="size-3.5" aria-hidden="true" />
-                            <span className="hidden md:inline ml-1">Pagar</span>
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => openCancelDialog(obligation)}
-                          >
-                            <XCircle className="size-3.5" aria-hidden="true" />
-                            <span className="hidden md:inline ml-1">Cancelar</span>
-                          </Button>
-                        </div>
-                      ) : null}
-                    </TableCell>
-                  </TableRow>
-                );
-              })
-            ) : (
-              <TableRow>
-                <TableCell colSpan={6} className="h-28 text-center text-muted-foreground">
-                  Nenhuma obrigação encontrada.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
-
-      <Drawer direction="right" open={payDialogOpen} onOpenChange={setPayDialogOpen}>
-        <DrawerContent className="overflow-y-auto sm:max-w-xl">
-          <DrawerHeader>
-            <DrawerTitle>Marcar como paga</DrawerTitle>
-            <DrawerDescription>Informe a data de pagamento desta obrigação.</DrawerDescription>
-          </DrawerHeader>
-          {error ? <p className="px-4 text-sm text-destructive">{error}</p> : null}
-          <div className="px-4 pb-4">
-            <div>
-              <label htmlFor="payPaidAt" className="text-sm font-medium">Data de pagamento</label>
-              <input
-                id="payPaidAt"
-                type="date"
-                className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
-                value={paidAt}
-                onChange={(e) => setPaidAt(e.target.value)}
+      <Card>
+        <CardContent className="space-y-4 pt-6">
+          <div className="grid gap-3 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+              <Input
+                className="pl-9"
+                placeholder="Buscar por nome, observação ou categoria"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
               />
             </div>
+            <Select value={typeFilter} onValueChange={(value) => setTypeFilter(value as TypeFilter)}>
+              <SelectTrigger aria-label="Tipo de obrigação">
+                <SelectValue placeholder="Tipo" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos os tipos</SelectItem>
+                <SelectItem value="payable">A pagar</SelectItem>
+                <SelectItem value="receivable">A receber</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value as StatusFilter)}>
+              <SelectTrigger aria-label="Status da obrigação">
+                <SelectValue placeholder="Status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos os status</SelectItem>
+                <SelectItem value="pending">Pendente</SelectItem>
+                <SelectItem value="paid">Pago</SelectItem>
+                <SelectItem value="canceled">Cancelado</SelectItem>
+                <SelectItem value="overdue">Atrasado</SelectItem>
+              </SelectContent>
+            </Select>
+            <Input
+              aria-label="Filtrar por mês"
+              type="month"
+              value={monthFilter}
+              onChange={(event) => setMonthFilter(event.target.value)}
+            />
           </div>
-          <DrawerFooter>
-            <Button variant="outline" onClick={() => setPayDialogOpen(false)}>Cancelar</Button>
-            <Button onClick={handlePay} disabled={isSubmitting}>
-              {isSubmitting ? "Salvando..." : "Confirmar pagamento"}
-            </Button>
-          </DrawerFooter>
-        </DrawerContent>
-      </Drawer>
+        </CardContent>
+      </Card>
 
-      <Drawer direction="right" open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>
-        <DrawerContent className="overflow-y-auto sm:max-w-xl">
-          <DrawerHeader>
-            <DrawerTitle>Cancelar obrigação</DrawerTitle>
-            <DrawerDescription>Tem certeza que deseja cancelar esta obrigação? Ela não será considerada nos cálculos de orçamento e caixa.</DrawerDescription>
-          </DrawerHeader>
-          {error ? <p className="px-4 text-sm text-destructive">{error}</p> : null}
-          <DrawerFooter>
-            <Button variant="outline" onClick={() => setCancelDialogOpen(false)}>Voltar</Button>
-            <Button variant="destructive" onClick={handleCancel} disabled={isSubmitting}>
-              {isSubmitting ? "Cancelando..." : "Sim, cancelar"}
+      {grouped.length ? (
+        <div className="space-y-6">
+          {grouped.map(([month, items]) => (
+            <section key={month} className="space-y-3" aria-label={`Obrigações de ${formatMonth(month)}`}>
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-semibold capitalize">{formatMonth(month)}</h2>
+                <Badge variant="outline">{items.length} itens</Badge>
+              </div>
+
+              <MobileObligationsList
+                accountById={accountById}
+                categoryById={categoryById}
+                obligations={items}
+                today={today}
+                onCancel={setCancelObligation}
+                onEdit={openEdit}
+                onSettle={setSettlementObligation}
+              />
+
+              <DesktopObligationsTable
+                accountById={accountById}
+                categoryById={categoryById}
+                obligations={items}
+                today={today}
+                onCancel={setCancelObligation}
+                onEdit={openEdit}
+                onSettle={setSettlementObligation}
+              />
+            </section>
+          ))}
+        </div>
+      ) : (
+        <div className="rounded-lg border border-dashed p-8 text-center">
+          <p className="text-sm font-medium">Nenhuma obrigação encontrada.</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Ajuste os filtros ou crie uma nova conta a pagar/receber.
+          </p>
+        </div>
+      )}
+
+      <ObligationForm
+        accounts={initialAccounts}
+        categories={initialCategories}
+        obligation={editingObligation}
+        open={formOpen}
+        onOpenChange={(open) => {
+          setFormOpen(open);
+          if (!open) setEditingObligation(undefined);
+        }}
+        onSave={handleSave}
+      />
+
+      {settlementObligation ? (
+        <ObligationSettlementSheet
+          accounts={initialAccounts}
+          obligation={settlementObligation}
+          open={Boolean(settlementObligation)}
+          onOpenChange={(open) => !open && setSettlementObligation(null)}
+          onSettle={handleSettle}
+        />
+      ) : null}
+
+      <Sheet open={Boolean(cancelObligation)} onOpenChange={(open) => !open && setCancelObligation(null)}>
+        <SheetContent side="right" className="sm:max-w-md">
+          <SheetHeader>
+            <SheetTitle>Cancelar obrigação</SheetTitle>
+            <SheetDescription>
+              Esta obrigação sai dos cálculos futuros. Transações já realizadas não são removidas.
+            </SheetDescription>
+          </SheetHeader>
+          {error ? <p className="px-6 pt-4 text-sm text-destructive">{error}</p> : null}
+          <SheetFooter className="mt-6">
+            <Button variant="outline" disabled={isSubmitting} onClick={() => setCancelObligation(null)}>
+              Voltar
             </Button>
-          </DrawerFooter>
-        </DrawerContent>
-      </Drawer>
+            <Button variant="destructive" disabled={isSubmitting} onClick={handleCancel}>
+              {isSubmitting ? "Cancelando..." : "Cancelar obrigação"}
+            </Button>
+          </SheetFooter>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }
 
-function MobileObligationsList({
+function DesktopObligationsTable({
+  accountById,
+  categoryById,
   obligations,
   today,
   onCancel,
-  onPay,
+  onEdit,
+  onSettle,
+}: ObligationListProps) {
+  return (
+    <div className="hidden overflow-x-auto rounded-lg border bg-card md:block">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Urgência</TableHead>
+            <TableHead>Nome</TableHead>
+            <TableHead>Tipo</TableHead>
+            <TableHead>Categoria</TableHead>
+            <TableHead>Conta</TableHead>
+            <TableHead className="text-right">Valor</TableHead>
+            <TableHead>Vencimento</TableHead>
+            <TableHead>Pagamento</TableHead>
+            <TableHead>Status</TableHead>
+            <TableHead className="text-right">Ações</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {obligations.map((obligation) => (
+            <ObligationTableRow
+              key={obligation.id}
+              accountName={obligation.accountId ? accountById.get(obligation.accountId) : undefined}
+              categoryName={obligation.categoryId ? categoryById.get(obligation.categoryId) : undefined}
+              obligation={obligation}
+              today={today}
+              onCancel={() => onCancel(obligation)}
+              onEdit={() => onEdit(obligation)}
+              onSettle={() => onSettle(obligation)}
+            />
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
+
+function ObligationTableRow({
+  accountName,
+  categoryName,
+  obligation,
+  today,
+  onCancel,
+  onEdit,
+  onSettle,
 }: {
+  accountName?: string;
+  categoryName?: string;
+  obligation: Obligation;
+  today: string;
+  onCancel: () => void;
+  onEdit: () => void;
+  onSettle: () => void;
+}) {
+  const isReceivable = obligation.type === "receivable";
+
+  return (
+    <TableRow>
+      <TableCell>
+        <ObligationUrgencyBadge obligation={obligation} today={today} showIcon showLabel />
+      </TableCell>
+      <TableCell className="max-w-56 truncate font-medium">{obligation.title}</TableCell>
+      <TableCell>
+        <Badge variant="outline">{typeLabels[obligation.type]}</Badge>
+      </TableCell>
+      <TableCell className="text-muted-foreground">{categoryName ?? "—"}</TableCell>
+      <TableCell className="text-muted-foreground">{accountName ?? "—"}</TableCell>
+      <TableCell className={`text-right font-semibold tabular-nums ${isReceivable ? "text-primary" : "text-destructive"}`}>
+        {isReceivable ? "+ " : "- "}
+        {formatCurrency(obligation.amount)}
+      </TableCell>
+      <TableCell className="tabular-nums text-muted-foreground">{formatShortDate(obligation.dueDate)}</TableCell>
+      <TableCell className="tabular-nums text-muted-foreground">{formatShortDate(obligation.paidAt)}</TableCell>
+      <TableCell>
+        <Badge variant={statusVariants[obligation.status]}>{statusLabels[obligation.status]}</Badge>
+      </TableCell>
+      <TableCell>
+        <ObligationActions obligation={obligation} onCancel={onCancel} onEdit={onEdit} onSettle={onSettle} />
+      </TableCell>
+    </TableRow>
+  );
+}
+
+type ObligationListProps = {
+  accountById: Map<string, string>;
+  categoryById: Map<string, string>;
   obligations: Obligation[];
   today: string;
   onCancel: (obligation: Obligation) => void;
-  onPay: (obligation: Obligation) => void;
-}) {
-  if (!obligations.length) {
-    return (
-      <div className="rounded-lg border bg-card p-6 text-center text-sm text-muted-foreground md:hidden">
-        Nenhuma obrigação encontrada.
-      </div>
-    );
-  }
+  onEdit: (obligation: Obligation) => void;
+  onSettle: (obligation: Obligation) => void;
+};
 
+function MobileObligationsList({
+  accountById,
+  categoryById,
+  obligations,
+  today,
+  onCancel,
+  onEdit,
+  onSettle,
+}: ObligationListProps) {
   return (
     <div className="space-y-3 md:hidden">
       {obligations.map((obligation) => (
         <MobileObligationCard
           key={obligation.id}
+          accountName={obligation.accountId ? accountById.get(obligation.accountId) : undefined}
+          categoryName={obligation.categoryId ? categoryById.get(obligation.categoryId) : undefined}
           obligation={obligation}
           today={today}
           onCancel={() => onCancel(obligation)}
-          onPay={() => onPay(obligation)}
+          onEdit={() => onEdit(obligation)}
+          onSettle={() => onSettle(obligation)}
         />
       ))}
     </div>
@@ -337,57 +512,88 @@ function MobileObligationsList({
 }
 
 function MobileObligationCard({
+  accountName,
+  categoryName,
   obligation,
   today,
   onCancel,
-  onPay,
+  onEdit,
+  onSettle,
 }: {
+  accountName?: string;
+  categoryName?: string;
   obligation: Obligation;
   today: string;
   onCancel: () => void;
-  onPay: () => void;
+  onEdit: () => void;
+  onSettle: () => void;
 }) {
-  const state = deriveObligationState(obligation, today);
-  const displayStatus = state.displayStatus as keyof typeof statusLabels;
-  const isExpense = obligation.type === "payable";
+  const isReceivable = obligation.type === "receivable";
 
   return (
-    <Card className={state.isOverdue ? "bg-destructive/5" : undefined} size="sm">
+    <Card size="sm" className={isOverdue(obligation, today) ? "bg-destructive/5" : undefined}>
       <CardContent className="space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              {renderStatusIcon(obligation, state.isOverdue)}
-              <Badge variant={statusVariants[displayStatus] ?? "secondary"}>
-                {statusLabels[displayStatus] ?? displayStatus}
-              </Badge>
+            <ObligationUrgencyBadge obligation={obligation} today={today} showIcon showLabel />
+            <div>
+              <h3 className="truncate text-sm font-semibold text-foreground">{obligation.title}</h3>
+              <p className="text-xs text-muted-foreground">
+                {typeLabels[obligation.type]} · {categoryName ?? "Sem categoria"}
+              </p>
             </div>
-            <h2 className="text-sm font-semibold text-foreground">{typeLabels[obligation.type]}</h2>
           </div>
-          <p className={`shrink-0 text-right text-sm font-semibold tabular-nums ${isExpense ? "text-destructive" : "text-primary"}`}>
-            {isExpense ? "-" : "+"} {formatCurrency(obligation.amount)}
+          <p className={`shrink-0 text-right text-sm font-semibold tabular-nums ${isReceivable ? "text-primary" : "text-destructive"}`}>
+            {isReceivable ? "+ " : "- "}
+            {formatCurrency(obligation.amount)}
           </p>
         </div>
 
         <div className="grid grid-cols-2 gap-3 text-sm">
           <InfoBlock label="Vencimento" value={formatShortDate(obligation.dueDate)} />
-          <InfoBlock label="Pagamento" value={obligation.paidAt ? formatShortDate(obligation.paidAt) : "—"} />
+          <InfoBlock label="Pagamento" value={formatShortDate(obligation.paidAt)} />
+          <InfoBlock label="Conta" value={accountName ?? "—"} />
+          <InfoBlock label="Status" value={statusLabels[obligation.status]} />
         </div>
 
-        {obligation.status === "pending" ? (
-          <div className="grid grid-cols-2 gap-2">
-            <Button variant="outline" onClick={onPay}>
-              <CheckCircle2 className="size-4" aria-hidden="true" />
-              Pagar
-            </Button>
-            <Button variant="ghost" onClick={onCancel}>
-              <XCircle className="size-4" aria-hidden="true" />
-              Cancelar
-            </Button>
-          </div>
-        ) : null}
+        <ObligationActions obligation={obligation} onCancel={onCancel} onEdit={onEdit} onSettle={onSettle} />
       </CardContent>
     </Card>
+  );
+}
+
+function ObligationActions({
+  obligation,
+  onCancel,
+  onEdit,
+  onSettle,
+}: {
+  obligation: Obligation;
+  onCancel: () => void;
+  onEdit: () => void;
+  onSettle: () => void;
+}) {
+  const actionLabel = obligation.type === "receivable" ? "Receber" : "Pagar";
+
+  return (
+    <div className="flex flex-wrap justify-end gap-2">
+      {obligation.status === "pending" ? (
+        <Button size="sm" variant="outline" onClick={onSettle}>
+          <CheckCircle2 className="size-3.5" aria-hidden="true" />
+          {actionLabel}
+        </Button>
+      ) : null}
+      <Button size="sm" variant="ghost" onClick={onEdit}>
+        <Pencil className="size-3.5" aria-hidden="true" />
+        Editar
+      </Button>
+      {obligation.status === "pending" ? (
+        <Button size="sm" variant="ghost" onClick={onCancel}>
+          <XCircle className="size-3.5" aria-hidden="true" />
+          Cancelar
+        </Button>
+      ) : null}
+    </div>
   );
 }
 
@@ -395,14 +601,7 @@ function InfoBlock({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-md border bg-muted/30 p-3">
       <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="mt-1 font-medium tabular-nums text-foreground">{value}</p>
+      <p className="mt-1 truncate font-medium tabular-nums text-foreground">{value}</p>
     </div>
   );
-}
-
-function renderStatusIcon(obligation: Obligation, isOverdue: boolean) {
-  if (isOverdue) return <AlertTriangle className="size-4 text-destructive" aria-label="Atrasado" />;
-  if (obligation.status === "paid") return <CheckCircle2 className="size-4 text-primary" aria-label="Pago" />;
-  if (obligation.status === "canceled") return <XCircle className="size-4 text-muted-foreground" aria-label="Cancelado" />;
-  return null;
 }

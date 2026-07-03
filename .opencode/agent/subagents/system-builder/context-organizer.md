@@ -3,7 +3,7 @@ name: ContextOrganizer
 description: Organizes and generates context files (domain, processes, standards, templates) for optimal knowledge management
 mode: subagent
 temperature: 0.1
-model: xiaomi-token-plan-sgp/mimo-v2.5-pro
+model: deepseek/deepseek-v4-flash
 permission:
   task:
     contextscout: "allow"

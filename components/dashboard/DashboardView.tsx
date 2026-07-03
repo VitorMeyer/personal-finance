@@ -10,26 +10,31 @@ import { BudgetCategoryTable } from "@/components/dashboard/BudgetCategoryTable"
 import { SummaryTables } from "@/components/dashboard/SummaryTables";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import { EmptyBudgetState } from "@/components/dashboard/EmptyBudgetState";
+import { UrgentObligationsTable } from "@/components/dashboard/UrgentObligationsTable";
 import { useDashboardData } from "@/hooks/useDashboardData";
 import { useBudgetPlan } from "@/hooks/useBudgetPlan";
 import { useCashflowData } from "@/hooks/useCashflowData";
 import { usePlannedVsActual } from "@/hooks/usePlannedVsActual";
 import { getCurrentUtcMonth } from "@/lib/shared/date-utils";
-import type { Account, CreditCardBill, Transaction } from "@/types/finance";
+import type { Account, Category, CreditCardBill, Obligation, Transaction } from "@/types/finance";
 import type { BudgetPlanResult } from "@/lib/budgets/types";
 
 type DashboardViewProps = {
   accounts: Account[];
+  categories: Category[];
   creditCardBills: CreditCardBill[];
   initialBudgetPlan: BudgetPlanResult;
+  obligations: Obligation[];
   transactions: Transaction[];
   userName: string;
 };
 
 export function DashboardView({
   accounts,
+  categories,
   creditCardBills,
   initialBudgetPlan,
+  obligations,
   transactions,
   userName,
 }: DashboardViewProps) {
@@ -151,6 +156,11 @@ export function DashboardView({
       </section>
 
       <EmptyBudgetState hasBudget={dashboard.hasBudget} />
+
+      <UrgentObligationsTable
+        obligations={obligations}
+        categories={categories}
+      />
 
       <section aria-label="Gráficos financeiros">
         <MonthlyCashflowChart data={plannedVsActual} />

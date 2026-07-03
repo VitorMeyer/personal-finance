@@ -1,0 +1,62 @@
+{
+  "id": "obrigacoes-orcamento-metas-07",
+  "seq": "07",
+  "title": "Create shared obligation form and settlement sheet",
+  "status": "completed",
+  "agent_id": null,
+  "started_at": null,
+  "depends_on": [
+    "06"
+  ],
+  "depends_on_task_ids": [
+    "obrigacoes-orcamento-metas-06"
+  ],
+  "parallel": false,
+  "suggested_agent": "OpenFrontendSpecialist",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/project-intelligence/business-domain.md",
+    ".opencode/context/project-intelligence/technical-domain.md",
+    "DESIGN.md",
+    "AGENTS.md",
+    "graphify-out/GRAPH_REPORT.md"
+  ],
+  "reference_files": [
+    ".planning/PRD-obrigacoes-orcamento-metas.md",
+    "components/obligations/ObligationsPageClient.tsx",
+    "components/transactions/TransactionForm.tsx",
+    "components/budgets/*",
+    "lib/validations/obligation.ts",
+    "types/finance.ts",
+    "package.json"
+  ],
+  "acceptance_criteria": [
+    "Shared obligation Sheet form supports name, type, amount, category, account, due/expected date, status, recurrence switch and notes.",
+    "Settlement sheet supports payment/receiving date, account, final amount and optional note.",
+    "Components use semantic tokens and existing UI primitives from project patterns.",
+    "Follows 4-stage design workflow as far as available session context permits.",
+    "Responsive at all breakpoints.",
+    "If validation fails, report error and stop without auto-fixing unless approved."
+  ],
+  "deliverables": [
+    "components/obligations/ObligationForm.tsx",
+    "components/obligations/ObligationSettlementSheet.tsx",
+    "components/obligations/ObligationUrgencyBadge.tsx"
+  ],
+  "commit_boundary": {
+    "intended_files": [
+      "components/obligations/ObligationForm.tsx",
+      "components/obligations/ObligationSettlementSheet.tsx",
+      "components/obligations/ObligationUrgencyBadge.tsx"
+    ],
+    "validation_commands": [
+      "npm run lint",
+      "npm run build",
+      "graphify update ."
+    ],
+    "suggested_conventional_commit": "feat(obligations): add shared obligation forms",
+    "rollback_reversal_note": "Delete new shared components; no API/data model rollback needed."
+  },
+  "completed_at": "2026-07-03T00:39:21.796Z",
+  "completion_summary": "Implemented ObligationForm (Sheet), ObligationSettlementSheet, and ObligationUrgencyBadge with semantic tokens"
+}

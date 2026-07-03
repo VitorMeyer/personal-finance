@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { AuthError, requireAuth, unauthorizedResponse } from "@/lib/auth/middleware";
-import { getObligationById, updateObligation } from "@/lib/db/data-access";
+import { getObligationById, ObligationOwnershipError, updateObligation } from "@/lib/db/data-access";
 import { deriveObligationState } from "@/lib/finance/obligations";
 
 export async function POST(
@@ -27,9 +27,22 @@ export async function POST(
     return NextResponse.json({ error: "Obrigação já paga não pode ser cancelada" }, { status: 422 });
   }
 
-  const obligation = await updateObligation(user.id, id, {
-    status: "canceled",
-  });
+  if (existing.status === "canceled") {
+    return NextResponse.json({ error: "Obrigação já está cancelada" }, { status: 422 });
+  }
+
+  let obligation;
+  try {
+    obligation = await updateObligation(user.id, id, {
+      status: "canceled",
+    });
+  } catch (error) {
+    if (error instanceof ObligationOwnershipError) {
+      return NextResponse.json({ error: error.message }, { status: 404 });
+    }
+
+    throw error;
+  }
 
   if (!obligation) {
     return NextResponse.json({ error: "Erro ao cancelar obrigação" }, { status: 500 });

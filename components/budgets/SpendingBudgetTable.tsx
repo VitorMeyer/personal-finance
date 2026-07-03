@@ -29,7 +29,14 @@ const PAGE_SIZE = 10;
 
 export function SpendingBudgetTable({ plan, disabled = false, onChangePlannedAmount, onEditCategory, onDeleteCategory }: SpendingBudgetTableProps) {
   const rows = useMemo(
-    () => plan.categories.map((item) => buildCategoryBudgetRow(item.category, item.budget ?? undefined, item.spentAmount)),
+    () => plan.categories.map((item) => buildCategoryBudgetRow(
+      item.category,
+      item.budget ?? undefined,
+      item.spentAmount,
+      item.committedAmount ?? 0,
+      item.projectedAmount ?? 0,
+      item.realisticRemainingAmount,
+    )),
     [plan.categories],
   );
   const [page, setPage] = useState(1);
@@ -56,8 +63,10 @@ export function SpendingBudgetTable({ plan, disabled = false, onChangePlannedAmo
         <TableRow>
           <TableHead>Categoria</TableHead>
           <TableHead className="text-right">Planejado</TableHead>
-          <TableHead className="text-right">Gasto</TableHead>
-          <TableHead className="text-right">Restante</TableHead>
+          <TableHead className="text-right">Realizado</TableHead>
+          <TableHead className="text-right">Comprometido</TableHead>
+          <TableHead className="text-right">Projetado futuro</TableHead>
+          <TableHead className="text-right">Diferença realista</TableHead>
           <TableHead>Progresso</TableHead>
           <TableHead>Status</TableHead>
           <TableHead className="text-right">Ações</TableHead>
@@ -68,7 +77,7 @@ export function SpendingBudgetTable({ plan, disabled = false, onChangePlannedAmo
           const category = plan.categories.find((item) => item.category.id === row.id)?.category;
           if (!category) return null;
           return (
-          <TableRow key={row.id} className={row.status === "exceeded" ? "bg-destructive/5" : undefined}>
+            <TableRow key={row.id} className={row.realisticRemainingAmount < 0 ? "bg-destructive/5" : undefined}>
             <TableCell>
               <div className="flex items-center gap-2">
                 <span className="flex size-8 items-center justify-center rounded-md bg-muted text-muted-foreground">{row.icon}</span>
@@ -79,8 +88,10 @@ export function SpendingBudgetTable({ plan, disabled = false, onChangePlannedAmo
               <MoneyInput key={`${row.id}-${row.plannedAmount}`} ariaLabel="Valor planejado em reais" disabled={disabled} value={row.plannedAmount} onCommit={(value) => onChangePlannedAmount(row.id, value)} />
             </TableCell>
             <TableCell className={`text-right font-medium tabular-nums ${row.status === "exceeded" ? "text-destructive" : "text-foreground"}`}>{formatCurrency(row.spentAmount)}</TableCell>
-            <TableCell className={`text-right font-medium tabular-nums ${row.remainingAmount < 0 ? "text-destructive" : "text-foreground"}`}>
-              {formatCurrency(row.remainingAmount)}
+            <TableCell className="text-right font-medium tabular-nums text-foreground">{formatCurrency(row.committedAmount)}</TableCell>
+            <TableCell className="text-right font-medium tabular-nums text-muted-foreground">{formatCurrency(row.projectedAmount)}</TableCell>
+            <TableCell className={`text-right font-medium tabular-nums ${row.realisticRemainingAmount < 0 ? "text-destructive" : "text-foreground"}`}>
+              {formatCurrency(row.realisticRemainingAmount)}
             </TableCell>
             <TableCell className="min-w-32">
               <ProgressBar value={row.progress} status={row.status} />
@@ -88,7 +99,7 @@ export function SpendingBudgetTable({ plan, disabled = false, onChangePlannedAmo
             <TableCell>
               <div className="flex flex-col gap-1">
                 <BudgetStatusBadge status={row.status} />
-                {row.status === "exceeded" ? <span className="text-xs text-destructive">Precisa ajustar</span> : null}
+                {row.realisticRemainingAmount < 0 ? <span className="text-xs text-destructive">Ajuste necessário</span> : null}
               </div>
             </TableCell>
             <TableCell className="text-right">
@@ -160,7 +171,7 @@ function MobileSpendingBudgetCard({
   onDeleteCategory?: SpendingBudgetTableProps["onDeleteCategory"];
 }) {
   return (
-    <Card className={row.status === "exceeded" ? "bg-destructive/5" : undefined} size="sm">
+    <Card className={row.realisticRemainingAmount < 0 ? "bg-destructive/5" : undefined} size="sm">
       <CardContent className="space-y-4">
         <div className="flex items-start gap-3">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">{row.icon}</span>
@@ -168,7 +179,7 @@ function MobileSpendingBudgetCard({
             <h3 className="truncate text-sm font-semibold text-foreground">{row.name}</h3>
             <div className="mt-1 flex flex-wrap items-center gap-2">
               <BudgetStatusBadge status={row.status} />
-              {row.status === "exceeded" ? <span className="text-xs text-destructive">Precisa ajustar</span> : null}
+              {row.realisticRemainingAmount < 0 ? <span className="text-xs text-destructive">Ajuste necessário</span> : null}
             </div>
           </div>
         </div>
@@ -190,14 +201,22 @@ function MobileSpendingBudgetCard({
           </div>
           <div className="grid grid-cols-2 gap-3">
             <MoneySummary
-              label="Gasto"
+              label="Realizado"
               tone={row.status === "exceeded" ? "negative" : "default"}
               value={formatCurrency(row.spentAmount)}
             />
             <MoneySummary
-              label="Restante"
-              tone={row.remainingAmount < 0 ? "negative" : "default"}
-              value={formatCurrency(row.remainingAmount)}
+              label="Comprometido"
+              value={formatCurrency(row.committedAmount)}
+            />
+            <MoneySummary
+              label="Projetado futuro"
+              value={formatCurrency(row.projectedAmount)}
+            />
+            <MoneySummary
+              label="Diferença realista"
+              tone={row.realisticRemainingAmount < 0 ? "negative" : "default"}
+              value={formatCurrency(row.realisticRemainingAmount)}
             />
           </div>
         </div>

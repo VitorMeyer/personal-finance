@@ -1,0 +1,42 @@
+{
+  "id": "projecoes-virtuais-obrigacoes-orcamento-05",
+  "seq": "05",
+  "title": "Compute category committed and projected amounts",
+  "status": "completed",
+  "depends_on": ["03", "04"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/essential-patterns.md",
+    ".opencode/context/development/principles/clean-code.md"
+  ],
+  "reference_files": [
+    ".planning/PRD-projecoes-virtuais-obrigacoes-orcamento.md",
+    "lib/finance/budget-impact.ts",
+    "lib/budgets/calculations.ts",
+    "lib/budgets/types.ts",
+    "lib/db/data-access.ts",
+    "lib/finance/credit-card-pipeline.ts"
+  ],
+  "acceptance_criteria": [
+    "Projected category obligation contributes to committedAmount and projectedAmount.",
+    "Projected category obligation does not contribute to spentAmount or realized values.",
+    "realisticRemainingAmount equals plannedAmount - spentAmount - committedAmount.",
+    "Rent projection example with planned R$ 2,000, spent R$ 0, committed R$ 8,000 yields realistic remaining -R$ 6,000.",
+    "Obligation linked to creditCardBillId does not duplicate direct budget impact.",
+    "Installments/imported bills/card bills remain materialized commitments under existing pipeline."
+  ],
+  "deliverables": [
+    "lib/finance/budget-impact.ts",
+    "lib/budgets/calculations.ts",
+    "lib/db/data-access.ts"
+  ],
+  "validation_commands": [
+    "npm run test",
+    "npm run lint"
+  ],
+  "bounded_context": "budgeting",
+  "module": "lib/finance",
+  "vertical_slice": "category-commitment-calculation"
+}

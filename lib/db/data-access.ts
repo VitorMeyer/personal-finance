@@ -2,6 +2,7 @@ import { logAuditEvent } from "../audit.ts";
 import { getBudgetImpactItems, type BudgetImpactItem } from "../finance/budget-impact.ts";
 import { getProjectedCashflow, getRealizedCashflow, type CashflowSummary } from "../finance/cashflow.ts";
 import { isDateInMonth } from "../finance/dates.ts";
+import { projectObligationsForMonth } from "../finance/recurring-obligations.ts";
 import { getProjectedIncomeBudgetForMonth } from "../budgets/calculations.ts";
 import { db } from "./client.ts";
 import { getCreditCardBillById, getCreditCardBills } from "./credit-card-bills.ts";
@@ -26,7 +27,7 @@ import {
   toSavingsGoal,
   toSavingsGoalContribution,
 } from "./converters.ts";
-import type { Account, Category, FinanceContext, MonthlyBudget, SavingsGoal, SavingsGoalContribution, Tag, Transaction } from "@/types/finance";
+import type { Account, Category, FinanceContext, MonthlyBudget, Obligation, SavingsGoal, SavingsGoalContribution, Tag, Transaction } from "@/types/finance";
 import type { StatementBalanceUpdateEligibility, StatementMetadata } from "@/types/import";
 import type {
   BudgetMonthParamsInput,
@@ -36,7 +37,7 @@ import type {
   TotalBudgetInput,
   UpdateSavingsGoalInput,
 } from "@/lib/validations/budget";
-import type { BudgetPlanResult, CopyMonthResult } from "@/lib/budgets/types";
+import type { BudgetMonthObligation, BudgetPlanResult, CopyMonthResult } from "@/lib/budgets/types";
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 
@@ -45,8 +46,10 @@ export {
   getObligationById,
   getObligations,
   ObligationOwnershipError,
+  payObligation,
   updateObligation,
 } from "./obligations.ts";
+export type { PayObligationResult } from "./obligations.ts";
 
 export {
   CreditCardBillOwnershipError,
@@ -64,6 +67,67 @@ const nowIso = () => new Date().toISOString();
 const toRecurrenceJson = (recurrence: CategoryBudgetInput["recurrence"]) => (
   recurrence ? JSON.stringify(recurrence) : null
 );
+
+const toBudgetMonthObligation = (obligation: Pick<
+  Obligation,
+  "id" | "title" | "type" | "status" | "amount" | "dueDate" | "context" | "description" | "categoryId" | "accountId" | "paidAt"
+>): BudgetMonthObligation => ({
+  id: obligation.id,
+  title: obligation.title,
+  type: obligation.type,
+  status: obligation.status,
+  amount: obligation.amount,
+  dueDate: obligation.dueDate,
+  context: obligation.context,
+  description: obligation.description ?? null,
+  categoryId: obligation.categoryId ?? null,
+  accountId: obligation.accountId ?? null,
+  paidAt: obligation.paidAt ?? null,
+});
+
+const getMaterializedObligationKey = (obligation: Pick<
+  BudgetMonthObligation,
+  "title" | "type" | "amount" | "dueDate" | "categoryId"
+>): string => [
+  obligation.title,
+  obligation.type,
+  obligation.amount,
+  obligation.dueDate.slice(0, 10),
+  obligation.categoryId ?? "",
+].join("|");
+
+const omitMaterializedProjections = (
+  realObligations: readonly BudgetMonthObligation[],
+  projectedObligations: readonly BudgetMonthObligation[],
+): BudgetMonthObligation[] => {
+  const materializedKeys = new Set(realObligations.map(getMaterializedObligationKey));
+
+  return projectedObligations.filter((projection) => !materializedKeys.has(getMaterializedObligationKey(projection)));
+};
+
+const splitBudgetMonthObligations = (obligations: readonly BudgetMonthObligation[]) => ({
+  obligations: obligations.filter((obligation) => obligation.type === "payable"),
+  receivableObligations: obligations.filter((obligation) => obligation.type === "receivable"),
+});
+
+const getCommittedAmountForCategory = (
+  obligations: readonly BudgetMonthObligation[],
+  category: Category,
+): number => obligations
+  .filter((obligation) => obligation.type === "payable")
+  .filter((obligation) => obligation.status === "pending")
+  .filter((obligation) => obligation.categoryId === category.id)
+  .reduce((total, obligation) => total + obligation.amount, 0);
+
+const getProjectedAmountForCategory = (
+  obligations: readonly BudgetMonthObligation[],
+  category: Category,
+): number => obligations
+  .filter((obligation) => obligation.type === "payable")
+  .filter((obligation) => obligation.status === "pending")
+  .filter((obligation) => obligation.isVirtualProjection)
+  .filter((obligation) => obligation.categoryId === category.id)
+  .reduce((total, obligation) => total + obligation.amount, 0);
 
 export class AccountValidationError extends Error {
   constructor(message: string) {
@@ -1026,6 +1090,24 @@ export async function getMonthlyBudgetPlan(userId: string, params: BudgetMonthPa
     getAllTransactions(userId),
     getCreditCardBills(userId),
   ]);
+  const contextObligations = await getObligations(userId, { context: params.context });
+  const realMonthObligations = contextObligations
+    .filter((obligation) => obligation.status !== "canceled")
+    .filter((obligation) => !obligation.creditCardBillId)
+    .filter((obligation) => isDateInMonth(obligation.dueDate, params.year, params.month))
+    .map(toBudgetMonthObligation);
+  const projectedMonthObligations = omitMaterializedProjections(
+    realMonthObligations,
+    projectObligationsForMonth(
+      contextObligations.filter((obligation) => !obligation.creditCardBillId),
+      params.year,
+      params.month,
+    ),
+  );
+  const monthObligations = splitBudgetMonthObligations([
+    ...realMonthObligations,
+    ...projectedMonthObligations,
+  ]);
   const budgetTransactionIds = new Set(
     getBudgetImpactItems({ transactions: allTransactions, creditCardBills: creditCardBillsForBudget }, params.year, params.month)
       .filter((item) => item.source === "transaction" && item.context === params.context)
@@ -1037,9 +1119,11 @@ export async function getMonthlyBudgetPlan(userId: string, params: BudgetMonthPa
     header,
     categoryBudgets,
     incomeSources: await getBudgetPlanIncomeSources(userId, params.context, contextCategoryBudgets, params.year, params.month, monthTransactions),
-    categories: await getBudgetPlanCategories(userId, params.context, categoryBudgets, monthTransactions),
+    categories: await getBudgetPlanCategories(userId, params.context, categoryBudgets, monthTransactions, monthObligations.obligations),
     savingsContributions,
     savingsGoals: savingsGoalsForContext,
+    obligations: monthObligations.obligations,
+    receivableObligations: monthObligations.receivableObligations,
   };
 }
 
@@ -1476,19 +1560,30 @@ async function getBudgetPlanCategories(
   context: FinanceContext,
   budgets: readonly MonthlyBudget[],
   monthTransactions: readonly Transaction[],
+  monthObligations: readonly BudgetMonthObligation[],
 ) {
   const categories = await getAllCategories(userId);
   return categories
     .filter((category) => category.kind === "expense")
     .filter((category) => !category.context || category.context === context)
-    .map((category) => ({
-      category,
-      budget: budgets.find((budget) => budget.categoryId === category.id) ?? null,
-      spentAmount: monthTransactions
+    .map((category) => {
+      const budget = budgets.find((item) => item.categoryId === category.id) ?? null;
+      const spentAmount = monthTransactions
         .filter((transaction) => transaction.type === "expense")
         .filter((transaction) => isTransactionForCategory(transaction, category))
-        .reduce((total, transaction) => total + transaction.amount, 0),
-    }));
+        .reduce((total, transaction) => total + transaction.amount, 0);
+      const committedAmount = getCommittedAmountForCategory(monthObligations, category);
+      const projectedAmount = getProjectedAmountForCategory(monthObligations, category);
+
+      return {
+        category,
+        budget,
+        spentAmount,
+        committedAmount,
+        projectedAmount,
+        realisticRemainingAmount: (budget?.plannedAmount ?? 0) - spentAmount - committedAmount,
+      };
+    });
 }
 
 async function getBudgetPlanIncomeSources(

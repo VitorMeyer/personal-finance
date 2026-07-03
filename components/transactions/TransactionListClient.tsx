@@ -35,6 +35,11 @@ type TransactionListClientProps = {
 
 type DashboardView = "consumption" | "budget" | "cashflow";
 
+type ObligationOrigin = {
+  title: string;
+  type: "payable" | "receivable";
+};
+
 const viewLabels: Record<DashboardView, string> = {
   consumption: "Consumo",
   budget: "Orçamento",
@@ -66,6 +71,21 @@ const getInstallmentText = (transaction: Transaction) => {
 
 const getDescription = (transaction: Transaction) =>
   transaction.description?.trim() || "Sem descrição cadastrada.";
+
+const getObligationOrigin = (transaction: Transaction): ObligationOrigin | undefined => {
+  if (transaction.obligationOrigin) return transaction.obligationOrigin;
+  if (transaction.title.startsWith("Pagamento: ")) {
+    return { title: transaction.title.replace("Pagamento: ", ""), type: "payable" };
+  }
+  if (transaction.title.startsWith("Recebimento: ")) {
+    return { title: transaction.title.replace("Recebimento: ", ""), type: "receivable" };
+  }
+  return undefined;
+};
+
+const obligationOriginLabel = (origin: ObligationOrigin) => (
+  origin.type === "receivable" ? "Recebido de obrigação" : "Pago de obrigação"
+);
 const PAGE_SIZE = 20;
 
 export function TransactionListClient({
@@ -207,6 +227,7 @@ export function TransactionListClient({
               visibleTransactions.map((transaction) => {
                 const isIncome = transaction.type === "income";
                 const description = getDescription(transaction);
+                const obligationOrigin = getObligationOrigin(transaction);
 
                 return (
                   <TableRow key={transaction.id}>
@@ -220,6 +241,12 @@ export function TransactionListClient({
                             <span className="truncate">{transaction.title}</span>
                             {transaction.recurrence && <Repeat className="size-3.5 text-primary" aria-label="Recorrente" />}
                             {transaction.installment && <WalletCards className="size-3.5 text-muted-foreground" aria-label="Parcelado" />}
+                            {obligationOrigin ? (
+                              <Badge variant="secondary" className="gap-1">
+                                <AlertTriangle className="size-3" aria-hidden="true" />
+                                {obligationOriginLabel(obligationOrigin)}
+                              </Badge>
+                            ) : null}
                             {transaction.creditCardBillId && (
                               <Link
                                 href={`/credit-card-bills/${transaction.creditCardBillId}`}
@@ -229,7 +256,10 @@ export function TransactionListClient({
                               </Link>
                             )}
                           </div>
-                          <p className="text-xs text-muted-foreground">{getCategoryName(transaction)}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {getCategoryName(transaction)}
+                            {obligationOrigin ? ` · Origem: ${obligationOrigin.title}` : ""}
+                          </p>
                         </div>
                       </div>
                     </TableCell>
@@ -359,6 +389,7 @@ function MobileTransactionCard({
 }) {
   const isIncome = transaction.type === "income";
   const description = getDescription(transaction);
+  const obligationOrigin = getObligationOrigin(transaction);
 
   return (
     <Card size="sm">
@@ -380,6 +411,12 @@ function MobileTransactionCard({
 
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <Badge variant="secondary">Parcelas: {getInstallmentText(transaction)}</Badge>
+          {obligationOrigin ? (
+            <Badge variant="secondary" className="gap-1">
+              <AlertTriangle className="size-3" aria-hidden="true" />
+              {obligationOriginLabel(obligationOrigin)}
+            </Badge>
+          ) : null}
           {transaction.creditCardBillId ? (
             <Button asChild variant="link" size="sm" className="min-h-0 p-0 md:h-auto">
               <Link href={`/credit-card-bills/${transaction.creditCardBillId}`}>Cartão</Link>
@@ -388,6 +425,11 @@ function MobileTransactionCard({
         </div>
 
         <p className="line-clamp-2 text-sm text-muted-foreground">{description}</p>
+        {obligationOrigin ? (
+          <p className="rounded-md border border-primary/20 bg-primary/5 p-3 text-xs text-muted-foreground">
+            Origem: obrigação “{obligationOrigin.title}”. Esta transação foi criada ao pagar/receber a obrigação.
+          </p>
+        ) : null}
 
         <Button variant="outline" className="w-full" type="button" onClick={onEdit}>
           <Pencil className="size-4" aria-hidden="true" />

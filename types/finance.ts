@@ -113,9 +113,22 @@ export type Transaction = {
   recurrence?: Recurrence;
   installment?: Installment;
   reimbursement?: Reimbursement;
+  obligationOrigin?: {
+    id?: string;
+    title: string;
+    type: "payable" | "receivable";
+  };
 };
 
-export type Obligation = DbObligation;
+export type Obligation = Omit<DbObligation, "description" | "categoryId" | "accountId" | "recurrenceJson"> & {
+  title: DbObligation["title"];
+  description?: NonNullable<DbObligation["description"]>;
+  categoryId?: NonNullable<DbObligation["categoryId"]>;
+  accountId?: NonNullable<DbObligation["accountId"]>;
+  context: DbObligation["context"];
+  recurrence?: Recurrence;
+  source: DbObligation["source"];
+};
 
 export type NewObligation = NewDbObligation;
 

@@ -11,12 +11,19 @@ import { MoneyInput } from "@/components/shared/MoneyInput";
 import { ProgressBar } from "@/components/shared/ProgressBar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type SavingsGoalsSectionProps = {
   disabled?: boolean;
   plan: BudgetPlanResult;
+  /** When true, skips the internal header (parent Card handles it). */
+  embedded?: boolean;
+  embeddedHeader?: {
+    title: string;
+    description: string;
+  };
   onCreateGoal: (data: SavingsGoalFormData) => Promise<void>;
   onUpdateGoal: (goalId: string, data: SavingsGoalFormData) => Promise<void>;
   onDeleteGoal: (goalId: string) => Promise<void>;
@@ -30,7 +37,7 @@ const statusConfig: Record<SavingsGoalStatus, { label: string; variant: "default
   archived: { label: "Arquivada", variant: "ghost" },
 };
 
-export function SavingsGoalsSection({ disabled, plan, onCreateGoal, onUpdateGoal, onDeleteGoal, onChangeContribution }: SavingsGoalsSectionProps) {
+export function SavingsGoalsSection({ disabled, plan, embedded = false, embeddedHeader, onCreateGoal, onUpdateGoal, onDeleteGoal, onChangeContribution }: SavingsGoalsSectionProps) {
   const [editingGoal, setEditingGoal] = useState<SavingsGoal | undefined>();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const contributionsByGoal = useMemo(
@@ -48,18 +55,24 @@ export function SavingsGoalsSection({ disabled, plan, onCreateGoal, onUpdateGoal
     setEditingGoal(undefined);
   };
 
-  return (
+  const createButton = (
+    <Button disabled={disabled} size={embedded ? "sm" : "default"} onClick={() => setIsFormOpen(true)}>
+      <Plus className="size-4" aria-hidden="true" />
+      Nova meta
+    </Button>
+  );
+
+  const goalsContent = (
     <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="text-lg font-semibold">Metas de poupança</h2>
-          <p className="text-sm text-muted-foreground">Caixinhas futuras ficam separadas dos gastos mensais.</p>
+      {!embedded ? (
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-lg font-semibold">Metas de poupança</h2>
+            <p className="text-sm text-muted-foreground">Caixinhas futuras ficam separadas dos gastos mensais.</p>
+          </div>
+          {createButton}
         </div>
-        <Button disabled={disabled} onClick={() => setIsFormOpen(true)}>
-          <Plus className="size-4" aria-hidden="true" />
-          Nova meta
-        </Button>
-      </div>
+      ) : null}
 
       {plan.savingsGoals.length ? (
         <div className="overflow-x-auto">
@@ -120,7 +133,11 @@ export function SavingsGoalsSection({ disabled, plan, onCreateGoal, onUpdateGoal
         <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">Nenhuma meta cadastrada para este contexto.</div>
       )}
 
-      <Sheet open={isFormOpen} onOpenChange={setIsFormOpen}>
+    </div>
+  );
+
+  const formSheet = (
+    <Sheet open={isFormOpen} onOpenChange={setIsFormOpen}>
         <SheetContent>
           <SheetHeader>
             <SheetTitle>{editingGoal ? "Editar meta" : "Nova meta"}</SheetTitle>
@@ -129,7 +146,29 @@ export function SavingsGoalsSection({ disabled, plan, onCreateGoal, onUpdateGoal
           <SavingsGoalForm goal={editingGoal} onCancel={() => setIsFormOpen(false)} onSubmit={handleSubmit} />
         </SheetContent>
       </Sheet>
-    </div>
+  );
+
+  if (embedded && embeddedHeader) {
+    return (
+      <>
+        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <CardTitle>{embeddedHeader.title}</CardTitle>
+            <CardDescription>{embeddedHeader.description}</CardDescription>
+          </div>
+          {createButton}
+        </CardHeader>
+        <CardContent>{goalsContent}</CardContent>
+        {formSheet}
+      </>
+    );
+  }
+
+  return (
+    <>
+      {goalsContent}
+      {formSheet}
+    </>
   );
 }
 

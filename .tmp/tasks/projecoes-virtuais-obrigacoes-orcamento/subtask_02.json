@@ -1,0 +1,36 @@
+{
+  "id": "projecoes-virtuais-obrigacoes-orcamento-02",
+  "seq": "02",
+  "title": "Add projection engine unit tests",
+  "status": "completed",
+  "depends_on": ["01"],
+  "parallel": true,
+  "suggested_agent": "TestEngineer",
+  "context_files": [
+    ".opencode/context/core/standards/test-coverage.md",
+    ".opencode/context/core/standards/code-quality.md"
+  ],
+  "reference_files": [
+    ".planning/PRD-projecoes-virtuais-obrigacoes-orcamento.md",
+    "lib/finance/obligations.ts",
+    "lib/budgets/types.ts",
+    "types/finance.ts"
+  ],
+  "acceptance_criteria": [
+    "Tests cover monthly projection for August 2026 from July 2026 rent base.",
+    "Tests prove four-year-ahead projection does not require generated intermediate obligations.",
+    "Tests cover interval greater than 1, startsAt before/after target month, endsAt, occurrences limit, and canceled status.",
+    "Tests assert projected rent is pending/committed data, not realized/spent data.",
+    "Tests assert projectionKey and virtual id are deterministic."
+  ],
+  "deliverables": [
+    "lib/finance/recurring-obligations.test.ts"
+  ],
+  "validation_commands": [
+    "npm run test -- lib/finance/recurring-obligations.test.ts",
+    "npm run test"
+  ],
+  "bounded_context": "budgeting",
+  "module": "lib/finance",
+  "vertical_slice": "projection-domain-engine"
+}

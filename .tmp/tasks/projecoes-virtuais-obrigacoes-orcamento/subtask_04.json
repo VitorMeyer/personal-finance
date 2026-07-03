@@ -1,0 +1,40 @@
+{
+  "id": "projecoes-virtuais-obrigacoes-orcamento-04",
+  "seq": "04",
+  "title": "Extend budget contracts and category committed fields",
+  "status": "completed",
+  "depends_on": ["01"],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/essential-patterns.md",
+    ".opencode/context/development/principles/clean-code.md"
+  ],
+  "reference_files": [
+    ".planning/PRD-projecoes-virtuais-obrigacoes-orcamento.md",
+    "lib/budgets/types.ts",
+    "types/finance.ts",
+    "lib/finance/budget-impact.ts",
+    "lib/budgets/calculations.ts"
+  ],
+  "acceptance_criteria": [
+    "BudgetMonthObligation contract supports optional isVirtualProjection, sourceObligationId, and projectionKey fields.",
+    "BudgetPlanCategory contract supports optional committedAmount, projectedAmount, and realisticRemainingAmount fields.",
+    "BudgetImpactItem distinguishes projectionKind values real, materialized, and virtual where applicable.",
+    "Fields remain optional to preserve backward compatibility.",
+    "Type changes compile without requiring database migration."
+  ],
+  "deliverables": [
+    "lib/budgets/types.ts",
+    "types/finance.ts",
+    "lib/finance/budget-impact.ts"
+  ],
+  "validation_commands": [
+    "npm run test",
+    "npm run build"
+  ],
+  "bounded_context": "budgeting",
+  "module": "lib/budgets",
+  "vertical_slice": "budget-contracts"
+}

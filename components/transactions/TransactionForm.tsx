@@ -9,6 +9,7 @@ import { MoneyInput } from "@/components/shared/MoneyInput";
 import { TagPicker } from "@/components/shared/TagPicker";
 import { TEXT_LIMITS } from "@/lib/validations/limits";
 import { Button } from "@/components/ui/button";
+import { AlertTriangle, Info } from "lucide-react";
 
 type TransactionFormProps = {
   transaction?: Transaction;
@@ -279,6 +280,34 @@ export function TransactionForm({
           </div>
         ) : null}
       </div>
+
+      <div className="rounded-md border border-primary/20 bg-primary/5 p-4 text-sm text-foreground">
+        <div className="flex gap-3">
+          <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+          <div className="space-y-1">
+            <p className="font-medium">Transação registra dinheiro que já entrou ou saiu.</p>
+            <p className="text-muted-foreground">
+              Contas futuras, boletos pendentes e renda esperada devem ser criados em Obrigações.
+              Ao pagar ou receber por lá, o sistema cria a transação realizada e evita duplicar caixa.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {status === "pending" ? (
+        <div className="rounded-md border border-destructive/30 bg-destructive/10 p-4 text-sm text-foreground">
+          <div className="flex gap-3">
+            <AlertTriangle className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden="true" />
+            <div className="space-y-1">
+              <p className="font-medium">Pendente aqui não liquida obrigação.</p>
+              <p className="text-muted-foreground">
+                Use status pendente só para registrar item importado/projetado. Para promessa de pagamento ou recebimento,
+                crie uma obrigação a pagar/receber.
+              </p>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {isCreditCardAccount ? (
         <div className="formGroup">

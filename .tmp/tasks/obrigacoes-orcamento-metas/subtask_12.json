@@ -1,0 +1,57 @@
+{
+  "id": "obrigacoes-orcamento-metas-12",
+  "seq": "12",
+  "title": "Adjust transaction list and form obligation cues",
+  "status": "completed",
+  "depends_on": ["04"],
+  "depends_on_task_ids": ["obrigacoes-orcamento-metas-04"],
+  "parallel": true,
+  "suggested_agent": "OpenFrontendSpecialist",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/project-intelligence/financial-domain-model.md",
+    ".opencode/context/project-intelligence/business-domain.md",
+    "DESIGN.md",
+    "AGENTS.md",
+    "graphify-out/GRAPH_REPORT.md"
+  ],
+  "reference_files": [
+    ".planning/PRD-obrigacoes-orcamento-metas.md",
+    "components/transactions/TransactionForm.tsx",
+    "components/transactions/TransactionList.tsx",
+    "lib/validations/transaction.ts",
+    "types/finance.ts",
+    "package.json"
+  ],
+  "acceptance_criteria": [
+    "Transaction list shows obligation origin when transaction was created from obligation.",
+    "Transaction form warns users that future pending bills should be created as obligations.",
+    "Pending transaction path does not imply obligation settlement or duplicate cashflow.",
+    "Copy is clear for payable and receivable cases and uses semantic UI tokens.",
+    "Follows 4-stage design workflow and is responsive at all breakpoints.",
+    "If validation fails, report error and stop without auto-fixing unless approved."
+  ],
+  "deliverables": [
+    "components/transactions/TransactionForm.tsx",
+    "components/transactions/TransactionList.tsx",
+    "types/finance.ts"
+  ],
+  "commit_boundary": {
+    "intended_files": [
+      "components/transactions/TransactionForm.tsx",
+      "components/transactions/TransactionList.tsx",
+      "types/finance.ts"
+    ],
+    "validation_commands": [
+      "npm run lint",
+      "npm run build",
+      "graphify update ."
+    ],
+    "suggested_conventional_commit": "feat(transactions): clarify obligation-linked transactions",
+    "rollback_reversal_note": "Revert transaction UI cue changes and any type additions specific to obligation origin display."
+  },
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": "2026-07-03T02:25:00.000Z",
+  "completion_summary": "Added transaction form guidance for future obligations vs realized transactions, pending-status warning, and transaction list badges/copy for obligation-settlement origin. Validated with rtk lint and rtk npm run build."
+}

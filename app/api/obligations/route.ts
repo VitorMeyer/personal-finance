@@ -25,6 +25,12 @@ export async function GET(request: NextRequest) {
   const filters = obligationFiltersSchema.safeParse({
     type: searchParams.get("type") ?? undefined,
     status: searchParams.get("status") ?? undefined,
+    context: searchParams.get("context") ?? undefined,
+    search: searchParams.get("search") ?? undefined,
+    overdue: searchParams.has("overdue") ? searchParams.get("overdue") === "true" : undefined,
+    source: searchParams.get("source") ?? undefined,
+    categoryId: searchParams.get("categoryId") ?? undefined,
+    accountId: searchParams.get("accountId") ?? undefined,
     year: searchParams.get("year") ? Number(searchParams.get("year")) : undefined,
     month: searchParams.get("month") ? Number(searchParams.get("month")) : undefined,
   });

@@ -88,11 +88,18 @@ type DbObligation = {
   userId: string;
   transactionId: string | null;
   creditCardBillId: string | null;
+  title: string;
+  description: string | null;
+  categoryId: string | null;
+  accountId: string | null;
+  context: string;
   type: string;
   status: string;
   amount: number;
   dueDate: string;
   paidAt: string | null;
+  recurrenceJson: string | null;
+  source: string;
   createdAt: string;
   updatedAt: string;
 };
@@ -231,9 +238,26 @@ export function toMonthlyBudget(row: DbMonthlyBudget): MonthlyBudget {
 
 export function toObligation(row: DbObligation): Obligation {
   return {
-    ...row,
+    id: row.id,
+    userId: row.userId,
+    transactionId: row.transactionId,
+    creditCardBillId: row.creditCardBillId,
+    title: row.title,
+    description: row.description ?? undefined,
+    categoryId: row.categoryId ?? undefined,
+    accountId: row.accountId ?? undefined,
+    context: row.context as Obligation["context"],
     type: row.type as Obligation["type"],
     status: row.status as Obligation["status"],
+    amount: row.amount,
+    dueDate: row.dueDate,
+    paidAt: row.paidAt,
+    recurrence: row.recurrenceJson
+      ? (JSON.parse(row.recurrenceJson) as Recurrence)
+      : undefined,
+    source: row.source as Obligation["source"],
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
   };
 }
 

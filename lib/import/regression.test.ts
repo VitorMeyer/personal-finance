@@ -147,7 +147,7 @@ test("Nubank invoice parse-confirm-dashboard regression keeps payments out of in
     { id: "cat-nao-classificado", userId: user.id, name: "Não classificado", kind: "expense", context: null },
   ]);
 
-  const content = readFileSync(path.join(process.cwd(), "Nubank_2026-06-28.csv"), "utf-8");
+  const content = readFileSync(path.join(process.cwd(), "arquivosExemplo/Nubank_2026-06-28.csv"), "utf-8");
   const parsedRows = mapNubankCsv(parseCsv(content));
   const cardAccount = {
     id: "acc-nubank-card",

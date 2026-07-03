@@ -9,3 +9,4 @@ export { MetricCard } from "./MetricCard";
 export { MonthlyCashflowChart } from "./MonthlyCashflowChart";
 export { ProgressBar } from "./ProgressBar";
 export { SummaryTables } from "./SummaryTables";
+export { UrgentObligationsTable } from "./UrgentObligationsTable";

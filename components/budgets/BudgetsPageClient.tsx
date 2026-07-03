@@ -1,12 +1,12 @@
 "use client";
 
-import { Copy } from "lucide-react";
+import { Copy, Plus } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { useFinancialContext } from "@/components/financial-context-provider";
 import { apiFetch } from "@/lib/api-client";
 import { formatCurrency } from "@/components/dashboard/formatters";
 import { MoneyInput } from "@/components/shared/MoneyInput";
-import type { BudgetPlanResult } from "@/lib/budgets/types";
+import type { BudgetPlanResult, BudgetMonthObligation } from "@/lib/budgets/types";
 type BudgetImpactSummary = {
   expense: number;
   income: number;
@@ -18,21 +18,26 @@ type BudgetImpactSummary = {
 type BudgetPlanWithImpact = BudgetPlanResult & {
   budgetImpactSummary?: BudgetImpactSummary;
 };
-import type { Category, FinanceContext, Recurrence } from "@/types/finance";
+import type { Account, Category, FinanceContext, Recurrence } from "@/types/finance";
 import type { CreateCategoryInput } from "@/lib/validations/category";
 import { BudgetSummaryCards } from "@/components/budgets/BudgetSummaryCards";
-import { IncomeBudgetTable } from "@/components/budgets/IncomeBudgetTable";
 import { SavingsGoalsSection } from "@/components/budgets/SavingsGoalsSection";
 import type { SavingsGoalFormData } from "@/components/budgets/SavingsGoalForm";
 import { SpendingBudgetTable } from "@/components/budgets/SpendingBudgetTable";
+import { MonthlyIncomeObligationsCard } from "@/components/budgets/MonthlyIncomeObligationsCard";
+import { MonthlyObligationsTable } from "@/components/budgets/MonthlyObligationsTable";
 import { CategoryForm } from "@/components/categories/CategoryForm";
+import { ObligationForm, type ObligationFormData } from "@/components/obligations/ObligationForm";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 
 type BudgetsPageClientProps = {
+  accounts: Account[];
+  categories: Category[];
   initialYear: number;
   initialMonth: number;
   initialPlans: Record<FinanceContext, BudgetPlanResult>;
@@ -64,7 +69,7 @@ const contextContent: Record<FinanceContext, { title: string; description: strin
   },
 };
 
-export function BudgetsPageClient({ initialYear, initialMonth, initialPlans }: BudgetsPageClientProps) {
+export function BudgetsPageClient({ accounts, categories, initialYear, initialMonth, initialPlans }: BudgetsPageClientProps) {
   const { context: activeContext } = useFinancialContext();
   const [year, setYear] = useState(String(initialYear));
   const [month, setMonth] = useState(String(initialMonth).padStart(2, "0"));
@@ -212,6 +217,75 @@ export function BudgetsPageClient({ initialYear, initialMonth, initialPlans }: B
     await refreshPlan(context);
   };
 
+  const handleReceiveObligation = async (context: FinanceContext, obligationId: string) => {
+    setIsLoading(true);
+    setFeedback(null);
+    const today = new Date().toISOString().slice(0, 10);
+    await apiFetch(`/api/obligations/${obligationId}/pay`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ paidAt: today }),
+    });
+    await refreshPlan(context);
+  };
+
+  const handleCreateIncomeObligation = async (
+    context: FinanceContext,
+    data: { title: string; amount: number; dueDate: string; categoryId?: string; description?: string },
+  ) => {
+    setIsLoading(true);
+    setFeedback(null);
+    const response = await apiFetch("/api/obligations", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        context,
+        type: "receivable",
+        status: "pending",
+        amount: data.amount,
+        dueDate: data.dueDate,
+        title: data.title,
+        categoryId: data.categoryId || undefined,
+        description: data.description || undefined,
+        source: "manual",
+      }),
+    });
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ error: "Erro ao criar renda" }));
+      throw new Error(error.error ?? "Erro ao criar renda");
+    }
+    await refreshPlan(context);
+  };
+
+  const handleCreateObligation = async (context: FinanceContext, data: ObligationFormData) => {
+    setIsLoading(true);
+    setFeedback(null);
+    const response = await apiFetch("/api/obligations", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        context,
+        title: data.title,
+        type: data.type,
+        status: data.status,
+        amount: data.amount,
+        categoryId: data.categoryId,
+        accountId: data.accountId,
+        dueDate: data.dueDate,
+        description: data.description,
+        recurrence: data.isRecurring
+          ? { frequency: "monthly", interval: 1, startsAt: data.dueDate }
+          : undefined,
+        source: "manual",
+      }),
+    });
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ error: "Erro ao criar obrigação" }));
+      throw new Error(error.error ?? "Erro ao criar obrigação");
+    }
+    await refreshPlan(context);
+  };
+
   return (
     <div className="space-y-6">
       <section className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
@@ -250,7 +324,9 @@ export function BudgetsPageClient({ initialYear, initialMonth, initialPlans }: B
       </section>
 
       <BudgetContextView
+        accounts={accounts}
         budgetImpact={budgetImpacts[activeContext]}
+        categories={categories}
         context={activeContext}
         feedback={feedback}
         isLoading={isLoading}
@@ -267,13 +343,18 @@ export function BudgetsPageClient({ initialYear, initialMonth, initialPlans }: B
         onDeleteCategory={handleDeleteCategory}
         onUpdateGoal={handleUpdateGoal}
         onUpdateCategory={handleUpdateCategory}
+        onReceiveObligation={handleReceiveObligation}
+        onCreateIncomeObligation={handleCreateIncomeObligation}
+        onCreateObligation={handleCreateObligation}
       />
     </div>
   );
 }
 
 function BudgetContextView({
+  accounts,
   budgetImpact,
+  categories,
   context,
   feedback,
   isLoading,
@@ -290,8 +371,13 @@ function BudgetContextView({
   onDeleteCategory,
   onUpdateGoal,
   onUpdateCategory,
+  onReceiveObligation,
+  onCreateIncomeObligation,
+  onCreateObligation,
 }: {
+  accounts: Account[];
   budgetImpact: BudgetImpactSummary | null;
+  categories: Category[];
   context: FinanceContext;
   feedback: string | null;
   isLoading: boolean;
@@ -308,16 +394,86 @@ function BudgetContextView({
   onDeleteCategory: (context: FinanceContext, categoryId: string) => Promise<void>;
   onUpdateGoal: (context: FinanceContext, goalId: string, data: SavingsGoalFormData) => Promise<void>;
   onUpdateCategory: (context: FinanceContext, categoryId: string, data: CreateCategoryInput) => Promise<void>;
+  onReceiveObligation: (context: FinanceContext, obligationId: string) => Promise<void>;
+  onCreateIncomeObligation: (context: FinanceContext, data: { title: string; amount: number; dueDate: string; categoryId?: string; description?: string }) => Promise<void>;
+  onCreateObligation: (context: FinanceContext, data: ObligationFormData) => Promise<void>;
 }) {
   const content = contextContent[context];
   const [categoryForm, setCategoryForm] = useState<{ kind: "income" | "expense"; category?: Category } | null>(null);
   const [plannedAmount, setPlannedAmount] = useState(0);
   const [isRecurringIncomeBudget, setIsRecurringIncomeBudget] = useState(false);
+  const [showIncomeObligationForm, setShowIncomeObligationForm] = useState(false);
+  const [showObligationForm, setShowObligationForm] = useState(false);
+
+  // Income obligation form state
+  const [incomeTitle, setIncomeTitle] = useState("");
+  const [incomeAmount, setIncomeAmount] = useState(0);
+  const [incomeDueDate, setIncomeDueDate] = useState(
+    () => `${year}-${String(month).padStart(2, "0")}-01`,
+  );
+  const [incomeCategoryId, setIncomeCategoryId] = useState("");
+  const [incomeNote, setIncomeNote] = useState("");
+  const [incomeFormError, setIncomeFormError] = useState<string | null>(null);
+  const [isSubmittingIncome, setIsSubmittingIncome] = useState(false);
 
   const closeCategoryForm = () => {
     setCategoryForm(null);
     setPlannedAmount(0);
     setIsRecurringIncomeBudget(false);
+  };
+
+  const closeIncomeObligationForm = () => {
+    setShowIncomeObligationForm(false);
+    setIncomeTitle("");
+    setIncomeAmount(0);
+    setIncomeDueDate(`${year}-${String(month).padStart(2, "0")}-01`);
+    setIncomeCategoryId("");
+    setIncomeNote("");
+    setIncomeFormError(null);
+  };
+
+  const handleReceiveObligation = useCallback(async (obligation: BudgetMonthObligation) => {
+    if (obligation.isVirtualProjection) return;
+
+    await onReceiveObligation(context, obligation.id);
+  }, [context, onReceiveObligation]);
+
+  const handleCreateIncomeObligationLocal = async () => {
+    setIncomeFormError(null);
+
+    if (!incomeTitle.trim()) {
+      setIncomeFormError("Título é obrigatório.");
+      return;
+    }
+    if (incomeAmount <= 0) {
+      setIncomeFormError("Valor deve ser positivo.");
+      return;
+    }
+    if (!incomeDueDate) {
+      setIncomeFormError("Data de vencimento é obrigatória.");
+      return;
+    }
+
+    setIsSubmittingIncome(true);
+    try {
+      await onCreateIncomeObligation(context, {
+        title: incomeTitle.trim(),
+        amount: incomeAmount,
+        dueDate: incomeDueDate,
+        categoryId: incomeCategoryId || undefined,
+        description: incomeNote.trim() || undefined,
+      });
+      closeIncomeObligationForm();
+    } catch (err) {
+      setIncomeFormError(err instanceof Error ? err.message : "Erro ao criar renda");
+    } finally {
+      setIsSubmittingIncome(false);
+    }
+  };
+
+  const handleCreateObligationLocal = async (data: ObligationFormData) => {
+    await onCreateObligation(context, data);
+    setShowObligationForm(false);
   };
 
   const getMonthlyRecurrence = (): Recurrence => ({
@@ -399,37 +555,69 @@ function BudgetContextView({
         </CardContent>
       </Card>
 
+      {/* Metas + Renda side-by-side */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <Card>
+          <SavingsGoalsSection
+            disabled={isLoading}
+            embedded
+            embeddedHeader={{
+              title: "Metas e caixinhas",
+              description: "Planeje reservas futuras sem misturar com gastos de cartão, PIX ou dinheiro.",
+            }}
+            plan={plan}
+            onChangeContribution={(goalId, plannedAmount) => onChangeContribution(context, goalId, plannedAmount)}
+            onCreateGoal={(data) => onCreateGoal(context, data)}
+            onDeleteGoal={(goalId) => onDeleteGoal(context, goalId)}
+            onUpdateGoal={(goalId, data) => onUpdateGoal(context, goalId, data)}
+          />
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <CardTitle>Renda do mês</CardTitle>
+              <CardDescription>
+                Planeje tudo que deve entrar no mês. Cada renda vira uma conta a receber com data.
+              </CardDescription>
+            </div>
+            <Button disabled={isLoading} size="sm" onClick={() => setShowIncomeObligationForm(true)}>
+              <Plus className="size-4" aria-hidden="true" />
+              Nova fonte de renda
+            </Button>
+          </CardHeader>
+          <CardContent>
+            <MonthlyIncomeObligationsCard
+              disabled={isLoading}
+              isLoading={isLoading}
+              obligations={plan.receivableObligations ?? []}
+              onReceive={handleReceiveObligation}
+            />
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Obrigações do mês */}
       <SectionCard
-        description="Planeje tudo que deve entrar no mês. Esta soma vira a base do orçamento: todo dinheiro precisa de um destino."
-        title="Renda do mês"
-        action={<Button disabled={isLoading} onClick={() => setCategoryForm({ kind: "income" })}>Nova fonte de renda</Button>}
+        action={(
+          <Button disabled={isLoading} size="sm" onClick={() => setShowObligationForm(true)}>
+            <Plus className="size-4" aria-hidden="true" />
+            Nova obrigação
+          </Button>
+        )}
+        description="Compromissos do mês com data de vencimento. Acompanhe o que precisa pagar ou receber."
+        title="Obrigações do mês"
       >
-        <IncomeBudgetTable
+        <MonthlyObligationsTable
           disabled={isLoading}
-          month={month}
-          plan={plan}
-          year={year}
-          onDeleteCategory={(category) => onDeleteCategory(context, category.id)}
-          onEditCategory={(category) => setCategoryForm({ kind: "income", category })}
-          onChangePlannedAmount={(categoryId, plannedAmount) => onCategoryBudgetChange(context, categoryId, plannedAmount)}
-          onToggleRecurrence={(categoryId, plannedAmount, recurrence) => onIncomeRecurrenceChange(context, categoryId, plannedAmount, recurrence)}
+          isLoading={isLoading}
+          obligations={plan.obligations ?? []}
+          receivableObligations={plan.receivableObligations ?? []}
+          onReceive={handleReceiveObligation}
         />
       </SectionCard>
 
-      <SectionCard
-        description="Planeje reservas futuras sem misturar com gastos de cartão, PIX ou dinheiro."
-        title="Metas e caixinhas"
-      >
-        <SavingsGoalsSection
-          disabled={isLoading}
-          plan={plan}
-          onChangeContribution={(goalId, plannedAmount) => onChangeContribution(context, goalId, plannedAmount)}
-          onCreateGoal={(data) => onCreateGoal(context, data)}
-          onDeleteGoal={(goalId) => onDeleteGoal(context, goalId)}
-          onUpdateGoal={(goalId, data) => onUpdateGoal(context, goalId, data)}
-        />
-      </SectionCard>
-
+      {/* Categorias de gastos */}
       <SectionCard
         description="Edite o valor planejado por categoria e compare com o gasto real do mês. Gastos acima do orçado precisam ser ajustados."
         title="Gastos mensais"
@@ -444,6 +632,99 @@ function BudgetContextView({
         />
       </SectionCard>
 
+      <ObligationForm
+        accounts={accounts}
+        categories={categories}
+        open={showObligationForm}
+        onOpenChange={setShowObligationForm}
+        onSave={handleCreateObligationLocal}
+      />
+
+      {/* Income obligation form sheet */}
+      <Sheet open={showIncomeObligationForm} onOpenChange={(open) => { if (!open) closeIncomeObligationForm(); }}>
+        <SheetContent>
+          <SheetHeader>
+            <SheetTitle>Nova fonte de renda</SheetTitle>
+            <SheetDescription>
+              Crie uma conta a receber com data prevista de entrada.
+            </SheetDescription>
+          </SheetHeader>
+          <div className="px-4 space-y-4">
+            {incomeFormError ? (
+              <div className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive" role="alert">
+                {incomeFormError}
+              </div>
+            ) : null}
+
+            <div className="space-y-2">
+              <label className="text-sm font-medium" htmlFor="income-title">Título</label>
+              <Input
+                id="income-title"
+                placeholder="Ex: Salário, Freelance..."
+                value={incomeTitle}
+                onChange={(e) => setIncomeTitle(e.target.value)}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-medium" htmlFor="income-amount">Valor (R$)</label>
+              <MoneyInput
+                ariaLabel="Valor da renda em reais"
+                className="w-full"
+                id="income-amount"
+                value={incomeAmount}
+                onCommit={setIncomeAmount}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-medium" htmlFor="income-date">Data esperada</label>
+              <Input
+                id="income-date"
+                type="date"
+                value={incomeDueDate}
+                onChange={(e) => setIncomeDueDate(e.target.value)}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-medium" htmlFor="income-category">Categoria (opcional)</label>
+              <Input
+                id="income-category"
+                placeholder="ID da categoria"
+                value={incomeCategoryId}
+                onChange={(e) => setIncomeCategoryId(e.target.value)}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-medium" htmlFor="income-note">
+                Observação
+                <span className="text-xs text-muted-foreground ml-1">(opcional)</span>
+              </label>
+              <textarea
+                id="income-note"
+                placeholder="Ex: Pagamento do projeto X..."
+                rows={2}
+                value={incomeNote}
+                onChange={(e) => setIncomeNote(e.target.value)}
+                className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              />
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <Button type="button" variant="outline" onClick={closeIncomeObligationForm}>
+                Cancelar
+              </Button>
+              <Button type="button" disabled={isSubmittingIncome || isLoading} onClick={handleCreateIncomeObligationLocal}>
+                {isSubmittingIncome ? "Criando..." : "Criar renda"}
+              </Button>
+            </div>
+          </div>
+        </SheetContent>
+      </Sheet>
+
+      {/* Category form sheet (expense only) */}
       <Sheet open={Boolean(categoryForm)} onOpenChange={(open) => { if (!open) closeCategoryForm(); }}>
         <SheetContent>
           <SheetHeader>

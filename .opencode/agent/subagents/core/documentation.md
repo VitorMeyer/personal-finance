@@ -3,7 +3,7 @@ name: DocWriter
 description: Documentation authoring agent
 mode: subagent
 temperature: 0.2
-model: xiaomi-token-plan-sgp/mimo-v2.5-pro
+model: deepseek/deepseek-v4-flash
 permission:
   bash:
     "*": "deny"

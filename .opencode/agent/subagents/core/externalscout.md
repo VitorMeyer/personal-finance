@@ -2,7 +2,7 @@
 name: ExternalScout
 description: Fetches live, version-specific documentation for external libraries and frameworks using Context7 and other sources. Filters, sorts, and returns relevant documentation.
 mode: subagent
-model: xiaomi-token-plan-sgp/mimo-v2.5-pro
+model: deepseek/deepseek-v4-flash
 temperature: 0.1
 permission:
   read:

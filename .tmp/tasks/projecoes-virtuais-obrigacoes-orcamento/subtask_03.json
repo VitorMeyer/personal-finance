@@ -1,0 +1,45 @@
+{
+  "id": "projecoes-virtuais-obrigacoes-orcamento-03",
+  "seq": "03",
+  "title": "Integrate virtual projections into getMonthlyBudgetPlan",
+  "status": "completed",
+  "depends_on": ["01"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/security-patterns.md",
+    ".opencode/context/core/essential-patterns.md",
+    ".opencode/context/development/principles/clean-code.md"
+  ],
+  "reference_files": [
+    ".planning/PRD-projecoes-virtuais-obrigacoes-orcamento.md",
+    ".planning/PRD-obrigacoes-orcamento-metas.md",
+    ".opencode/context/project-intelligence/technical-domain.md",
+    "lib/db/data-access.ts",
+    "lib/db/obligations.ts",
+    "lib/db/schema.ts",
+    "lib/budgets/types.ts",
+    "types/finance.ts",
+    "lib/db/converters.ts"
+  ],
+  "acceptance_criteria": [
+    "getMonthlyBudgetPlan returns real obligations for selected month plus virtual recurring projections for same month.",
+    "Integration fetches recurring candidate obligations active before or during target month without creating future obligation rows.",
+    "Integration does not create monthly_budgets rows for recurring obligations during projection.",
+    "If materialized obligation exists for same projected occurrence, virtual duplicate is omitted.",
+    "Existing recurring income projection behavior remains compatible with getProjectedIncomeBudgetForMonth.",
+    "User ownership/context filtering remains enforced for all candidate obligations."
+  ],
+  "deliverables": [
+    "lib/db/data-access.ts",
+    "lib/db/obligations.ts"
+  ],
+  "validation_commands": [
+    "npm run test",
+    "npm run lint"
+  ],
+  "bounded_context": "budgeting",
+  "module": "lib/db",
+  "vertical_slice": "budget-plan-data-access"
+}

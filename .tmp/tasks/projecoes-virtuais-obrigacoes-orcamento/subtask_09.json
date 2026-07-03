@@ -1,0 +1,63 @@
+{
+  "id": "projecoes-virtuais-obrigacoes-orcamento-09",
+  "seq": "09",
+  "title": "Run validation suite and update graphify",
+  "status": "completed",
+  "depends_on": ["02", "05", "06", "07", "08"],
+  "parallel": false,
+  "suggested_agent": "TestEngineer",
+  "context_files": [
+    ".opencode/context/core/standards/test-coverage.md",
+    ".opencode/context/core/task-management/guides/managing-tasks.md",
+    ".opencode/context/core/standards/code-quality.md"
+  ],
+  "reference_files": [
+    ".planning/PRD-projecoes-virtuais-obrigacoes-orcamento.md",
+    "graphify-out/GRAPH_REPORT.md",
+    "lib/finance/budget-impact.ts",
+    "lib/finance/credit-card-pipeline.ts",
+    "lib/db/data-access.ts",
+    "lib/budgets/calculations.ts",
+    "lib/budgets/types.ts",
+    "types/finance.ts",
+    "lib/db/schema.ts",
+    "lib/db/obligations.ts",
+    "lib/validations/obligation.ts",
+    "lib/db/converters.ts"
+  ],
+  "acceptance_criteria": [
+    "npm run test passes or each failure is documented with owner and cause.",
+    "npm run lint passes or each failure is documented with owner and cause.",
+    "npm run build passes or each failure is documented with owner and cause.",
+    "Manual or automated validation confirms recurring rent does not fill spent/realized and does fill committed/projected.",
+    "Manual or automated validation confirms four-year-ahead obligation does not create 48 obligations or 48 monthly_budgets rows.",
+    "Manual or automated validation confirms installments/imported bills/card bills still appear via materialized existing flows.",
+    "graphify update . executed after source changes."
+  ],
+  "deliverables": [
+    "Validation evidence in completion_summary",
+    "Updated graphify-out artifacts after graphify update ."
+  ],
+  "validation_commands": [
+    "npm run test",
+    "npm run lint",
+    "npm run build",
+    "graphify update ."
+  ],
+  "completion_summary": {
+    "test": "rtk npm run test passed: 267/267",
+    "lint": "rtk npm run lint passed with 0 errors and 11 pre-existing warnings",
+    "build": "rtk npm run build passed",
+    "graphify": "graphify update . executed after source changes",
+    "domain_validation": [
+      "Recurring rent projects into future month as virtual obligation without creating future obligations/monthly_budgets rows.",
+      "Projected rent contributes to committedAmount/projectedAmount and not spentAmount.",
+      "Four-year-ahead projection covered by engine tests without intermediate rows.",
+      "Credit-card-linked obligations are filtered out of direct obligation projection/commitment path to avoid duplicate budget impact.",
+      "Virtual payment/materialization deferred with blocker note because schema lacks source_obligation_id/occurrence_date/projection_key."
+    ]
+  },
+  "bounded_context": "budgeting",
+  "module": "validation",
+  "vertical_slice": "release-validation"
+}
